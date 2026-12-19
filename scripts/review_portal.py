@@ -199,7 +199,11 @@ def main() -> None:
         check(group, "1440px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
         check(group, "顶栏 Logo 完整位于视口内", js("(() => {const r=document.querySelector('.topbar .brand').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"))
         check(group, "首屏桌面为双栏构成", js("(() => {const a=document.querySelector('.hero__copy').getBoundingClientRect(),b=document.querySelector('.hero__preview').getBoundingClientRect();return b.left>a.left&&Math.abs(a.top-b.top)<160})()"))
-        check(group, "首屏提供一键复制与下滑接入", page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible())
+        def apple_glass_hero() -> bool:
+            ambient_ready = page.locator(".ambient-scene__orb").count() == 2 and page.locator(".ambient-scene__pointer").count() == 1
+            glass_material = js("getComputedStyle(document.querySelector('.topbar')).backdropFilter.includes('blur') && getComputedStyle(document.querySelector('.preview-card')).backdropFilter.includes('blur')")
+            return page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible() and ambient_ready and glass_material
+        check(group, "首屏提供一键复制、下滑接入与苹果玻璃光场", apple_glass_hero)
         check(group, "三步接入桌面同排呈现", js("(() => {const r=[...document.querySelectorAll('.quick-launch__steps article')].map(e=>e.getBoundingClientRect().top);return new Set(r).size===1})()"))
         check(group, "AI 助手桌面双栏呈现", js("(() => {const a=document.querySelector('.ai-launch__intro').getBoundingClientRect(),b=document.querySelector('.ai-launch__console').getBoundingClientRect();return b.left>a.left})()"))
         check(group, "官方产品语境包含使命与四类产品", page.locator(".robotics-context > a").count() == 4 and page.locator(".robotics-context__mission").count() == 1)
@@ -243,6 +247,7 @@ def main() -> None:
             selectors = (
                 ".dg-split .char", ".hero__preview .preview-card", ".hero__preview .chart-line",
                 ".hero__preview .chart-area", ".workbench__live i", ".hero__scroll-track i",
+                ".ambient-scene__orb--orange", ".ambient-scene__orb--neutral", ".ambient-scene__pointer",
             )
             animations_off = js("selectors => selectors.every(selector => getComputedStyle(document.querySelector(selector)).animationName === 'none')", list(selectors))
             scan_off = js("getComputedStyle(document.querySelector('.workbench__chart'), '::after').animationName === 'none'")
@@ -250,7 +255,8 @@ def main() -> None:
                 const style = getComputedStyle(el);
                 return style.opacity === '1' && (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)');
             })""")
-            return animations_off and scan_off and content_visible
+            ambient_static = js("getComputedStyle(document.querySelector('.ambient-scene__orb--orange')).translate === 'none' && getComputedStyle(document.querySelector('.ambient-scene__orb--neutral')).translate === 'none'")
+            return animations_off and scan_off and content_visible and ambient_static
         check(group, "减少动态偏好下首屏与滚动动效全部降级", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Digua UI · Editorial craft layer
-   机器人实验室的编辑式极简：清晰栅格、克制橙色、精密数据与连续状态。
+   Digua UI · Apple glass craft layer
+   精致极简、通透毛玻璃、克制橙色、精密数据与连续状态。
    ========================================================================== */
 
 :root {
@@ -982,4 +982,240 @@ body.template-open { overflow: hidden; }
   .component-block.is-command-target .component-block__body { animation: none; box-shadow: var(--dg-focus-ring); }
   .command-palette__dialog, ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   .chart-line, .chart-area, .chart-dot { transition: none; }
+}
+
+/* ==========================================================================
+   Apple glass layer · 精致极简、通透材质与可交互环境光
+   仅作用于展示门户；正式 npm 包的语义令牌与组件 API 保持不变。
+   ========================================================================== */
+:root {
+  --dg-color-bg: #F5F5F7;
+  --dg-color-surface: #FFFFFF;
+  --dg-color-elevated: #FFFFFF;
+  --dg-color-fill: #ECECEF;
+  --dg-color-border: rgba(29, 29, 31, .10);
+  --dg-color-border-strong: rgba(29, 29, 31, .17);
+  --dg-color-text: #3A3A3C;
+  --dg-color-text-strong: #1D1D1F;
+  --dg-color-muted: #66666B;
+  --dg-glass-bg: rgba(255, 255, 255, .56);
+  --dg-glass-bg-strong: rgba(255, 255, 255, .78);
+  --dg-glass-border: rgba(255, 255, 255, .72);
+  --dg-glass-highlight: rgba(255, 255, 255, .68);
+  --dg-glass-shadow: 0 24px 70px rgba(60, 48, 40, .10), inset 0 1px rgba(255, 255, 255, .64);
+  --dg-preview-ink: rgba(19, 19, 21, .82);
+  --dg-preview-panel: rgba(255, 255, 255, .055);
+  --dg-preview-line: rgba(255, 255, 255, .11);
+  --dg-preview-copy: #F5F5F7;
+  --dg-preview-muted: #A1A1A6;
+  --dg-ambient-x: 0px;
+  --dg-ambient-y: 0px;
+  --dg-ambient-scroll: 0px;
+}
+[data-theme="dark"] {
+  --dg-color-bg: #0B0B0D;
+  --dg-color-surface: #1C1C1E;
+  --dg-color-elevated: #242426;
+  --dg-color-fill: #2C2C2E;
+  --dg-color-border: rgba(255, 255, 255, .10);
+  --dg-color-border-strong: rgba(255, 255, 255, .18);
+  --dg-color-text: #D8D8DC;
+  --dg-color-text-strong: #F5F5F7;
+  --dg-color-muted: #A1A1A6;
+  --dg-glass-bg: rgba(28, 28, 30, .58);
+  --dg-glass-bg-strong: rgba(36, 36, 38, .80);
+  --dg-glass-border: rgba(255, 255, 255, .13);
+  --dg-glass-highlight: rgba(255, 255, 255, .12);
+  --dg-glass-shadow: 0 28px 80px rgba(0, 0, 0, .38), inset 0 1px rgba(255, 255, 255, .10);
+}
+
+body { background: var(--dg-color-bg); letter-spacing: 0; }
+.atmosphere::before {
+  background:
+    radial-gradient(58rem 42rem at 78% -14%, color-mix(in srgb, var(--dg-orange-5) 10%, transparent), transparent 68%),
+    radial-gradient(50rem 38rem at -12% 42%, color-mix(in srgb, #9AA4B2 9%, transparent), transparent 66%);
+}
+.grain::after { opacity: .016; mix-blend-mode: soft-light; }
+[data-theme="dark"] .grain::after { opacity: .022; mix-blend-mode: soft-light; }
+
+/* 背景光场不占据文档流；指针、滚动和自动漂移分别控制不同层级。 */
+.ambient-scene { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; contain: strict; }
+.ambient-scene__orb, .ambient-scene__pointer { position: absolute; display: block; border-radius: 50%; pointer-events: none; }
+.ambient-scene__orb { aspect-ratio: 1; will-change: transform, translate; }
+.ambient-scene__orb--orange {
+  width: min(62rem, 74vw); top: -32rem; right: -16rem;
+  background: radial-gradient(circle at 40% 45%, rgba(255, 129, 82, .38), rgba(255, 81, 37, .14) 42%, transparent 70%);
+  filter: blur(24px); opacity: .82;
+  translate: var(--dg-ambient-x) calc(var(--dg-ambient-y) + var(--dg-ambient-scroll));
+}
+.ambient-scene__orb--neutral {
+  width: min(54rem, 70vw); bottom: -28rem; left: -20rem;
+  background: radial-gradient(circle, rgba(177, 184, 196, .26), transparent 68%);
+  filter: blur(40px); opacity: .72;
+  translate: calc(0px - var(--dg-ambient-x)) calc(0px - var(--dg-ambient-scroll));
+}
+.ambient-scene__pointer {
+  width: 360px; height: 360px; top: 0; left: 0; opacity: .82;
+  background: radial-gradient(circle, rgba(255, 133, 90, .16), transparent 68%);
+  filter: blur(30px); will-change: transform;
+  transform: translate3d(var(--dg-pointer-x, calc(72vw - 180px)), var(--dg-pointer-y, calc(22vh - 180px)), 0);
+}
+[data-theme="dark"] .ambient-scene__orb--orange { opacity: .46; }
+[data-theme="dark"] .ambient-scene__orb--neutral { opacity: .22; }
+[data-theme="dark"] .ambient-scene__pointer { opacity: .48; }
+
+/* 顶栏与工具控件：半透明材质先服务清晰度，再体现层次。 */
+.topbar {
+  background: var(--dg-glass-bg); border-bottom-color: var(--dg-color-border);
+  backdrop-filter: blur(30px) saturate(1.65); -webkit-backdrop-filter: blur(30px) saturate(1.65);
+}
+.search-trigger, .install-chip, .theme-toggle {
+  border-color: var(--dg-glass-border); border-radius: 12px;
+  background: var(--dg-glass-bg); box-shadow: inset 0 1px var(--dg-glass-highlight);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+.search-trigger:hover, .install-chip:hover, .theme-toggle:hover { background: var(--dg-glass-bg-strong); border-color: var(--dg-color-border-strong); }
+
+/* 首屏去掉工业网格与实心橙色侧块，以柔和光晕承托玻璃工作台。 */
+.hero::before {
+  background-image: radial-gradient(50rem 32rem at 52% 0%, color-mix(in srgb, var(--dg-orange-5) 6%, transparent), transparent 72%);
+  background-size: 100% 100%; mask-image: linear-gradient(to bottom, rgba(0,0,0,.5), transparent 82%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.5), transparent 82%);
+}
+.hero__eyebrow {
+  gap: 8px; padding: 7px 12px; border: 1px solid var(--dg-glass-border); border-radius: 999px;
+  background: var(--dg-glass-bg); box-shadow: inset 0 1px var(--dg-glass-highlight);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.hero__eyebrow i { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 4px color-mix(in srgb, var(--dg-color-primary) 9%, transparent); }
+.hero__title { font-weight: 700; letter-spacing: -.06em; }
+.hero__preview::before {
+  inset: 12% -5% -5% 12%; width: auto; border-radius: 42px;
+  background: linear-gradient(135deg, var(--dg-orange-5), var(--dg-amber-5));
+  opacity: .22; filter: blur(36px);
+}
+.preview-card {
+  border-color: rgba(255, 255, 255, .15); border-radius: 28px;
+  background: linear-gradient(145deg, rgba(38, 38, 40, .88), var(--dg-preview-ink));
+  box-shadow: 0 32px 90px rgba(28, 20, 16, .24), inset 0 1px rgba(255, 255, 255, .13);
+  backdrop-filter: blur(34px) saturate(1.45); -webkit-backdrop-filter: blur(34px) saturate(1.45);
+}
+.workbench__top, .workbench__foot { background: rgba(255, 255, 255, .025); }
+.workbench__metrics > div {
+  border-color: var(--dg-preview-line); border-radius: 14px; background: var(--dg-preview-panel);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .055);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.workbench__rail .is-active { border-radius: 8px; background: rgba(255, 255, 255, .09); }
+.hero__actions .dg-btn--lg { border-radius: 999px; padding-inline: 25px; box-shadow: 0 10px 26px rgba(185, 49, 12, .20), inset 0 1px rgba(255, 255, 255, .22); }
+.hero__metrics {
+  margin-top: 56px; overflow: hidden; border: 1px solid var(--dg-glass-border); border-radius: 22px;
+  background: var(--dg-glass-bg); box-shadow: var(--dg-glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.45); -webkit-backdrop-filter: blur(28px) saturate(1.45);
+}
+.hero__metric + .hero__metric { border-left-color: var(--dg-color-border); }
+.release-strip { border-bottom-color: var(--dg-color-border); }
+
+/* 接入与内容表面：连续使用同一玻璃令牌，不堆叠不同透明规则。 */
+.quick-launch__head, .section__head, .footer { border-top-color: var(--dg-color-border); }
+.section__title, .quick-launch__head h2 { font-weight: 650; }
+.quick-launch__steps {
+  border-color: var(--dg-glass-border); border-radius: 24px; background: var(--dg-glass-bg);
+  box-shadow: var(--dg-glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5);
+}
+.quick-launch__steps code { border-color: var(--dg-color-border); border-radius: 12px; background: color-mix(in srgb, var(--dg-color-fill) 64%, transparent); }
+.ai-launch {
+  border-color: rgba(255, 255, 255, .13); border-radius: 28px;
+  background: linear-gradient(140deg, rgba(36, 36, 38, .90), rgba(16, 16, 18, .80));
+  box-shadow: 0 28px 80px rgba(24, 17, 13, .20), inset 0 1px rgba(255, 255, 255, .10);
+  backdrop-filter: blur(32px) saturate(1.35); -webkit-backdrop-filter: blur(32px) saturate(1.35);
+}
+.ai-launch__console { background: rgba(255, 255, 255, .025); }
+.ai-launch__presets button, .ai-launch__console .copy-btn { border-radius: 11px; }
+.robotics-context {
+  margin-top: 28px; overflow: hidden; border: 1px solid var(--dg-glass-border); border-radius: 22px;
+  background: var(--dg-glass-bg); box-shadow: inset 0 1px var(--dg-glass-highlight);
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+}
+.robotics-context__mission { padding-left: 26px; }
+.component-block__body, .dg-card, .dg-quickstart, .token-panel {
+  border-color: var(--dg-glass-border); border-radius: 22px; background: var(--dg-glass-bg);
+  box-shadow: 0 14px 44px rgba(60, 48, 40, .065), inset 0 1px var(--dg-glass-highlight);
+  backdrop-filter: blur(28px) saturate(1.5); -webkit-backdrop-filter: blur(28px) saturate(1.5);
+}
+.component-block__body:hover, .dg-card--hoverable:hover {
+  border-color: var(--dg-color-border-strong); background: var(--dg-glass-bg-strong);
+  box-shadow: 0 20px 54px rgba(60, 48, 40, .09), inset 0 1px var(--dg-glass-highlight);
+}
+.dg-table-wrap, .dg-datagrid {
+  border-radius: 18px; background: color-mix(in srgb, var(--dg-color-surface) 76%, transparent);
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.dg-input, .dg-textarea, .dg-select__trigger, .dg-btn--default, .dg-btn--dashed {
+  background: var(--dg-glass-bg); border-color: var(--dg-color-border-strong);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.dg-input:focus, .dg-textarea:focus, .dg-select--open .dg-select__trigger { background: var(--dg-glass-bg-strong); }
+.dg-select__menu, .dg-date__panel, .dg-auto__menu, .dg-dropdown__menu, .command-palette__dialog {
+  border-color: var(--dg-glass-border); background: var(--dg-glass-bg-strong);
+  backdrop-filter: blur(34px) saturate(1.55); -webkit-backdrop-filter: blur(34px) saturate(1.55);
+}
+.command-palette__dialog { border-radius: 24px; box-shadow: var(--dg-glass-shadow); }
+.catbar-wrap { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.catbar {
+  border-color: var(--dg-glass-border); border-radius: 16px; background: var(--dg-glass-bg);
+  box-shadow: 0 14px 40px rgba(60, 48, 40, .10), inset 0 1px var(--dg-glass-highlight);
+  backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5);
+}
+.catbar__item { border-radius: 11px; }
+.template-showcase {
+  border-color: var(--dg-glass-border); border-radius: 26px; background: var(--dg-glass-bg);
+  box-shadow: var(--dg-glass-shadow);
+  backdrop-filter: blur(28px) saturate(1.45); -webkit-backdrop-filter: blur(28px) saturate(1.45);
+}
+.template-stage { background: linear-gradient(145deg, color-mix(in srgb, var(--dg-color-fill) 60%, transparent), transparent); }
+.template-browser { box-shadow: 0 18px 48px rgba(48, 36, 28, .12); }
+.guide-ai-link { border-color: var(--dg-glass-border); border-radius: 18px; background: var(--dg-glass-bg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-scene__orb--orange { animation: dg-ambient-orange 22s var(--dg-ease-in-out) infinite alternate; }
+  .ambient-scene__orb--neutral { animation: dg-ambient-neutral 28s var(--dg-ease-in-out) infinite alternate; }
+  .ambient-scene__pointer { transition: transform 700ms var(--dg-ease-out), opacity 300ms ease-out; }
+}
+@keyframes dg-ambient-orange {
+  from { transform: translate3d(-12px, -8px, 0) scale(.98); }
+  to { transform: translate3d(34px, 26px, 0) scale(1.07); }
+}
+@keyframes dg-ambient-neutral {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(42px, -24px, 0) scale(1.09); }
+}
+
+@media (hover: none) {
+  .ambient-scene__pointer { display: none; }
+}
+@media (max-width: 960px) {
+  .hero__preview::before { right: 0; }
+}
+@media (max-width: 640px) {
+  .ambient-scene__orb--orange { width: 44rem; top: -21rem; right: -24rem; opacity: .60; }
+  .ambient-scene__orb--neutral { width: 40rem; bottom: -23rem; left: -24rem; }
+  .preview-card { border-radius: 22px; }
+  .hero__metrics { border-radius: 18px; }
+  .quick-launch__steps, .ai-launch, .robotics-context { border-radius: 20px; }
+  .robotics-context__mission { padding-left: 0; }
+  .component-block__body, .dg-card, .dg-quickstart, .token-panel { border-radius: 18px; }
+  .template-showcase { border-radius: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-scene__orb, .ambient-scene__pointer { animation: none !important; transition: none !important; translate: none !important; }
+  .ambient-scene__pointer { transform: translate3d(62vw, 8vh, 0); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .preview-card, .hero__metrics, .quick-launch__steps, .ai-launch,
+  .robotics-context, .component-block__body, .dg-card, .dg-quickstart, .token-panel,
+  .catbar, .template-showcase, .command-palette__dialog {
+    background: var(--dg-color-surface); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
 }

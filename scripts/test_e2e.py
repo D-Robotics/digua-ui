@@ -89,7 +89,13 @@ def main() -> None:
             page.wait_for_timeout(160)
             transform = page.locator("#scrollProgress").evaluate("el => getComputedStyle(el).transform")
             assert transform != "none" and transform != "matrix(0, 0, 0, 0, 0, 0)"
+            ambient_scroll = page.locator("html").evaluate("el => el.style.getPropertyValue('--dg-ambient-scroll')")
+            assert ambient_scroll.endswith("px") and float(ambient_scroll[:-2]) < 0
             page.evaluate("window.scrollTo(0,0)")
+            page.mouse.move(180, 220)
+            page.wait_for_timeout(100)
+            pointer_transform = page.locator(".ambient-scene__pointer").evaluate("el => getComputedStyle(el).transform")
+            assert pointer_transform != "none" and page.locator("html").evaluate("el => el.style.getPropertyValue('--dg-pointer-x')").endswith("px")
             page.locator("#installCopy").click()
             page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
             assert "已复制" in page.locator("#installCopy").inner_text()

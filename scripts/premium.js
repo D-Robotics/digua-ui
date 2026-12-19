@@ -1,5 +1,5 @@
-/* Digua UI · Editorial craft interactions
-   零依赖：实时预览、组件搜索、业务模板、阅读位置与安装命令复制。 */
+/* Digua UI · Apple glass interactions
+   零依赖：环境光场、实时预览、组件搜索、业务模板、阅读位置与安装命令复制。 */
 (function () {
   'use strict';
 
@@ -28,6 +28,9 @@
   function updateProgress() {
     var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) + ')';
+    if (!reduceMotion.matches) {
+      document.documentElement.style.setProperty('--dg-ambient-scroll', (-Math.min(160, window.scrollY * 0.035)).toFixed(1) + 'px');
+    }
     if (categoryBar && lastComponentSection) {
       var beyondComponents = window.scrollY > lastComponentSection.offsetTop + lastComponentSection.offsetHeight - 180;
       categoryBar.classList.toggle('is-context-hidden', beyondComponents);
@@ -38,6 +41,31 @@
   window.addEventListener('scroll', requestProgress, { passive: true });
   window.addEventListener('resize', requestProgress, { passive: true });
   updateProgress();
+
+  /* ---------- 苹果风背景：指针柔光与滚动景深，每帧最多写一次 ---------- */
+  var ambientPointer = $('.ambient-scene__pointer');
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var ambientFrame = null;
+  var ambientX = window.innerWidth * 0.72, ambientY = window.innerHeight * 0.22;
+  function renderAmbientPointer() {
+    var rootStyle = document.documentElement.style;
+    var normalizedX = ambientX / Math.max(1, window.innerWidth) - 0.5;
+    var normalizedY = ambientY / Math.max(1, window.innerHeight) - 0.5;
+    rootStyle.setProperty('--dg-ambient-x', (normalizedX * 30).toFixed(1) + 'px');
+    rootStyle.setProperty('--dg-ambient-y', (normalizedY * 22).toFixed(1) + 'px');
+    rootStyle.setProperty('--dg-pointer-x', (ambientX - 180).toFixed(1) + 'px');
+    rootStyle.setProperty('--dg-pointer-y', (ambientY - 180).toFixed(1) + 'px');
+    ambientFrame = null;
+  }
+  function requestAmbientPointer(event) {
+    if (reduceMotion.matches || (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
+    ambientX = event.clientX; ambientY = event.clientY;
+    if (ambientFrame === null) ambientFrame = requestAnimationFrame(renderAmbientPointer);
+  }
+  if (ambientPointer && finePointer.matches) {
+    window.addEventListener('pointermove', requestAmbientPointer, { passive: true });
+    renderAmbientPointer();
+  }
 
   /* ---------- 顶部安装命令：复制结果直接反馈在控件上 ---------- */
   var installButton = $('#installCopy');
