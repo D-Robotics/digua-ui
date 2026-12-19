@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.2 · 2026-12-19
+
+### antd 5.10–5.16 Button 兼容修正
+
+- 修复 antd 5.17 之前不识别 Button `autoInsertSpace` 属性而产生的 React 未知属性警告；5.10–5.16 使用同期支持的 `ConfigProvider.autoInsertSpaceInButton`，5.17+ 与 6.x 使用组件属性，避免新版弃用警告。
+- 保留中文双字按钮默认不插入空格的读屏行为，并允许通过 `autoInsertSpace` 显式恢复；配置属性不会泄漏到 DOM。
+- 兼容矩阵新增控制台警告与 DOM 属性泄漏断言，任一 React/antd 警告都会使对应消费项目失败；最低版本及 React 18/19、antd 5/6 组合均通过 ESM/CJS 渲染验证。
+
 ## v1.1.1 · 2026-12-19
 
 ### 安装兼容范围扩展

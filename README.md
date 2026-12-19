@@ -16,7 +16,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.1.1.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.1.2.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
@@ -27,7 +27,7 @@ npm install ./digua-ui/release/digua-ui-1.1.1.tgz antd react react-dom
 
 | 消费组合 | React | antd | 验证内容 |
 |---|---:|---:|---|
-| 最低版本 | 18.0.0 | 5.10.0 | 正常 peer 解析、ESM/CJS、类型、浏览器构建、SSR |
+| 最低版本 | 18.0.0 | 5.10.0 | 正常 peer 解析、ESM/CJS、类型、浏览器构建、SSR、零控制台警告 |
 | React 18 + antd 5 最新版 | 18.x | 5.x | 同上 |
 | React 19 + antd 5 最新版 | 19.x | 5.x | 同上 |
 | React 19 + antd 6 最新版 | 19.x | 6.x | 同上 |
@@ -154,7 +154,7 @@ npm pack --dry-run
 - axe-core 检查 serious/critical 可访问性违规；真实浏览器 E2E 负责布局、对比度、键盘和 reduced-motion。
 - 覆盖率阈值：语句/行/函数 80%，分支 70%。
 - 构建后实际导入 ESM、require CJS，并检查类型、CSS 和必要导出。
-- Node.js 18/20/22 CI 覆盖四组真实消费项目，验证安装、类型、浏览器构建与服务端渲染；发布工作流同样执行兼容矩阵。
+- Node.js 18/20/22 CI 覆盖四组真实消费项目，验证安装、类型、浏览器构建与服务端渲染，并将 React/antd 控制台警告和 Button 配置属性 DOM 泄漏计为失败；发布工作流同样执行兼容矩阵。
 
 ## 展示门户
 

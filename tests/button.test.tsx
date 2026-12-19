@@ -16,6 +16,16 @@ describe('Button', () => {
     expect(button).toBeDisabled();
   });
 
+  it('控制双字按钮空格且不向 DOM 转发配置属性', () => {
+    const { rerender } = render(<Button>部署</Button>);
+    const button = screen.getByRole('button', { name: '部署' });
+    expect(button).not.toHaveAttribute('autoInsertSpace');
+    expect(button).not.toHaveAttribute('autoinsertspace');
+
+    rerender(<Button autoInsertSpace>部署</Button>);
+    expect(screen.getByRole('button', { name: '部 署' })).toBeInTheDocument();
+  });
+
   it('触发点击事件', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

@@ -122,7 +122,12 @@ if (!readFileSync(cssPath, 'utf8').includes('--dg-color-primary')) {
   throw new Error('CSS 缺少品牌令牌');
 }
 
-const html = renderToStaticMarkup(
+const consoleErrors = [];
+const originalConsoleError = console.error;
+console.error = (...args) => consoleErrors.push(args.map(String).join(' '));
+let html;
+try {
+  html = renderToStaticMarkup(
   React.createElement(
     dg.DiguaProvider,
     { defaultMode: 'light', syncRoot: false },
@@ -142,7 +147,12 @@ const html = renderToStaticMarkup(
       }),
     ),
   ),
-);
+  );
+} finally {
+  console.error = originalConsoleError;
+}
+if (consoleErrors.length > 0) throw new Error('ESM 渲染控制台警告：' + consoleErrors.join('\\n'));
+if (/autoInsertSpace/i.test(html)) throw new Error('ESM Button 配置属性泄漏到 DOM');
 if (!html.includes('创建集群') || !html.includes('RDK') || !html.includes('82')) {
   throw new Error('ESM 静态渲染内容不完整');
 }
@@ -158,13 +168,23 @@ for (const name of ['DiguaProvider', 'Button', 'DataGrid', 'Flex']) {
   if (!dg[name]) throw new Error('CJS 缺少导出 ' + name);
 }
 if (!diguaDarkTheme.token) throw new Error('CJS 主题入口无效');
-const html = renderToStaticMarkup(
+const consoleErrors = [];
+const originalConsoleError = console.error;
+console.error = (...args) => consoleErrors.push(args.map(String).join(' '));
+let html;
+try {
+  html = renderToStaticMarkup(
   React.createElement(
     dg.DiguaProvider,
     { defaultMode: 'dark', syncRoot: false },
     React.createElement(dg.Button, { variant: 'solid' }, '创建集群'),
   ),
-);
+  );
+} finally {
+  console.error = originalConsoleError;
+}
+if (consoleErrors.length > 0) throw new Error('CJS 渲染控制台警告：' + consoleErrors.join('\\n'));
+if (/autoInsertSpace/i.test(html)) throw new Error('CJS Button 配置属性泄漏到 DOM');
 if (!html.includes('创建集群')) throw new Error('CJS 静态渲染内容不完整');
 console.log(JSON.stringify({ format: 'CJS', renderedBytes: html.length }));
 `;
@@ -270,7 +290,7 @@ for (const testCase of matrix) {
       reactDom: installedVersion(caseDir, 'react-dom'),
       antd: installedVersion(caseDir, 'antd'),
       typesReact: installedVersion(caseDir, '@types/react'),
-      checks: ['install', 'esm-ssr', 'cjs-ssr', 'typescript', 'browser-bundle', 'css', 'tokens'],
+      checks: ['install', 'esm-ssr', 'cjs-ssr', 'no-console-warnings', 'no-dom-prop-leak', 'typescript', 'browser-bundle', 'css', 'tokens'],
       esm: JSON.parse(esmOutput.split('\n').at(-1)),
       cjs: JSON.parse(cjsOutput.split('\n').at(-1)),
       durationMs: Date.now() - startedAt,
