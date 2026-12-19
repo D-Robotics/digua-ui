@@ -173,7 +173,6 @@
 /* ---------- 全站过渡细化 ---------- */
 .dg-magnetic { transition: transform 320ms cubic-bezier(.2,.9,.25,1.04), box-shadow 180ms var(--dg-ease-out); }
 .dg-beam::before { opacity: .68; animation-duration: 7s; }
-.hero__preview .preview-card { transform: none !important; }
 
 @media (max-width: 960px) {
   .dg-story { grid-template-columns: 1fr; }

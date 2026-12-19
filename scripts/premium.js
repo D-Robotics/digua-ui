@@ -132,53 +132,7 @@
     });
   }
 
-  /* ---------- 首屏实时工作台：三个真实数据视图 ---------- */
-  var heroViews = {
-    overview: {
-      panel: '集群实时概览', title: 'BPU 利用率趋势',
-      labels: ['集群利用率', '在训任务', '在线节点'], values: ['87.4', '128', '32'], units: ['%', '个', '/32'],
-      trends: ['↗ 4.2%', '过去 24 小时', '全部可用'],
-      line: 'M0 124 C35 116 52 88 84 94 S136 110 168 76 S224 38 252 58 S308 112 340 82 S392 30 424 48 S486 88 560 26', dot: 26
-    },
-    jobs: {
-      panel: '训练队列实时概览', title: '任务吞吐趋势',
-      labels: ['任务完成率', '排队任务', '今日训练时长'], values: ['96.2', '18', '1.8'], units: ['%', '个', 'kh'],
-      trends: ['↗ 2.8%', '预计 12 分钟', '较昨日 +12%'],
-      line: 'M0 132 C32 126 58 132 84 110 S138 68 168 88 S220 122 252 94 S304 54 340 64 S396 98 424 72 S490 38 560 54', dot: 54
-    },
-    nodes: {
-      panel: '节点健康实时概览', title: '节点健康趋势',
-      labels: ['平均核心温度', '节点可用率', '未恢复告警'], values: ['42', '99.98', '0'], units: ['°C', '%', '个'],
-      trends: ['温度正常', '过去 30 天', '集群状态正常'],
-      line: 'M0 86 C38 82 54 90 84 80 S138 72 168 78 S222 66 252 70 S306 62 340 68 S396 60 424 64 S492 54 560 58', dot: 58
-    }
-  };
-  var heroTabs = $$('[data-hero-view]');
-  function setMetric(valueId, unitId, labelId, value, unit, label) {
-    var valueElement = document.getElementById(valueId);
-    if (valueElement.firstChild && valueElement.firstChild.nodeType === 3) valueElement.firstChild.nodeValue = value;
-    else valueElement.insertBefore(document.createTextNode(value), valueElement.firstChild);
-    document.getElementById(unitId).textContent = unit; document.getElementById(labelId).textContent = label;
-  }
-  function renderHeroView(name) {
-    var view = heroViews[name]; if (!view) return;
-    setMetric('heroMetricA', 'heroMetricAUnit', 'heroMetricALabel', view.values[0], view.units[0], view.labels[0]);
-    setMetric('heroMetricB', 'heroMetricBUnit', 'heroMetricBLabel', view.values[1], view.units[1], view.labels[1]);
-    setMetric('heroMetricC', 'heroMetricCUnit', 'heroMetricCLabel', view.values[2], view.units[2], view.labels[2]);
-    $$('.workbench__metrics em').forEach(function (item, index) { item.textContent = view.trends[index]; });
-    $('#heroChartTitle').textContent = view.title; $('#heroChartPath').setAttribute('d', view.line);
-    $('#heroChartArea').setAttribute('d', view.line + ' V150 H0 Z'); $('#heroChartDot').setAttribute('cy', String(view.dot));
-    $('#heroChartSvgDesc').textContent = view.title + '示意数据曲线'; $('#heroWorkbenchPanel').setAttribute('aria-label', view.panel);
-    heroTabs.forEach(function (tab) { tab.setAttribute('aria-selected', String(tab.getAttribute('data-hero-view') === name)); });
-  }
-  heroTabs.forEach(function (tab, index) {
-    tab.addEventListener('click', function () { renderHeroView(tab.getAttribute('data-hero-view')); });
-    tab.addEventListener('keydown', function (event) {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault(); var direction = event.key === 'ArrowRight' ? 1 : -1;
-      var next = heroTabs[(index + direction + heroTabs.length) % heroTabs.length]; next.focus(); next.click();
-    });
-  });
+  /* ---------- 首屏抽象橙色星球由 globe.js 独立管理，不依赖实时数据 ---------- */
 
   /* ---------- 动态序曲：可操作的开关与部署状态机 ---------- */
   var microAutoScale = $('#microAutoScale');

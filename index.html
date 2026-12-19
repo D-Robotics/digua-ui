@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./styles/advanced.css">
 <link rel="stylesheet" href="./styles/premium.css">
 <link rel="stylesheet" href="./styles/catalog.css">
+<link rel="stylesheet" href="./styles/globe.css">
 </head>
 <body class="atmosphere grain">
 
@@ -69,7 +70,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.4.0</span>
+    <span class="version-pill">v1.5.0</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -93,45 +94,19 @@
       <div class="hero__meta reveal" data-delay="4"><span>OPEN SOURCE / MIT</span><span>REACT 18—19</span><span>ANTD 5—6</span></div>
     </div>
 
-    <div class="hero__preview reveal" data-delay="2">
-      <div class="hero__preview-label" aria-hidden="true">LIVE SYSTEM / 01</div>
-      <div class="preview-card" aria-label="可切换的地瓜算力工作台预览">
-        <div class="workbench__top">
-          <div class="workbench__product"><img class="official-mark official-mark--on-dark" src="./assets/d-robotics-mark-transparent-white.png" alt="" aria-hidden="true"><strong>RDK</strong><span>/</span><span>开发者工作台</span></div>
-          <div class="workbench__live"><i aria-hidden="true"></i>INTERACTIVE DEMO</div>
+    <div class="hero__preview hero__preview--terra reveal" data-delay="2">
+      <div class="hero__preview-label" aria-hidden="true">ORANGE PLANET / 01</div>
+      <div class="terra-globe" id="terraGlobe" data-paused="false">
+        <canvas class="terra-globe__canvas" id="terraGlobeCanvas" tabindex="0" role="img" aria-label="可交互的地瓜橙抽象点阵星球，不表示真实地理边界。拖拽或使用方向键旋转，按空格暂停或继续自转。" aria-describedby="terraGlobeHelp" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Space">当前浏览器不支持画布，已显示静态星球。</canvas>
+        <div class="terra-globe__head" aria-hidden="true"><span>DIGUA TERRA / 01</span><span><i></i>PROCEDURAL PLANET</span></div>
+        <div class="terra-globe__readout" aria-hidden="true"><span>ABSTRACT TERRAIN / NO GEO DATA</span><strong id="terraGlobeRotation">ROT 000.0°</strong></div>
+        <div class="terra-globe__footer">
+          <span class="terra-globe__hint" id="terraGlobeHelp">拖拽旋转 · 方向键微调</span>
+          <button class="terra-globe__toggle" id="terraGlobeToggle" type="button" aria-pressed="false" aria-label="暂停或继续星球自转"><span class="terra-globe__toggle-icon" id="terraGlobeToggleIcon" aria-hidden="true">Ⅱ</span><span id="terraGlobeToggleLabel">暂停自转</span></button>
         </div>
-        <div class="workbench__body">
-          <aside class="workbench__rail" aria-hidden="true"><b>D</b><span class="is-active">01</span><span>02</span><span>03</span><i></i><span>04</span></aside>
-          <div class="workbench__main" id="heroWorkbenchPanel" role="tabpanel" aria-label="集群实时概览">
-            <div class="workbench__heading"><div><span>WORKSPACE / 华东-01</span><h2>集群概览</h2></div><span class="workbench__cluster">RDK S100 · 32 NODES</span></div>
-            <div class="workbench__tabs" role="tablist" aria-label="预览数据视图">
-              <button type="button" role="tab" aria-selected="true" data-hero-view="overview">实时概览</button>
-              <button type="button" role="tab" aria-selected="false" data-hero-view="jobs">训练队列</button>
-              <button type="button" role="tab" aria-selected="false" data-hero-view="nodes">节点健康</button>
-            </div>
-            <div class="workbench__metrics">
-              <div><span id="heroMetricALabel">集群利用率</span><strong id="heroMetricA">87.4<small id="heroMetricAUnit">%</small></strong><em>↗ 4.2%</em></div>
-              <div><span id="heroMetricBLabel">在训任务</span><strong id="heroMetricB">128<small id="heroMetricBUnit">个</small></strong><em class="is-neutral">过去 24 小时</em></div>
-              <div><span id="heroMetricCLabel">在线节点</span><strong id="heroMetricC">32<small id="heroMetricCUnit">/32</small></strong><em class="is-neutral">全部可用</em></div>
-            </div>
-            <div class="workbench__chart">
-              <div class="workbench__chart-head"><span id="heroChartTitle">BPU 利用率趋势</span><span><i></i>当前时段</span></div>
-              <svg viewBox="0 0 560 150" role="img" aria-labelledby="heroChartSvgTitle heroChartSvgDesc" preserveAspectRatio="none">
-                <title id="heroChartSvgTitle">集群指标趋势</title><desc id="heroChartSvgDesc">可随上方视图切换的示意数据曲线</desc>
-                <defs><linearGradient id="hero-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6B42" stop-opacity=".28"/><stop offset="1" stop-color="#FF6B42" stop-opacity="0"/></linearGradient></defs>
-                <g class="chart-grid" aria-hidden="true"><path d="M0 20H560M0 60H560M0 100H560M0 140H560"/></g>
-                <path id="heroChartArea" class="chart-area" d="M0 124 C35 116 52 88 84 94 S136 110 168 76 S224 38 252 58 S308 112 340 82 S392 30 424 48 S486 88 560 26 V150 H0 Z"/>
-                <path id="heroChartPath" class="chart-line" d="M0 124 C35 116 52 88 84 94 S136 110 168 76 S224 38 252 58 S308 112 340 82 S392 30 424 48 S486 88 560 26"/>
-                <circle id="heroChartDot" class="chart-dot" cx="560" cy="26" r="4"/>
-              </svg>
-              <div class="workbench__chart-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>NOW</span></div>
-            </div>
-            <div class="workbench__nodes"><span><i></i>node-a01</span><span>yolo-world-finetune</span><strong>epoch 64 / 100</strong></div>
-          </div>
-        </div>
-        <div class="workbench__foot"><span>DIGUA INTERFACE PREVIEW</span><span>DEMONSTRATION DATA</span></div>
+        <p class="sr-only" id="terraGlobeStatus" aria-live="polite"></p>
       </div>
-      <div class="hero__preview-caption"><span><i aria-hidden="true"></i>可交互界面预览</span><span>示意数据 · 非真实集群</span></div>
+      <div class="hero__preview-caption"><span><i aria-hidden="true"></i>可交互抽象星球</span><span>程序地形 · 非地图数据</span></div>
     </div>
 
     <div class="hero__metrics reveal" data-delay="4">
@@ -143,7 +118,7 @@
     <a class="hero__scroll" href="#start" aria-label="向下滑动，查看三步接入"><span class="hero__scroll-index">01 — 03</span><span class="hero__scroll-track" aria-hidden="true"><i></i></span><strong>SCROLL TO BUILD</strong><small>从品牌到应用</small></a>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.4.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.5.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
 
   <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
   <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
@@ -305,7 +280,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.4.0，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.5.0，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -1279,7 +1254,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.4.0，组件库按用途分为八组、共 77 个可检索目录条目，全部消费同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.5.0，组件库按用途分为八组、共 77 个可检索目录条目，全部消费同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1540,7 +1515,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
     <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.4.0 · React + TypeScript · ESM/CJS</span><span>77 个目录条目 · 4 套业务 DEMO · AI-ready</span></div>
+    <div class="footer__bottom"><span>digua-ui / v1.5.0 · React + TypeScript · ESM/CJS</span><span>77 个目录条目 · 4 套业务 DEMO · AI-ready</span></div>
   </footer>
 </main>
 
@@ -1733,5 +1708,6 @@ io.observe(n);
 <script src="./scripts/main.js"></script>
 <script src="./scripts/premium.js"></script>
 <script src="./scripts/catalog.js"></script>
+<script src="./scripts/globe.js"></script>
 </body>
 </html>

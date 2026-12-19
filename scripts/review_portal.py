@@ -238,11 +238,13 @@ def main() -> None:
         check(group, "1440px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
         check(group, "顶栏 Logo 完整位于视口内", js("(() => {const r=document.querySelector('.topbar .brand').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"))
         check(group, "首屏桌面双栏且宣言两行均无孤字", js("(() => {const a=document.querySelector('.hero__copy').getBoundingClientRect(),b=document.querySelector('.hero__preview').getBoundingClientRect(),first=[...document.querySelectorAll('#heroTitle > .char')],accent=[...document.querySelectorAll('#heroTitle .accent-char')];return b.left>a.left&&Math.abs(a.top-b.top)<160&&new Set(first.map(e=>Math.round(e.getBoundingClientRect().top))).size===1&&new Set(accent.map(e=>Math.round(e.getBoundingClientRect().top))).size===1})()"))
-        def apple_glass_hero() -> bool:
+        def orange_planet_hero() -> bool:
             ambient_ready = page.locator(".ambient-scene__orb").count() == 2 and page.locator(".ambient-scene__pointer").count() == 1
-            glass_material = js("getComputedStyle(document.querySelector('.topbar')).backdropFilter.includes('blur') && getComputedStyle(document.querySelector('.preview-card')).backdropFilter.includes('blur')")
-            return page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible() and ambient_ready and glass_material
-        check(group, "首屏提供一键复制、下滑接入与苹果玻璃光场", apple_glass_hero)
+            glass_material = js("getComputedStyle(document.querySelector('.topbar')).backdropFilter.includes('blur')")
+            terra_ready = js("document.querySelector('#terraGlobeCanvas').dataset.ready === 'true' && window.DiguaTerra.getState().landPoints > 500 && window.DiguaTerra.getState().oceanPoints > 0")
+            canvas_size = js("(() => {const c=document.querySelector('#terraGlobeCanvas');return c.width>0&&c.height>0&&c.clientWidth>0&&c.clientHeight>0})()")
+            return page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible() and ambient_ready and glass_material and terra_ready and canvas_size
+        check(group, "首屏提供一键复制、玻璃光场与可交互橙色点阵星球", orange_planet_hero)
         check(group, "三步接入桌面同排呈现", js("(() => {const r=[...document.querySelectorAll('.quick-launch__steps article')].map(e=>e.getBoundingClientRect().top);return new Set(r).size===1})()"))
         check(group, "AI 助手桌面双栏呈现", js("(() => {const a=document.querySelector('.ai-launch__intro').getBoundingClientRect(),b=document.querySelector('.ai-launch__console').getBoundingClientRect();return b.left>a.left})()"))
         check(group, "官方产品语境包含使命与四类产品", page.locator(".robotics-context > a").count() == 4 and page.locator(".robotics-context__mission").count() == 1)
@@ -267,7 +269,7 @@ def main() -> None:
             return default_closed and opened and page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
         check(group, "390px 目录默认收起，展开后可从可见按钮关闭", mobile_catalog_controls)
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
-        check(group, "移动端首屏主按钮至少 44px 高", page.locator(".hero__actions .dg-btn--lg").evaluate("el => el.getBoundingClientRect().height >= 44"))
+        check(group, "移动端首屏主按钮与星球暂停按钮至少 44px 高", page.locator(".hero__actions .dg-btn--lg").evaluate("el => el.getBoundingClientRect().height >= 44") and page.locator("#terraGlobeToggle").evaluate("el => el.getBoundingClientRect().height >= 44"))
         check(group, "移动端 AI 预设按钮易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40"))
         check(group, "移动端代码与指令不撑破页面", js("[...document.querySelectorAll('#start pre,#start code')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
         check(group, "移动端页尾改为单列", js("getComputedStyle(document.querySelector('.footer')).gridTemplateColumns.split(' ').length === 1"))
@@ -298,30 +300,37 @@ def main() -> None:
         check(group, "搜索 Escape 关闭并恢复焦点", search_escape_focus)
         check(group, "模板选项卡角色与选中状态完整", js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))"))
         def reduced_motion_hero() -> bool:
+            page.evaluate("window.scrollTo(0,0)")
+            page.wait_for_timeout(250)
+            terra_initial = js("window.DiguaTerra.getState()")
+            page.wait_for_timeout(300)
+            terra_stable = js("window.DiguaTerra.getState()")
+            terra_static = terra_initial["paused"] and terra_stable["paused"] and terra_stable["rotation"] == terra_initial["rotation"] and terra_stable["frames"] == terra_initial["frames"]
+            page.locator("#terraGlobeCanvas").focus()
+            page.keyboard.press("ArrowRight")
+            terra_manual = js("window.DiguaTerra.getState().rotation") != terra_initial["rotation"]
             page.evaluate("window.DiguaCatalog.select('micro-status',{scroll:false,share:false,focusDetail:false})")
             selectors = (
-                ".dg-split .char", ".hero__preview .preview-card", ".hero__preview .chart-line",
-                ".hero__preview .chart-area", ".workbench__live i", ".hero__scroll-track i",
+                ".dg-split .char", ".terra-globe", ".terra-globe__head i", ".hero__scroll-track i",
                 ".ambient-scene__orb--orange", ".ambient-scene__orb--neutral", ".ambient-scene__pointer",
                 ".micro-pulse > i", ".micro-wave > i", ".micro-progress__value",
             )
             animations_off = js("selectors => selectors.every(selector => getComputedStyle(document.querySelector(selector)).animationName === 'none')", list(selectors))
-            scan_off = js("getComputedStyle(document.querySelector('.workbench__chart'), '::after').animationName === 'none'")
             content_visible = js("""[...document.querySelectorAll('.quick-launch__steps article,.ai-launch__intro,.ai-launch__console')].every(el => {
                 const style = getComputedStyle(el);
                 return style.opacity === '1' && (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)');
             })""")
             ambient_static = js("getComputedStyle(document.querySelector('.ambient-scene__orb--orange')).translate === 'none' && getComputedStyle(document.querySelector('.ambient-scene__orb--neutral')).translate === 'none'")
-            return animations_off and scan_off and content_visible and ambient_static
-        check(group, "减少动态偏好下首屏与滚动动效全部降级", reduced_motion_hero)
+            return animations_off and terra_static and terra_manual and content_visible and ambient_static
+        check(group, "减少动态偏好下首屏、星球与滚动动效全部降级且保留手动旋转", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规
         group = "发布与合规"
         check(group, "完整工程 ZIP 已内嵌且非占位符", js("document.querySelector('#diguaPackage').textContent.length > 1000 && !document.querySelector('#diguaPackage').textContent.includes('__DIGUA_PACKAGE_BASE64__')"))
         check(group, "单文件内所有官方 Logo 均已内嵌", js("[...document.querySelectorAll('.official-mark,.official-logo,.brand__official-logo')].every(img=>img.src.startsWith('data:image/'))"))
         check(group, "发布页无未内嵌的本地资源链接", js("document.querySelectorAll('img[src^=\"./assets\"],script[src^=\"./scripts\"],link[href^=\"./styles\"],link[href^=\"./tokens\"]').length === 0"))
-        check(group, "首屏明确标记示意数据", "示意数据" in text(".hero__preview-caption") and "非真实集群" in text(".hero__preview-caption"))
-        check(group, "首屏不再宣称真实可用率", "99.98% AVAILABILITY" not in text(".hero"))
+        check(group, "首屏明确标记程序地形与非地图数据", "程序地形" in text(".hero__preview-caption") and "非地图数据" in text(".hero__preview-caption") and "不表示真实地理边界" in page.locator("#terraGlobeCanvas").get_attribute("aria-label"))
+        check(group, "星球不使用地理数据且不再宣称真实可用率", js("window.DiguaTerra.getState().landPoints > 500 && !document.querySelector('#terraGlobeCanvas').src") and "99.98% AVAILABILITY" not in text(".hero"))
         def dark_logo_variants() -> bool:
             original = js("document.documentElement.getAttribute('data-theme')")
             if original != "dark":
@@ -329,7 +338,8 @@ def main() -> None:
                 page.wait_for_function("document.documentElement.getAttribute('data-theme') === 'dark'")
             topbar_light_hidden = not page.locator(".topbar .logo-variant--light").is_visible()
             topbar_white_visible = page.locator(".topbar .logo-variant--dark").is_visible()
-            fixed_dark_mark = page.locator(".workbench__product .official-mark--on-dark").is_visible()
+            terra_bg = page.locator("#terraGlobe").evaluate("el => getComputedStyle(el).backgroundColor")
+            fixed_dark_surface = terra_bg == "rgb(7, 5, 4)"
             neutral_white = Image.open(ROOT / "assets" / "d-robotics-official-transparent-white.png").convert("RGBA")
             rgba = neutral_white.tobytes()
             neutral_pixels = [rgba[offset:offset + 3] for offset in range(0, len(rgba), 4) if rgba[offset + 3] > 200 and max(rgba[offset:offset + 3]) - min(rgba[offset:offset + 3]) < 12]
@@ -337,8 +347,8 @@ def main() -> None:
             if original != "dark":
                 page.locator("#themeToggle").click()
                 page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=original)
-            return topbar_light_hidden and topbar_white_visible and fixed_dark_mark and white_ink
-        check(group, "深色主题切换白色透明字标且固定深色区保持一致", dark_logo_variants)
+            return topbar_light_hidden and topbar_white_visible and fixed_dark_surface and white_ink
+        check(group, "深色主题切换白色透明字标且星球保持固定暖黑表面", dark_logo_variants)
         check(group, "声明禁止未经授权修改与再分发", "不得修改、再分发" in text(".footer__legal"))
         check(group, "明确 MIT 不覆盖品牌资产", "品牌资产保留全部权利" in text(".footer__legal"))
         def machine_files() -> bool:

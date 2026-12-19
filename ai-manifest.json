@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台和模型产品平台的企业级 React 组件库。",
   "packageManager": "npm",
@@ -36,8 +36,16 @@
     "data-dense robotics consoles",
     "AI-assisted integration",
     "keyboard and screen-reader semantics",
-    "reduced-motion support"
+    "reduced-motion support",
+    "procedural Canvas planet without geographic data"
   ],
+  "portalHero": {
+    "type": "canvas-2d",
+    "visual": "abstract orange point-cloud planet",
+    "geographicData": false,
+    "externalRuntimeDependencies": false,
+    "interactions": ["auto-rotate", "drag", "keyboard", "pause", "reduced-motion"]
+  },
   "portalExamples": 77,
   "catalogGroups": 8,
   "interfaceElements": 12,

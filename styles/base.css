@@ -98,33 +98,13 @@ button { font-family: inherit; }
 .hero__metric .num em { font-style: normal; color: var(--dg-color-primary); }
 .hero__metric .label { font-size: var(--dg-text-xs); color: var(--dg-color-muted); }
 
-/* Hero 右侧实景卡：trainer 风格的 GPU 集群监控（暗色卡，压橙色渐变底） */
+/* Hero 右侧视觉由独立的抽象橙色星球承载。 */
 .hero__preview { position: relative; }
 .hero__preview::before {
   content: ""; position: absolute; inset: 8% -4% -6% 8%;
   background: var(--dg-gradient-brand); border-radius: var(--dg-radius-xl);
   opacity: 0.16; filter: blur(2px);
 }
-.preview-card {
-  position: relative; background: #1B1512; color: #EDE5DD;
-  border: 1px solid #3A302A; border-radius: var(--dg-radius-xl);
-  box-shadow: var(--dg-shadow-3); overflow: hidden;
-}
-.preview-card__bar { display: flex; align-items: center; gap: 6px; padding: 14px 18px; border-bottom: 1px solid #3A302A; }
-.preview-card__bar i { width: 9px; height: 9px; border-radius: 50%; background: #4E4239; }
-.preview-card__bar i:first-child { background: var(--dg-orange-6); }
-.preview-card__bar span { margin-left: auto; font-family: var(--dg-font-mono); font-size: 11px; color: #A89A8F; }
-.preview-card__body { padding: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.preview-stat { background: #28211D; border: 1px solid #3A302A; border-radius: var(--dg-radius-md); padding: 12px 14px; }
-.preview-stat .k { font-size: 11px; color: #A89A8F; }
-.preview-stat .v { font-family: var(--dg-font-mono); font-size: 22px; font-weight: 700; margin-top: 2px; }
-.preview-stat .v small { font-size: 12px; color: #A89A8F; font-weight: 400; }
-.preview-stat--accent .v { color: var(--dg-orange-5); }
-.preview-bars { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 8px; height: 84px; padding: 4px 2px 0; }
-.preview-bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: #4E4239; transform-origin: bottom; animation: dg-bar-rise var(--dg-dur-slow) var(--dg-ease-out) backwards; }
-.preview-bars i.hot { background: var(--dg-gradient-brand); }
-@keyframes dg-bar-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.preview-card__foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #A89A8F; font-family: var(--dg-font-mono); }
 
 /* ---------- 色板 ---------- */
 .palette { margin-bottom: var(--dg-space-6); }
@@ -321,6 +301,5 @@ button { font-family: inherit; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; }
   .reveal.in { transition: none; }
-  .preview-bars i { animation: none; }
   .motion-demo .ball { transition: none !important; }
 }

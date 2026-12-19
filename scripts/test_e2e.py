@@ -17,7 +17,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 CATALOG_ITEMS = 77
 results: list[tuple[str, bool, str]] = []
 
@@ -265,14 +265,42 @@ def main() -> None:
             page.locator("#installCopy").click()
             page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
             assert "已复制" in page.locator("#installCopy").inner_text()
-            page.locator('[data-hero-view="jobs"]').click()
-            assert page.locator("#heroMetricALabel").inner_text() == "任务完成率"
-            assert "96.2" in page.locator("#heroMetricA").inner_text()
-            assert page.locator("#heroChartTitle").inner_text() == "任务吞吐趋势"
-            page.locator('[data-hero-view="nodes"]').click()
-            assert page.locator("#heroMetricCLabel").inner_text() == "未恢复告警"
-            page.locator('[data-hero-view="overview"]').click()
-        run("阅读进度 / 安装复制 / 首屏实时视图", premium_interaction_test)
+            page.wait_for_function("document.querySelector('#terraGlobeCanvas')?.dataset.ready === 'true'")
+            initial = page.evaluate("window.DiguaTerra.getState()")
+            assert initial["landPoints"] > 500 and initial["oceanPoints"] > 0
+            page.wait_for_timeout(350)
+            rotating = page.evaluate("window.DiguaTerra.getState()")
+            assert rotating["rotation"] != initial["rotation"], "星球未自动旋转"
+            page.locator("#terraGlobeToggle").click()
+            page.wait_for_timeout(200)
+            paused = page.evaluate("window.DiguaTerra.getState()")
+            assert paused["paused"] is True and page.locator("#terraGlobeToggle").get_attribute("aria-pressed") == "true"
+            page.wait_for_timeout(250)
+            stable = page.evaluate("window.DiguaTerra.getState()")
+            assert stable["frames"] == paused["frames"] and stable["rotation"] == paused["rotation"], "暂停后仍在绘制或旋转"
+            page.locator("#terraGlobe").scroll_into_view_if_needed()
+            page.wait_for_timeout(100)
+            box = page.locator("#terraGlobeCanvas").bounding_box()
+            assert box
+            x, y = box["x"] + box["width"] * 0.55, box["y"] + box["height"] * 0.48
+            page.mouse.move(x, y)
+            page.mouse.down()
+            page.mouse.move(x + 100, y + 22, steps=8)
+            page.mouse.up()
+            dragged = page.evaluate("window.DiguaTerra.getState()")
+            assert abs(dragged["rotation"] - stable["rotation"]) > 0.5 and dragged["tilt"] != stable["tilt"], "拖拽未改变星球角度"
+            canvas = page.locator("#terraGlobeCanvas")
+            canvas.focus()
+            page.keyboard.press("Home")
+            home = page.evaluate("window.DiguaTerra.getState()")
+            assert abs(home["rotation"] + 0.58) < 0.001 and abs(home["tilt"] - 0.34) < 0.001
+            page.keyboard.press("ArrowRight")
+            page.keyboard.press("ArrowUp")
+            keyboard = page.evaluate("window.DiguaTerra.getState()")
+            assert keyboard["rotation"] > home["rotation"] and keyboard["tilt"] < home["tilt"]
+            page.keyboard.press("Space")
+            assert page.evaluate("window.DiguaTerra.getState()")["paused"] is False
+        run("阅读进度 / 安装复制 / 橙色星球自转、暂停、拖拽与键盘", premium_interaction_test)
 
         def tactile_copy_test() -> None:
             button = page.locator('[data-copy="quickNpm"]')
@@ -741,6 +769,8 @@ def main() -> None:
                 assert "digua-ui/.github/workflows/ci.yml" in bundle.namelist()
                 assert "digua-ui/scripts/catalog.js" in bundle.namelist()
                 assert "digua-ui/styles/catalog.css" in bundle.namelist()
+                assert "digua-ui/scripts/globe.js" in bundle.namelist()
+                assert "digua-ui/styles/globe.css" in bundle.namelist()
                 assert f"digua-ui/release/digua-ui-{VERSION}.tgz" in bundle.namelist()
                 with bundle.open(f"digua-ui/release/digua-ui-{VERSION}.tgz") as tarball:
                     with tarfile.open(fileobj=tarball, mode="r:gz") as npm_bundle:
@@ -792,7 +822,9 @@ def main() -> None:
                 assert not overflow, f"{width}px 横向溢出"
                 rows = page.evaluate("new Set([...document.querySelectorAll('#heroTitle .char, #heroTitle .accent-char')].map(e => Math.round(e.getBoundingClientRect().top))).size")
                 assert rows == 2, f"{width}px 首屏标题未保持两行"
+                assert page.locator("#terraGlobeCanvas").evaluate("el => el.width > 0 && el.height > 0 && el.clientWidth > 0 && el.clientHeight > 0")
                 if width == 390:
+                    assert page.locator("#terraGlobeToggle").evaluate("el => el.getBoundingClientRect().height >= 44")
                     context_block = page.locator(".robotics-context")
                     assert context_block.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2")
                     fits = context_block.evaluate("el => { const outer=el.getBoundingClientRect(), mission=el.querySelector('.robotics-context__mission').getBoundingClientRect(); return Math.abs(mission.width-outer.width)<=2.1 && [...el.querySelectorAll(':scope > a')].every(a=>a.getBoundingClientRect().right<=outer.right+1); }")
@@ -834,6 +866,16 @@ def main() -> None:
             portal.load("?component=micro-status")
             page.wait_for_timeout(500)
             assert page.locator("#demoTourPlay").get_attribute("aria-pressed") == "false", "减少动态偏好下不应自动巡览"
+            page.wait_for_function("document.querySelector('#terraGlobeCanvas')?.dataset.ready === 'true'")
+            page.wait_for_timeout(250)
+            terra_initial = page.evaluate("window.DiguaTerra.getState()")
+            assert terra_initial["paused"] is True, "减少动态偏好下星球不应自动旋转"
+            page.wait_for_timeout(300)
+            terra_stable = page.evaluate("window.DiguaTerra.getState()")
+            assert terra_stable["frames"] == terra_initial["frames"] and terra_stable["rotation"] == terra_initial["rotation"]
+            page.locator("#terraGlobeCanvas").focus()
+            page.keyboard.press("ArrowRight")
+            assert page.evaluate("window.DiguaTerra.getState()")["rotation"] != terra_initial["rotation"], "减少动态偏好下仍应允许手动旋转"
             assert page.locator(".dg-island__pulse i").evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".dg-lens__circle").evaluate("el => getComputedStyle(el,'::before').animationName") == "none"
             assert page.locator(".micro-pulse > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
@@ -854,7 +896,7 @@ def main() -> None:
             page.locator("#typewriterReplay").click()
             assert page.locator("#typewriterText").inner_text() == "模型已部署，机器人开始理解真实世界。"
             page.emulate_media(reduced_motion="no-preference")
-        run("reduced-motion 动效降级（含巡览默认手动）", reduced_motion_test)
+        run("reduced-motion 动效降级（含巡览与星球默认手动）", reduced_motion_test)
 
         run("无未捕获 JavaScript 异常", lambda: not page_errors or (_ for _ in ()).throw(AssertionError("; ".join(page_errors[:3]))))
         # 外部字体/CDN 网络错误单独列出，不与代码异常混淆。
