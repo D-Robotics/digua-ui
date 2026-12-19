@@ -1,16 +1,16 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台和模型产品平台的企业级 React 组件库。",
   "packageManager": "npm",
   "install": "npm install digua-ui antd react react-dom",
   "requirements": {
-    "node": ">=20",
+    "node": ">=18",
     "react": ">=18 <20",
     "reactDom": ">=18 <20",
-    "antd": ">=5.26 <7"
+    "antd": ">=5.10 <7"
   },
   "entrypoints": {
     "components": "digua-ui",
@@ -29,7 +29,7 @@
   "capabilities": [
     "React 18/19",
     "TypeScript",
-    "antd 5.26+/6",
+    "antd 5.10+/6",
     "ESM/CJS",
     "light/dark/system themes",
     "design tokens",
@@ -48,7 +48,9 @@
   "verification": {
     "componentAndAxeTests": 32,
     "browserChecks": 31,
-    "fullPageReviewChecks": 100
+    "fullPageReviewChecks": 100,
+    "compatibilityDependencyCombinations": 4,
+    "compatibilityNodeVersions": [18, 20, 22]
   },
   "officialContext": {
     "brand": "地瓜机器人 / D-Robotics",

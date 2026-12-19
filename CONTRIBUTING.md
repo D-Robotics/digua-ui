@@ -2,7 +2,7 @@
 
 ## 环境
 
-Node.js 20+，包管理器使用 npm。克隆后执行：
+完整源码开发使用 Node.js 20+，包管理器使用 npm；正式包消费环境支持 Node.js 18+。克隆后执行：
 
 ```bash
 npm ci
@@ -11,7 +11,7 @@ npm run check
 
 ## 开发原则
 
-- 复杂交互优先复用 antd 5，不重写表格、日期、弹层等高风险能力。
+- 复杂交互优先复用 antd 5/6 的兼容 API，不重写表格、日期、弹层等高风险能力。
 - 新组件必须说明使用场景、键盘行为、加载/错误/空态和响应式边界。
 - 所有颜色、间距、圆角与动效消费 `--dg-*` 令牌，不写孤立品牌色。
 - React 和 antd 只作为 peer dependencies，新增运行时依赖必须单独评审。
@@ -23,6 +23,7 @@ npm run check
 npm run typecheck
 npm run test:coverage
 npm run build
+npm run test:compatibility
 npm pack --dry-run
 ```
 

@@ -2,7 +2,7 @@
 
 > 让机器的复杂，落成指尖的清澈。以组件为字，以交互为句。
 
-面向地瓜机器人训练平台、AI 控制台与集群监控产品的企业级 React 组件库。提供严格 TypeScript 类型、ESM/CJS 构建、设计令牌、antd 5 主题、可访问的基础组件与数据业务组件。
+面向地瓜机器人训练平台、AI 控制台与集群监控产品的企业级 React 组件库。提供严格 TypeScript 类型、ESM/CJS 构建、设计令牌、antd 5/6 主题、可访问的基础组件与数据业务组件。
 
 设计方向是「苹果风精致极简」：Archivo 展示字、Noto Sans SC 正文、柔和中性灰/近黑表面与单一地瓜橙强调色。视觉记忆点是悬浮在动态光场中的玻璃算力工作台，以通透材质、精确留白和连续、可降级的过渡建立层次，而不是装饰性 3D 或工业网格。
 
@@ -16,12 +16,23 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.1.0.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.1.1.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
 
-要求：Node.js 20+（仅构建）、React 18/19、antd 5.26+ / 6.x。React 与 antd 是 peer dependencies，不会被打入组件包。
+运行要求：Node.js 18+、React 18/19、antd 5.10+ / 6.x。React 与 antd 是 peer dependencies，不会被打入组件包。完整源码开发工具链使用 Node.js 20+；Node.js 18 已纳入正式消费项目的安装、导入、类型、构建与服务端渲染验证。
+
+### 真实兼容矩阵
+
+| 消费组合 | React | antd | 验证内容 |
+|---|---:|---:|---|
+| 最低版本 | 18.0.0 | 5.10.0 | 正常 peer 解析、ESM/CJS、类型、浏览器构建、SSR |
+| React 18 + antd 5 最新版 | 18.x | 5.x | 同上 |
+| React 19 + antd 5 最新版 | 19.x | 5.x | 同上 |
+| React 19 + antd 6 最新版 | 19.x | 6.x | 同上 |
+
+`npm run test:compatibility` 会重新打包并创建四套全新消费项目，实际渲染 `DiguaProvider`、`Button`、`DataGrid`，检查 `Flex`、DataGrid 泛型、Slider 联合类型、CSS 和令牌入口；不使用 `--force` 或 `--legacy-peer-deps`。报告写入 `dist/compatibility-report.json`，并按 Node.js 主版本另存。TypeScript 消费测试采用严格模式和项目一致的 `skipLibCheck`，显式检查 Digua UI API，同时跳过 antd/rc 依赖自身的声明检查。
 
 ## 快速开始
 
@@ -132,6 +143,7 @@ npm ci
 npm run typecheck
 npm run test:coverage
 npm run build
+npm run test:compatibility
 npm pack --dry-run
 ```
 
@@ -142,6 +154,7 @@ npm pack --dry-run
 - axe-core 检查 serious/critical 可访问性违规；真实浏览器 E2E 负责布局、对比度、键盘和 reduced-motion。
 - 覆盖率阈值：语句/行/函数 80%，分支 70%。
 - 构建后实际导入 ESM、require CJS，并检查类型、CSS 和必要导出。
+- Node.js 18/20/22 CI 覆盖四组真实消费项目，验证安装、类型、浏览器构建与服务端渲染；发布工作流同样执行兼容矩阵。
 
 ## 展示门户
 

@@ -6,7 +6,8 @@
 2. 更新 `CHANGELOG.md`，只写用户可感知的变化和迁移方式。
 3. 在干净工作区执行 `npm ci && npm run check`。
 4. 执行 `npm pack --dry-run`，检查文件清单和包体积。
-5. 在至少一个 React 18 + antd 5 的真实业务项目安装 tarball 验证。
+5. 执行 `npm run test:compatibility`，用全新消费项目验证最低依赖组合、React 18 + antd 5、React 19 + antd 5、React 19 + antd 6；不得使用 `--force` 或 `--legacy-peer-deps` 绕过 peer 依赖解析。
+6. 检查 `dist/compatibility-report.json`，确认正常安装、ESM/CJS 导入、Provider/Button/DataGrid 静态渲染、TypeScript、浏览器构建、CSS 和令牌入口全部通过。CI 另在 Node.js 18/20/22 执行同一矩阵。
 
 ## 版本规则
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.1 · 2026-12-19
+
+### 安装兼容范围扩展
+
+- 正式包运行下限由 Node.js 20 放宽至 Node.js 18，React 保持 18/19，antd 5 最低版本由 5.26 放宽至 5.10，同时继续支持 antd 6。
+- 修复 antd 5.10 没有新版 `SliderProps` 导出导致的类型入口错误，改用新旧版本均存在的 `SliderSingleProps | SliderRangeProps` 联合类型。
+- 新增真实消费项目兼容矩阵：React 18.0.0 + antd 5.10.0、React 18 + antd 5 最新版、React 19 + antd 5 最新版、React 19 + antd 6 最新版。每套均执行正常 npm peer 解析、ESM/CJS 导入、Provider/Button/DataGrid 服务端渲染、TypeScript、浏览器构建、CSS 与令牌入口检查，不使用强制安装参数。
+- CI 在 Node.js 18/20/22 执行同一兼容矩阵，发布工作流增加兼容门禁；门户、AI 清单、安装文档和离线包同步新范围。
+
 ## v1.1.0 · 2026-12-19
 
 ### 界面作品集文案更新

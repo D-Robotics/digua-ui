@@ -99,7 +99,7 @@ def main() -> None:
         check(group, "详细示例包含正式样式入口", "digua-ui/styles.css" in text("#codeTsx"))
         check(group, "验证命令包含类型与构建", "typecheck" in text("#codeQuickVerify") and "build" in text("#codeQuickVerify"))
         check(group, "快速区标明 React 版本", "React 18/19" in text(".quick-launch__steps"))
-        check(group, "快速区标明 antd 版本", "antd 5.26+/6" in text(".quick-launch__steps"))
+        check(group, "快速区标明 antd 版本", "antd 5.10+/6" in text(".quick-launch__steps"))
         check(group, "完整工程入口与当前单文件下载地址正确", page.locator("#downloadPackage").is_visible() and (not os.environ.get("DIGUA_TEST_URL") or BASE_URL.split("?")[0] in text("#codeDownload")))
         check(group, "GitHub 正式仓库入口不少于两处", page.locator('a[href="https://github.com/D-Robotics/digua-ui"]').count() >= 2)
         check(group, "npm 正式包入口不少于两处", page.locator('a[href="https://www.npmjs.com/package/digua-ui"]').count() >= 2)

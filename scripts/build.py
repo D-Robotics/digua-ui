@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 SOURCE_FILES = [
     "index.html",
     "README.md",
@@ -48,6 +48,7 @@ SOURCE_FILES = [
     "scripts/test_e2e.py",
     "scripts/review_portal.py",
     "scripts/verify-package.mjs",
+    "scripts/test-compatibility.mjs",
 ]
 SOURCE_DIRS = ["src", "tests", "docs", ".github"]
 

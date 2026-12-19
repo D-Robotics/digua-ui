@@ -87,4 +87,6 @@ export type {
   UploadProps,
 } from 'antd';
 
-export type { SliderProps, SliderSingleProps, SliderRangeProps } from 'antd/es/slider';
+export type { SliderSingleProps, SliderRangeProps } from 'antd/es/slider';
+export type SliderProps = import('antd/es/slider').SliderSingleProps
+  | import('antd/es/slider').SliderRangeProps;

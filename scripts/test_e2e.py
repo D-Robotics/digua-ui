@@ -48,9 +48,9 @@ def main() -> None:
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(1800)
 
-        run("页面标题与 v1.1.0 版本", lambda: (
+        run("页面标题与 v1.1.1 版本", lambda: (
             page.locator("head > title").evaluate("el => el.textContent.includes('Digua UI')") and
-            page.locator(".version-pill").inner_text() == "v1.1.0"
+            page.locator(".version-pill").inner_text() == "v1.1.1"
         ) or (_ for _ in ()).throw(AssertionError("标题或版本不符")))
         run("正式 React 包安装命令与 Provider 示例", lambda: (
             "npm install digua-ui antd react react-dom" in page.locator("#codeNpm").inner_text() and
@@ -399,8 +399,8 @@ def main() -> None:
                 assert "digua-ui/tests/accessibility.test.tsx" in bundle.namelist()
                 assert "digua-ui/docs/components.md" in bundle.namelist()
                 assert "digua-ui/.github/workflows/ci.yml" in bundle.namelist()
-                assert "digua-ui/release/digua-ui-1.1.0.tgz" in bundle.namelist()
-                with bundle.open("digua-ui/release/digua-ui-1.1.0.tgz") as tarball:
+                assert "digua-ui/release/digua-ui-1.1.1.tgz" in bundle.namelist()
+                with bundle.open("digua-ui/release/digua-ui-1.1.1.tgz") as tarball:
                     with tarfile.open(fileobj=tarball, mode="r:gz") as npm_bundle:
                         npm_files = npm_bundle.getnames()
                         assert "package/lib/index.js" in npm_files
