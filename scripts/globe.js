@@ -1,4 +1,4 @@
-/* Digua UI · 抽象橙色点阵星球
+/* Digua UI · 抽象地瓜橙点阵星球
    地形由确定性噪声生成，不使用地理数据，不表示真实行政边界或地点。 */
 (function () {
   'use strict';
@@ -9,7 +9,6 @@
   var toggle = document.getElementById('terraGlobeToggle');
   var toggleLabel = document.getElementById('terraGlobeToggleLabel');
   var toggleIcon = document.getElementById('terraGlobeToggleIcon');
-  var rotationLabel = document.getElementById('terraGlobeRotation');
   var status = document.getElementById('terraGlobeStatus');
   var context = canvas.getContext('2d');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,26 +21,33 @@
   }
 
   var TAU = Math.PI * 2;
-  var rotation = -0.58;
-  var tilt = 0.34;
+  var initialRotation = -0.44;
+  var initialTilt = 0.27;
+  var rotation = initialRotation;
+  var tilt = initialTilt;
   var paused = reduceMotion.matches;
   var dragging = false;
   var visible = true;
   var dirty = true;
   var frameRequest = null;
   var lastFrame = 0;
-  var lastReadout = 0;
   var frames = 0;
   var width = 0;
   var height = 0;
   var centerX = 0;
   var centerY = 0;
   var radius = 0;
+  var visibleLandPoints = 0;
+  var renderMs = 0;
   var lastPointer = { x: 0, y: 0 };
-  var rgb = '255, 99, 42';
 
   function clamp(value, minimum, maximum) {
     return Math.max(minimum, Math.min(maximum, value));
+  }
+
+  function smoothstep(minimum, maximum, value) {
+    var amount = clamp((value - minimum) / (maximum - minimum), 0, 1);
+    return amount * amount * (3 - 2 * amount);
   }
 
   function randomFactory(seed) {
@@ -75,6 +81,8 @@
     return ((h & 1) === 0 ? u : -u) + ((h & 2) === 0 ? v : -v);
   }
 
+  function lerp(start, end, amount) { return start + amount * (end - start); }
+
   function noise(x, y, z) {
     var floorX = Math.floor(x), floorY = Math.floor(y), floorZ = Math.floor(z);
     var ix = floorX & 255, iy = floorY & 255, iz = floorZ & 255;
@@ -82,7 +90,6 @@
     var u = fade(x), v = fade(y), w = fade(z);
     var a = permutation[ix] + iy, aa = permutation[a] + iz, ab = permutation[a + 1] + iz;
     var b = permutation[ix + 1] + iy, ba = permutation[b] + iz, bb = permutation[b + 1] + iz;
-    function lerp(start, end, amount) { return start + amount * (end - start); }
     return lerp(
       lerp(
         lerp(gradient(permutation[aa], x, y, z), gradient(permutation[ba], x - 1, y, z), u),
@@ -90,27 +97,24 @@
       ),
       lerp(
         lerp(gradient(permutation[aa + 1], x, y, z - 1), gradient(permutation[ba + 1], x - 1, y, z - 1), u),
-        lerp(gradient(permutation[ab + 1], x, y - 1, z - 1), gradient(permutation[bb + 1], x - 1, y - 1, z - 1), u), v
+        lerp(gradient(permutation[ab + 1], x, y - 1, z - 1), gradient(permutation[bb], x - 1, y - 1, z - 1), u), v
       ), w
     );
   }
 
+  /* 大尺度噪声决定完整陆块，高频只负责海岸细节，避免碎成均匀噪点。 */
   function terrain(x, y, z) {
-    var total = 0;
-    var amplitude = 0.58;
-    var frequency = 1.32;
-    for (var octave = 0; octave < 4; octave += 1) {
-      total += amplitude * noise(x * frequency + 1.7, y * frequency - 2.4, z * frequency + 0.9);
-      frequency *= 2.03;
-      amplitude *= 0.49;
-    }
-    return total;
+    var warpX = noise(x * 0.82 + 4.1, y * 0.82 - 1.3, z * 0.82 + 2.6) * 0.24;
+    var warpY = noise(x * 0.82 - 3.4, y * 0.82 + 5.2, z * 0.82 - 0.8) * 0.24;
+    var continental = noise(x * 1.14 + warpX + 1.7, y * 1.14 + warpY - 2.4, z * 1.14 + 0.9);
+    var detail = noise(x * 3.15 - 2.1, y * 3.15 + 0.7, z * 3.15 + 3.8) * 0.28;
+    var coast = noise(x * 7.4 + 1.2, y * 7.4 + 4.6, z * 7.4 - 2.7) * 0.09;
+    return continental + detail + coast;
   }
 
   var landPoints = [];
   var oceanPoints = [];
-  var stars = [];
-  var pointCount = 7600;
+  var pointCount = 52000;
   var goldenAngle = Math.PI * (3 - Math.sqrt(5));
   for (var pointIndex = 0; pointIndex < pointCount; pointIndex += 1) {
     var py = 1 - pointIndex / (pointCount - 1) * 2;
@@ -118,26 +122,29 @@
     var angle = goldenAngle * pointIndex;
     var px = Math.cos(angle) * ring;
     var pz = Math.sin(angle) * ring;
-    var point = { x: px, y: py, z: pz, size: 0.7 + random() * 0.75, tone: random() };
-    if (terrain(px, py, pz) > 0.045) landPoints.push(point);
-    else if (pointIndex % 5 === 0) oceanPoints.push(point);
-  }
-  for (var starIndex = 0; starIndex < 86; starIndex += 1) {
-    stars.push({ x: random(), y: random(), size: 0.35 + random() * 0.85, alpha: 0.08 + random() * 0.24 });
-  }
-
-  function normalize(vector) {
-    var length = Math.hypot(vector.x, vector.y, vector.z) || 1;
-    return { x: vector.x / length, y: vector.y / length, z: vector.z / length };
+    var elevation = terrain(px, py, pz);
+    var point = {
+      x: px, y: py, z: pz,
+      size: 0.78 + random() * 0.72,
+      tone: random(),
+      elevation: elevation
+    };
+    if (elevation > -0.035) landPoints.push(point);
+    else if (pointIndex % 7 === 0) oceanPoints.push(point);
   }
 
-  var anchors = [
-    normalize({ x: -0.56, y: 0.34, z: 0.76 }),
-    normalize({ x: 0.2, y: 0.58, z: 0.79 }),
-    normalize({ x: 0.69, y: -0.12, z: 0.71 }),
-    normalize({ x: -0.28, y: -0.56, z: 0.78 })
+  /* 单帧只投影一次；颜色分桶合批，避免高密度点阵逐点切换样式。 */
+  var landColors = [
+    [88, 28, 13, 0.42], [103, 31, 13, 0.48], [119, 34, 12, 0.55],
+    [139, 38, 12, 0.63], [160, 43, 12, 0.70], [181, 49, 13, 0.77],
+    [204, 56, 14, 0.82], [224, 65, 16, 0.88], [241, 78, 22, 0.92],
+    [250, 96, 35, 0.95], [255, 119, 53, 0.97], [255, 145, 77, 0.98],
+    [255, 172, 107, 0.99], [255, 198, 143, 1]
   ];
-  var routes = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]];
+  var oceanColors = [
+    [102, 37, 18, 0.055], [123, 40, 17, 0.075],
+    [150, 47, 18, 0.105], [177, 56, 20, 0.14]
+  ];
 
   function project(point) {
     var cosineY = Math.cos(rotation), sineY = Math.sin(rotation);
@@ -146,166 +153,139 @@
     var cosineX = Math.cos(tilt), sineX = Math.sin(tilt);
     var y = point.y * cosineX - z * sineX;
     var depth = point.y * sineX + z * cosineX;
-    var perspective = 3.8 / (3.8 - depth);
     return {
-      x: centerX + x * radius * perspective,
-      y: centerY - y * radius * perspective,
-      z: depth,
-      scale: perspective
+      x: centerX + x * radius,
+      y: centerY - y * radius,
+      nx: x,
+      ny: y,
+      z: depth
     };
   }
 
-  function routePoint(route, amount) {
-    var start = anchors[route[0]], end = anchors[route[1]];
-    var dot = clamp(start.x * end.x + start.y * end.y + start.z * end.z, -1, 1);
-    var omega = Math.acos(dot);
-    var sine = Math.sin(omega) || 1;
-    var a = Math.sin((1 - amount) * omega) / sine;
-    var b = Math.sin(amount * omega) / sine;
-    var elevation = 1 + Math.sin(Math.PI * amount) * 0.12;
-    return project({
-      x: (start.x * a + end.x * b) * elevation,
-      y: (start.y * a + end.y * b) * elevation,
-      z: (start.z * a + end.z * b) * elevation
+  function drawPointField(points, colors, land) {
+    var paths = colors.map(function () { return new Path2D(); });
+    var visibleCount = 0;
+    points.forEach(function (point) {
+      var projected = project(point);
+      if (projected.z < 0.005) return;
+      visibleCount += 1;
+
+      /* 左上方主光、正前方补光；右下方保留暗面，形成完整球体体积。 */
+      var diffuse = projected.nx * -0.38 + projected.ny * 0.38 + projected.z * 0.84;
+      var daylight = smoothstep(-0.55, 0.9, diffuse);
+      var limb = smoothstep(0.0, 0.3, projected.z);
+      var tonalVariation = (point.tone - 0.5) * (land ? 0.14 : 0.05);
+      var elevationLight = land ? clamp((point.elevation + 0.2) * 0.12, -0.025, 0.055) : 0;
+      var lightness = clamp(0.11 + daylight * 0.79 + limb * 0.06 + tonalVariation + elevationLight, 0, 0.999);
+      var bucket = Math.min(colors.length - 1, Math.floor(lightness * colors.length));
+      var size = point.size * (land ? 0.84 + daylight * 0.28 : 0.62) * (0.82 + projected.z * 0.18);
+      paths[bucket].moveTo(projected.x + size, projected.y);
+      paths[bucket].arc(projected.x, projected.y, size, 0, TAU);
     });
+    paths.forEach(function (path, index) {
+      var color = colors[index];
+      context.fillStyle = 'rgba(' + color[0] + ',' + color[1] + ',' + color[2] + ',' + color[3] + ')';
+      context.fill(path);
+    });
+    return visibleCount;
   }
 
-  function drawOrbit(orbitRadius, squash, angle, alpha) {
-    context.save();
-    context.translate(centerX, centerY);
-    context.rotate(angle);
-    context.scale(1, squash);
-    context.beginPath();
-    context.arc(0, 0, orbitRadius, 0, TAU);
-    context.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')';
-    context.lineWidth = 0.8;
-    context.stroke();
-    context.restore();
-  }
-
-  function drawPoints(points, land, time) {
-    var buckets = land ? 7 : 3;
-    for (var bucket = 0; bucket < buckets; bucket += 1) {
-      var alpha = land ? 0.24 + bucket * 0.115 : 0.045 + bucket * 0.035;
-      context.fillStyle = 'rgba(' + rgb + ',' + alpha + ')';
-      context.beginPath();
-      points.forEach(function (point) {
-        var projected = project(point);
-        if (projected.z < -0.03) return;
-        var light = clamp((projected.z + 0.28) / 1.18, 0, 0.999);
-        var pointBucket = Math.min(buckets - 1, Math.floor((land ? light * 0.82 + point.tone * 0.18 : light) * buckets));
-        if (pointBucket !== bucket) return;
-        var shimmer = land ? 1 + Math.sin(time * 0.0007 + point.tone * 12) * 0.06 : 1;
-        var size = point.size * projected.scale * shimmer * (land ? 1 : 0.72);
-        context.moveTo(projected.x + size, projected.y);
-        context.arc(projected.x, projected.y, size, 0, TAU);
-      });
-      context.fill();
-    }
-  }
-
-  function drawRoutes(time) {
-    routes.forEach(function (route, routeIndex) {
-      var drawing = false;
-      context.beginPath();
-      for (var step = 0; step <= 48; step += 1) {
-        var projected = routePoint(route, step / 48);
-        if (projected.z < 0.04) { drawing = false; continue; }
-        if (!drawing) context.moveTo(projected.x, projected.y);
-        else context.lineTo(projected.x, projected.y);
-        drawing = true;
-      }
-      context.strokeStyle = 'rgba(' + rgb + ',0.34)';
-      context.lineWidth = 0.85;
-      context.stroke();
-
-      var progress = reduceMotion.matches ? 0.58 : (time * 0.000085 + routeIndex * 0.217) % 1;
-      var pulse = routePoint(route, progress);
-      if (pulse.z > 0.04) {
-        context.beginPath();
-        context.arc(pulse.x, pulse.y, 5.5 * pulse.scale, 0, TAU);
-        context.fillStyle = 'rgba(' + rgb + ',0.12)';
-        context.fill();
-        context.beginPath();
-        context.arc(pulse.x, pulse.y, 1.65 * pulse.scale, 0, TAU);
-        context.fillStyle = 'rgba(255,232,216,0.96)';
-        context.fill();
-      }
-    });
-
-    anchors.forEach(function (anchor, anchorIndex) {
-      var projected = project(anchor);
-      if (projected.z < 0.08) return;
-      context.beginPath();
-      context.arc(projected.x, projected.y, 8, 0, TAU);
-      context.strokeStyle = 'rgba(' + rgb + ',0.26)';
-      context.lineWidth = 0.8;
-      context.stroke();
-      context.beginPath();
-      context.arc(projected.x, projected.y, 2.2, 0, TAU);
-      context.fillStyle = 'rgba(255,225,205,0.95)';
-      context.fill();
-      if (width > 480) {
-        context.fillStyle = 'rgba(247,222,207,0.68)';
-        context.font = '500 8px "JetBrains Mono", monospace';
-        context.fillText('NODE 0' + (anchorIndex + 1), projected.x + 12, projected.y - 9);
-      }
-    });
-  }
-
-  function draw(time) {
-    if (!width || !height) return;
-    context.clearRect(0, 0, width, height);
-    stars.forEach(function (star) {
-      context.beginPath();
-      context.arc(star.x * width, star.y * height, star.size, 0, TAU);
-      context.fillStyle = 'rgba(255,214,190,' + star.alpha + ')';
-      context.fill();
-    });
-
-    var halo = context.createRadialGradient(centerX, centerY, radius * 0.55, centerX, centerY, radius * 1.42);
-    halo.addColorStop(0, 'rgba(' + rgb + ',0.02)');
-    halo.addColorStop(0.72, 'rgba(' + rgb + ',0.075)');
-    halo.addColorStop(1, 'rgba(' + rgb + ',0)');
+  function drawAtmosphere() {
+    var halo = context.createRadialGradient(
+      centerX - radius * 0.18, centerY - radius * 0.2, radius * 0.42,
+      centerX, centerY, radius * 1.42
+    );
+    halo.addColorStop(0, 'rgba(255,100,35,0.105)');
+    halo.addColorStop(0.56, 'rgba(255,91,26,0.055)');
+    halo.addColorStop(0.82, 'rgba(255,83,20,0.018)');
+    halo.addColorStop(1, 'rgba(255,83,20,0)');
     context.fillStyle = halo;
     context.fillRect(0, 0, width, height);
+  }
 
-    drawOrbit(radius * 1.28, 0.29, -0.24, 0.2);
-    drawOrbit(radius * 1.17, 0.42, 0.76, 0.1);
-
+  function drawSphereBase() {
     var ocean = context.createRadialGradient(
-      centerX - radius * 0.34, centerY - radius * 0.4, radius * 0.08,
-      centerX, centerY, radius * 1.04
+      centerX - radius * 0.38, centerY - radius * 0.42, radius * 0.04,
+      centerX + radius * 0.12, centerY + radius * 0.12, radius * 1.08
     );
-    ocean.addColorStop(0, '#271108');
-    ocean.addColorStop(0.52, '#120a06');
-    ocean.addColorStop(1, '#050403');
+    ocean.addColorStop(0, '#2a160e');
+    ocean.addColorStop(0.35, '#180e09');
+    ocean.addColorStop(0.72, '#0b0705');
+    ocean.addColorStop(1, '#030202');
     context.beginPath();
     context.arc(centerX, centerY, radius, 0, TAU);
     context.fillStyle = ocean;
     context.fill();
-    context.strokeStyle = 'rgba(' + rgb + ',0.22)';
-    context.lineWidth = 0.9;
+  }
+
+  function drawLighting() {
+    context.save();
+    context.beginPath();
+    context.arc(centerX, centerY, radius - 0.4, 0, TAU);
+    context.clip();
+
+    var terminator = context.createLinearGradient(
+      centerX - radius * 0.7, centerY - radius * 0.72,
+      centerX + radius * 0.72, centerY + radius * 0.62
+    );
+    terminator.addColorStop(0, 'rgba(0,0,0,0)');
+    terminator.addColorStop(0.48, 'rgba(0,0,0,0.015)');
+    terminator.addColorStop(0.76, 'rgba(0,0,0,0.16)');
+    terminator.addColorStop(1, 'rgba(0,0,0,0.34)');
+    context.fillStyle = terminator;
+    context.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+
+    var edgeShade = context.createRadialGradient(centerX, centerY, radius * 0.64, centerX, centerY, radius);
+    edgeShade.addColorStop(0, 'rgba(0,0,0,0)');
+    edgeShade.addColorStop(0.82, 'rgba(0,0,0,0.045)');
+    edgeShade.addColorStop(1, 'rgba(0,0,0,0.32)');
+    context.fillStyle = edgeShade;
+    context.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+    context.restore();
+
+    var rim = context.createLinearGradient(
+      centerX - radius * 0.72, centerY - radius * 0.8,
+      centerX + radius * 0.72, centerY + radius * 0.8
+    );
+    rim.addColorStop(0, 'rgba(255,178,111,0.72)');
+    rim.addColorStop(0.28, 'rgba(255,117,47,0.38)');
+    rim.addColorStop(0.62, 'rgba(255,87,24,0.09)');
+    rim.addColorStop(1, 'rgba(255,76,18,0.025)');
+    context.beginPath();
+    context.arc(centerX, centerY, radius + 0.2, 0, TAU);
+    context.strokeStyle = rim;
+    context.lineWidth = 1.15;
     context.stroke();
+
+    context.beginPath();
+    context.arc(centerX, centerY, radius + 1.6, Math.PI * 0.94, Math.PI * 1.67);
+    context.strokeStyle = 'rgba(255,116,49,0.11)';
+    context.lineWidth = 5;
+    context.stroke();
+  }
+
+  function draw() {
+    if (!width || !height) return;
+    var started = performance.now();
+    context.clearRect(0, 0, width, height);
+    drawAtmosphere();
+    drawSphereBase();
 
     context.save();
     context.beginPath();
-    context.arc(centerX, centerY, radius * 1.04, 0, TAU);
+    context.arc(centerX, centerY, radius - 0.25, 0, TAU);
     context.clip();
-    drawPoints(oceanPoints, false, time);
-    drawPoints(landPoints, true, time);
-    drawRoutes(time);
+    drawPointField(oceanPoints, oceanColors, false);
+    visibleLandPoints = drawPointField(landPoints, landColors, true);
     context.restore();
+    drawLighting();
 
+    renderMs = performance.now() - started;
     frames += 1;
     canvas.dataset.frames = String(frames);
     canvas.dataset.rotation = rotation.toFixed(5);
     canvas.dataset.tilt = tilt.toFixed(5);
-    if (time - lastReadout > 160 || dirty) {
-      var degrees = ((rotation * 180 / Math.PI) % 360 + 360) % 360;
-      rotationLabel.textContent = 'ROT ' + degrees.toFixed(1).padStart(5, '0') + '°';
-      lastReadout = time;
-    }
+    canvas.dataset.renderMs = renderMs.toFixed(2);
     dirty = false;
   }
 
@@ -319,13 +299,13 @@
     if (!visible) return;
     if (!paused && !dragging && !reduceMotion.matches) {
       if (!lastFrame || time - lastFrame >= 1000 / 30) {
-        rotation += 0.0018 * Math.min(40, time - lastFrame || 16.67);
+        rotation += 0.00125 * Math.min(40, time - lastFrame || 16.67);
         lastFrame = time;
-        draw(time);
+        draw();
       }
     } else {
       lastFrame = time;
-      if (dirty) draw(time);
+      if (dirty) draw();
     }
     if ((!paused && !reduceMotion.matches) || dragging || dirty) frameRequest = window.requestAnimationFrame(frame);
   }
@@ -335,6 +315,7 @@
     toggle.setAttribute('aria-pressed', String(paused));
     toggleLabel.textContent = paused ? '继续自转' : '暂停自转';
     toggleIcon.textContent = paused ? '▶' : 'Ⅱ';
+    toggle.setAttribute('aria-label', paused ? '继续星球自转' : '暂停星球自转');
     status.textContent = paused ? '星球自转已暂停' : '星球自转已继续';
     lastFrame = 0;
     requestDraw();
@@ -352,13 +333,11 @@
     height = Math.max(1, rect.height);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
+    /* CSS 始终跟随容器；不在元素上写死像素尺寸，避免视口切换瞬间撑宽页面。 */
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     centerX = width * 0.5;
-    centerY = height * (width < 480 ? 0.48 : 0.5);
-    radius = Math.min(width * 0.39, height * 0.37);
-    rgb = getComputedStyle(stage).getPropertyValue('--terra-rgb').trim() || rgb;
+    centerY = height * (width < 480 ? 0.47 : 0.485);
+    radius = Math.min(width * 0.46, height * (width < 480 ? 0.425 : 0.45));
     requestDraw();
   }
 
@@ -372,8 +351,8 @@
   });
   canvas.addEventListener('pointermove', function (event) {
     if (!dragging) return;
-    rotation += (event.clientX - lastPointer.x) * 0.008;
-    tilt = clamp(tilt + (event.clientY - lastPointer.y) * 0.006, -0.95, 0.95);
+    rotation += (event.clientX - lastPointer.x) * 0.007;
+    tilt = clamp(tilt + (event.clientY - lastPointer.y) * 0.005, -0.95, 0.95);
     lastPointer = { x: event.clientX, y: event.clientY };
     requestDraw();
   });
@@ -394,7 +373,7 @@
     else if (event.key === 'ArrowRight') rotation += 0.09;
     else if (event.key === 'ArrowUp') tilt = clamp(tilt - 0.07, -0.95, 0.95);
     else if (event.key === 'ArrowDown') tilt = clamp(tilt + 0.07, -0.95, 0.95);
-    else if (event.key === 'Home') { rotation = -0.58; tilt = 0.34; }
+    else if (event.key === 'Home') { rotation = initialRotation; tilt = initialTilt; }
     else if (event.key === ' ') { setPaused(!paused); }
     else handled = false;
     if (handled) { event.preventDefault(); requestDraw(); }
@@ -427,7 +406,17 @@
 
   window.DiguaTerra = {
     getState: function () {
-      return { rotation: rotation, tilt: tilt, paused: paused, frames: frames, landPoints: landPoints.length, oceanPoints: oceanPoints.length };
+      return {
+        rotation: rotation,
+        tilt: tilt,
+        paused: paused,
+        frames: frames,
+        landPoints: landPoints.length,
+        oceanPoints: oceanPoints.length,
+        visibleLandPoints: visibleLandPoints,
+        radius: radius,
+        renderMs: renderMs
+      };
     },
     setPaused: setPaused,
     requestDraw: requestDraw

@@ -70,7 +70,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.5.0</span>
+    <span class="version-pill">v1.5.1</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -80,7 +80,7 @@
 
 <main class="page" id="top">
 
-  <!-- ============ Hero：一张可操作的实时算力工作台 ============ -->
+  <!-- ============ Hero：品牌主张与可交互抽象橙色星球 ============ -->
   <section class="hero" aria-labelledby="heroTitle">
     <div class="dg-aurora" aria-hidden="true"></div>
     <div class="hero__copy">
@@ -95,18 +95,13 @@
     </div>
 
     <div class="hero__preview hero__preview--terra reveal" data-delay="2">
-      <div class="hero__preview-label" aria-hidden="true">ORANGE PLANET / 01</div>
       <div class="terra-globe" id="terraGlobe" data-paused="false">
         <canvas class="terra-globe__canvas" id="terraGlobeCanvas" tabindex="0" role="img" aria-label="可交互的地瓜橙抽象点阵星球，不表示真实地理边界。拖拽或使用方向键旋转，按空格暂停或继续自转。" aria-describedby="terraGlobeHelp" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Space">当前浏览器不支持画布，已显示静态星球。</canvas>
-        <div class="terra-globe__head" aria-hidden="true"><span>DIGUA TERRA / 01</span><span><i></i>PROCEDURAL PLANET</span></div>
-        <div class="terra-globe__readout" aria-hidden="true"><span>ABSTRACT TERRAIN / NO GEO DATA</span><strong id="terraGlobeRotation">ROT 000.0°</strong></div>
-        <div class="terra-globe__footer">
-          <span class="terra-globe__hint" id="terraGlobeHelp">拖拽旋转 · 方向键微调</span>
-          <button class="terra-globe__toggle" id="terraGlobeToggle" type="button" aria-pressed="false" aria-label="暂停或继续星球自转"><span class="terra-globe__toggle-icon" id="terraGlobeToggleIcon" aria-hidden="true">Ⅱ</span><span id="terraGlobeToggleLabel">暂停自转</span></button>
-        </div>
+        <p class="sr-only" id="terraGlobeHelp">拖拽星球旋转，或使用方向键微调角度，按 Home 恢复初始角度，按空格暂停或继续自转。</p>
+        <button class="terra-globe__toggle" id="terraGlobeToggle" type="button" aria-pressed="false" aria-label="暂停星球自转" title="暂停或继续自转"><span class="terra-globe__toggle-icon" id="terraGlobeToggleIcon" aria-hidden="true">Ⅱ</span><span class="sr-only" id="terraGlobeToggleLabel">暂停自转</span></button>
         <p class="sr-only" id="terraGlobeStatus" aria-live="polite"></p>
       </div>
-      <div class="hero__preview-caption"><span><i aria-hidden="true"></i>可交互抽象星球</span><span>程序地形 · 非地图数据</span></div>
+      <div class="hero__preview-caption"><span><i aria-hidden="true"></i>拖拽旋转 · 方向键微调</span><span>程序地形 · 非地图数据</span></div>
     </div>
 
     <div class="hero__metrics reveal" data-delay="4">
@@ -118,7 +113,7 @@
     <a class="hero__scroll" href="#start" aria-label="向下滑动，查看三步接入"><span class="hero__scroll-index">01 — 03</span><span class="hero__scroll-track" aria-hidden="true"><i></i></span><strong>SCROLL TO BUILD</strong><small>从品牌到应用</small></a>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.5.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.5.1</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
 
   <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
   <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
@@ -280,7 +275,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.5.0，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.5.1，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -1254,7 +1249,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.5.0，组件库按用途分为八组、共 77 个可检索目录条目，全部消费同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.5.1，组件库按用途分为八组、共 77 个可检索目录条目，全部消费同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1515,7 +1510,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
     <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.5.0 · React + TypeScript · ESM/CJS</span><span>77 个目录条目 · 4 套业务 DEMO · AI-ready</span></div>
+    <div class="footer__bottom"><span>digua-ui / v1.5.1 · React + TypeScript · ESM/CJS</span><span>77 个目录条目 · 4 套业务 DEMO · AI-ready</span></div>
   </footer>
 </main>
 

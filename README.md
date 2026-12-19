@@ -24,7 +24,7 @@
   </p>
 </div>
 
-> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。首屏是一颗可拖拽、可用键盘操作的地瓜橙抽象点阵星球，地形由程序生成，不使用地图数据。展示门户按“快速开始 → DEMO 巡览 → 组件目录”组织，包含 77 个目录条目和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
+> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。首屏是一颗无卡片边框、带昼夜光影的高密度地瓜橙抽象点阵星球，支持拖拽和键盘操作；地形由程序生成，不使用地图数据。展示门户按“快速开始 → DEMO 巡览 → 组件目录”组织，包含 77 个目录条目和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
 
 ## 看见交互，而不是阅读组件清单
 
@@ -44,7 +44,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.5.0.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.5.1.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui

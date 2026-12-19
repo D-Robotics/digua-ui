@@ -17,7 +17,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 CATALOG_ITEMS = 77
 results: list[tuple[str, bool, str]] = []
 
@@ -267,7 +267,7 @@ def main() -> None:
             assert "已复制" in page.locator("#installCopy").inner_text()
             page.wait_for_function("document.querySelector('#terraGlobeCanvas')?.dataset.ready === 'true'")
             initial = page.evaluate("window.DiguaTerra.getState()")
-            assert initial["landPoints"] > 500 and initial["oceanPoints"] > 0
+            assert initial["landPoints"] > 20000 and initial["visibleLandPoints"] > 10000 and initial["oceanPoints"] > 0
             page.wait_for_timeout(350)
             rotating = page.evaluate("window.DiguaTerra.getState()")
             assert rotating["rotation"] != initial["rotation"], "星球未自动旋转"
@@ -293,7 +293,7 @@ def main() -> None:
             canvas.focus()
             page.keyboard.press("Home")
             home = page.evaluate("window.DiguaTerra.getState()")
-            assert abs(home["rotation"] + 0.58) < 0.001 and abs(home["tilt"] - 0.34) < 0.001
+            assert abs(home["rotation"] + 0.44) < 0.001 and abs(home["tilt"] - 0.27) < 0.001
             page.keyboard.press("ArrowRight")
             page.keyboard.press("ArrowUp")
             keyboard = page.evaluate("window.DiguaTerra.getState()")

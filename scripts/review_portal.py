@@ -241,7 +241,7 @@ def main() -> None:
         def orange_planet_hero() -> bool:
             ambient_ready = page.locator(".ambient-scene__orb").count() == 2 and page.locator(".ambient-scene__pointer").count() == 1
             glass_material = js("getComputedStyle(document.querySelector('.topbar')).backdropFilter.includes('blur')")
-            terra_ready = js("document.querySelector('#terraGlobeCanvas').dataset.ready === 'true' && window.DiguaTerra.getState().landPoints > 500 && window.DiguaTerra.getState().oceanPoints > 0")
+            terra_ready = js("document.querySelector('#terraGlobeCanvas').dataset.ready === 'true' && window.DiguaTerra.getState().landPoints > 20000 && window.DiguaTerra.getState().visibleLandPoints > 10000 && window.DiguaTerra.getState().oceanPoints > 0")
             canvas_size = js("(() => {const c=document.querySelector('#terraGlobeCanvas');return c.width>0&&c.height>0&&c.clientWidth>0&&c.clientHeight>0})()")
             return page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible() and ambient_ready and glass_material and terra_ready and canvas_size
         check(group, "首屏提供一键复制、玻璃光场与可交互橙色点阵星球", orange_planet_hero)
@@ -311,7 +311,7 @@ def main() -> None:
             terra_manual = js("window.DiguaTerra.getState().rotation") != terra_initial["rotation"]
             page.evaluate("window.DiguaCatalog.select('micro-status',{scroll:false,share:false,focusDetail:false})")
             selectors = (
-                ".dg-split .char", ".terra-globe", ".terra-globe__head i", ".hero__scroll-track i",
+                ".dg-split .char", ".terra-globe", ".hero__scroll-track i",
                 ".ambient-scene__orb--orange", ".ambient-scene__orb--neutral", ".ambient-scene__pointer",
                 ".micro-pulse > i", ".micro-wave > i", ".micro-progress__value",
             )
@@ -338,8 +338,8 @@ def main() -> None:
                 page.wait_for_function("document.documentElement.getAttribute('data-theme') === 'dark'")
             topbar_light_hidden = not page.locator(".topbar .logo-variant--light").is_visible()
             topbar_white_visible = page.locator(".topbar .logo-variant--dark").is_visible()
-            terra_bg = page.locator("#terraGlobe").evaluate("el => getComputedStyle(el).backgroundColor")
-            fixed_dark_surface = terra_bg == "rgb(7, 5, 4)"
+            terra_surface = page.locator("#terraGlobe").evaluate("el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).borderTopWidth === '0px'")
+            fixed_dark_surface = terra_surface
             neutral_white = Image.open(ROOT / "assets" / "d-robotics-official-transparent-white.png").convert("RGBA")
             rgba = neutral_white.tobytes()
             neutral_pixels = [rgba[offset:offset + 3] for offset in range(0, len(rgba), 4) if rgba[offset + 3] > 200 and max(rgba[offset:offset + 3]) - min(rgba[offset:offset + 3]) < 12]
@@ -348,7 +348,7 @@ def main() -> None:
                 page.locator("#themeToggle").click()
                 page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=original)
             return topbar_light_hidden and topbar_white_visible and fixed_dark_surface and white_ink
-        check(group, "深色主题切换白色透明字标且星球保持固定暖黑表面", dark_logo_variants)
+        check(group, "深色主题切换白色透明字标且星球画布保持无边框透明背景", dark_logo_variants)
         check(group, "声明禁止未经授权修改与再分发", "不得修改、再分发" in text(".footer__legal"))
         check(group, "明确 MIT 不覆盖品牌资产", "品牌资产保留全部权利" in text(".footer__legal"))
         def machine_files() -> bool:

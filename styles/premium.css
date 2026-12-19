@@ -159,10 +159,6 @@ body {
   content: ""; position: absolute; z-index: -1; top: 12%; right: -18px; bottom: 12%; width: 32%;
   border-radius: 0 22px 22px 0; background: var(--dg-color-primary); opacity: .94; filter: none;
 }
-.hero__preview-label {
-  position: absolute; top: 0; right: 4px; color: var(--dg-color-muted);
-  font: 500 9px var(--dg-font-mono); letter-spacing: .11em;
-}
 .hero__preview-caption i { width: 6px; height: 6px; border-radius: 50%; background: var(--dg-orange-5); box-shadow: 0 0 0 4px rgba(255,107,66,.09); }
 .hero__preview-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 2px 0; color: var(--dg-color-muted); font-size: 10px; }
 .hero__preview-caption > span:first-child { display: flex; align-items: center; gap: 8px; color: var(--dg-color-text); }
