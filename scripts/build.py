@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 SOURCE_FILES = [
     "index.html",
     "README.md",
@@ -27,6 +27,9 @@ SOURCE_FILES = [
     "llms.txt",
     "ai-manifest.json",
     ".gitignore",
+    ".gitattributes",
+    ".editorconfig",
+    "requirements-dev.txt",
     "assets/d-robotics-official.jpg",
     "assets/d-robotics-official-transparent.png",
     "assets/d-robotics-official-transparent-white.png",

@@ -17,7 +17,7 @@
 
 ## 供应链
 
-- npm 发布只能由 GitHub Actions 使用 Automation token 执行。
+- npm 发布只能由 `.github/workflows/release.yml` 通过 GitHub Actions OIDC Trusted Publisher 执行，并生成公开 provenance；不使用长期保存的 npm token。
 - 禁止提交 token、Cookie、内部接口凭据和客户数据。
 - 新运行时依赖必须说明必要性并经过审查。
 - 发布产物通过 `npm pack --dry-run` 和构建后导入测试检查。

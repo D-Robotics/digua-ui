@@ -1,10 +1,38 @@
-# Digua UI · 地瓜组件库
+<div align="center">
+  <a href="https://digua-ai.d-robotics.cc/p/6prg4uhznd">
+    <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/hero.png" alt="Digua UI 苹果风玻璃算力工作台与品牌首屏" width="100%">
+  </a>
 
-> 让机器的复杂，落成指尖的清澈。以组件为字，以交互为句。
+  <h1>Digua UI</h1>
 
-面向地瓜机器人训练平台、AI 控制台与集群监控产品的企业级 React 组件库。提供严格 TypeScript 类型、ESM/CJS 构建、设计令牌、antd 5/6 主题、可访问的基础组件与数据业务组件。
+  <p><strong>让机器的复杂，落成指尖的清澈。</strong></p>
+  <p>以组件为字，以交互为句。<br>面向机器智能门户、RDK 开发者工具、算力控制台与模型产品平台的企业级 React 组件库。</p>
 
-设计方向是「苹果风精致极简」：Archivo 展示字、Noto Sans SC 正文、柔和中性灰/近黑表面与单一地瓜橙强调色。视觉记忆点是悬浮在动态光场中的玻璃算力工作台，以通透材质、精确留白和连续、可降级的过渡建立层次，而不是装饰性 3D 或工业网格。
+  <p>
+    <a href="https://www.npmjs.com/package/digua-ui"><img src="https://img.shields.io/npm/v/digua-ui?color=FF5125&label=npm&logo=npm" alt="npm version"></a>
+    <a href="https://github.com/D-Robotics/digua-ui/actions/workflows/ci.yml"><img src="https://github.com/D-Robotics/digua-ui/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+    <img src="https://img.shields.io/badge/React-18%20%2F%2019-252525" alt="React 18 and 19">
+    <img src="https://img.shields.io/badge/antd-5.10%2B%20%2F%206-252525" alt="antd 5.10+ and 6">
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-FF5125" alt="MIT license"></a>
+  </p>
+
+  <p>
+    <a href="https://digua-ai.d-robotics.cc/p/6prg4uhznd"><strong>在线体验作品</strong></a> ·
+    <a href="#快速开始">快速开始</a> ·
+    <a href="docs/components.md">组件 API</a> ·
+    <a href="CHANGELOG.md">更新日志</a>
+  </p>
+</div>
+
+> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。展示门户包含 71 个真实交互示例和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
+
+## 看见交互，而不是阅读组件清单
+
+<a href="https://digua-ai.d-robotics.cc/p/6prg4uhznd">
+  <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/interaction-tour.gif" alt="Digua UI 明暗主题、动态组件、部署反馈与业务模板的十秒真实交互演示" width="100%">
+</a>
+
+<div align="center"><sub>10 秒真实产品录屏：明暗切换、动态组件、开关与部署状态、精选画廊和四套业务模板。点击图片进入可交互版本。</sub></div>
 
 ## 安装
 
@@ -16,7 +44,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.2.0.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.2.1.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
@@ -71,6 +99,28 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 
 <ConfigProvider theme={diguaLightTheme}><App /></ConfigProvider>
 ```
+
+## 从状态反馈到完整业务界面
+
+### 轻量动态，不牺牲可读性
+
+节点脉冲、训练声波、数字 Ticker、Epoch 进度、弹性算力开关与部署反馈，全部支持键盘语义和 `prefers-reduced-motion` 降级。
+
+<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/motion-prelude.png" alt="Digua UI 六组轻量动态状态组件" width="100%">
+
+### 四套真实业务模板
+
+机器智能门户、算力控制台、开发者个人中心和模型产品平台，不是静态概念图；门户中的总览由真实模板生成，可继续进入完整交互作品。
+
+<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/templates.png" alt="Digua UI 四套真实业务模板的 2×2 总览" width="100%">
+
+### Web 与手机，共享同一套设计秩序
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/mobile.png" alt="Digua UI 390px 手机端首屏" width="320">
+</div>
+
+响应式布局覆盖 1440、768、390 与 375px；移动端保留完整品牌语义、44px 触控目标和无横向溢出的内容结构。
 
 ## AI 编程工具接入
 
@@ -147,6 +197,18 @@ npm run test:compatibility
 npm pack --dry-run
 ```
 
+门户浏览器验收依赖通过 `requirements-dev.txt` 固定；首次运行需要安装 Chromium：
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m playwright install chromium
+python3 scripts/build.py
+python3 -m http.server 8931 --bind 127.0.0.1
+# 另一个终端：
+npm run test:e2e
+npm run test:review
+```
+
 质量门禁：
 
 - 严格 TypeScript，不允许通过关闭检查绕过错误。
@@ -177,6 +239,17 @@ python3 -m http.server 8931 --bind 127.0.0.1
 官方 Logo 使用透明 PNG：浅色界面显示黑色字标，深色界面显示白色字标，固定深色工作台始终使用白色紧凑图形，橙色圆点保持原色。字标与图形均内嵌到单文件发行版，原始官网 JPG 仅作为来源记录保留。
 
 `python3 scripts/review_portal.py` 另执行 100 项全页确定性审查，覆盖官方品牌内容、透明 Logo 与暗色变体、阅读顺序、人工与 AI 接入、首屏复制、组件与模板交互、桌面/移动布局、axe、新增动效降级、单文件资源和知识产权声明，报告输出到 `dist/portal-review-100.json`。
+
+## 文档与项目治理
+
+| 入口 | 内容 |
+|---|---|
+| [文档中心](docs/README.md) | 使用、主题、AI、发布与工程文档总导航 |
+| [组件 API](docs/components.md) | 正式导出、属性与 antd 适配边界 |
+| [主题与令牌](docs/theming.md) | 明暗主题、紧凑模式和品牌定制 |
+| [贡献指南](CONTRIBUTING.md) | 开发环境、提交约定、测试与 PR 要求 |
+| [发布流程](docs/releasing.md) | Semantic Versioning、质量门禁与可信发布 |
+| [安全策略](SECURITY.md) | 漏洞报告与供应链边界 |
 
 ## 贡献与安全
 

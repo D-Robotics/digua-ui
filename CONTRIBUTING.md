@@ -9,6 +9,17 @@ npm ci
 npm run check
 ```
 
+门户浏览器验收还需要 Python 3.11+、Playwright 和 Pillow：
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m playwright install chromium
+```
+
+仓库统一使用 `.editorconfig` 约定的 UTF-8、LF 和两个空格缩进（Python 为四个空格）。不要提交 `node_modules/`、`lib/`、`dist/`、`coverage/`、本地截图、临时消费项目或凭据。
+
+文档导航见 [docs/README.md](docs/README.md)。
+
 ## 开发原则
 
 - 复杂交互优先复用 antd 5/6 的兼容 API，不重写表格、日期、弹层等高风险能力。
@@ -25,6 +36,13 @@ npm run test:coverage
 npm run build
 npm run test:compatibility
 npm pack --dry-run
+```
+
+门户变更还需要先执行 `python3 scripts/build.py` 并启动本地静态服务，再运行：
+
+```bash
+npm run test:e2e
+npm run test:review
 ```
 
 行为测试优先于快照。异步状态要断言最终 UI，不用固定延时掩盖竞态。修改 antd 包装层时，应检查原生属性是否仍能透传。
