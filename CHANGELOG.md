@@ -8,6 +8,7 @@
 - 修复 antd 5.10 没有新版 `SliderProps` 导出导致的类型入口错误，改用新旧版本均存在的 `SliderSingleProps | SliderRangeProps` 联合类型。
 - 新增真实消费项目兼容矩阵：React 18.0.0 + antd 5.10.0、React 18 + antd 5 最新版、React 19 + antd 5 最新版、React 19 + antd 6 最新版。每套均执行正常 npm peer 解析、ESM/CJS 导入、Provider/Button/DataGrid 服务端渲染、TypeScript、浏览器构建、CSS 与令牌入口检查，不使用强制安装参数。
 - CI 在 Node.js 18/20/22 执行同一兼容矩阵，发布工作流增加兼容门禁；门户、AI 清单、安装文档和离线包同步新范围。
+- 修复控制台模板「已完成」状态的文字对比度，浅色由 3.03:1 提升至 5.00:1，深色为 7.96:1；浏览器审计改为真实状态等待与稳定帧检查，并输出具体违规节点。
 
 ## v1.1.0 · 2026-12-19
 

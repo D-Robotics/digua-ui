@@ -690,7 +690,7 @@ body.template-open { overflow: hidden; }
 .console-job b { overflow: hidden; color: var(--dg-color-text); font-size: 7px; font-weight: 550; white-space: nowrap; text-overflow: ellipsis; }
 .job-icon { display: grid; place-items: center; width: 21px; height: 21px; flex: none; border-radius: 6px; background: var(--dg-color-primary-bg); color: var(--dg-color-primary-active); font: normal 600 8px var(--dg-font-display); }
 .console-job em { padding: 2px 5px; border-radius: 4px; font: normal 500 6px var(--dg-font-body); }
-.status-running { background: var(--dg-color-primary-bg); color: var(--dg-color-primary-active); }.status-done { background: var(--dg-success-1); color: var(--dg-success-6); }
+.status-running { background: var(--dg-color-primary-bg); color: var(--dg-color-primary-active); }.status-done { background: var(--dg-success-1); color: var(--dg-color-success-text); }
 .console-job > span:nth-child(4) { display: flex; align-items: center; gap: 6px; font-family: var(--dg-font-mono); }
 .job-progress { width: 45px; height: 3px; overflow: hidden; border-radius: 2px; background: var(--dg-color-fill); }.job-progress i { display: block; height: 100%; background: var(--dg-color-primary); }
 
