@@ -20,15 +20,16 @@
 
 ## GitHub 发布
 
-推送 `v1.0.0` 形式的标签会触发 `.github/workflows/release.yml`。工作流先重新执行完整检查，再使用 `NPM_TOKEN` 发布，并附加 provenance。
+推送 `v1.0.0` 形式的标签会触发 `.github/workflows/release.yml`。工作流先重新执行完整检查，再通过 GitHub Actions OIDC 可信发布到 npm，不需要长期保存 npm token。公共仓库与公共包会自动生成 provenance（来源证明）。如果标签对应的版本已经存在，工作流会跳过重复发布。
 
-仓库需要配置：
+npm 包设置中的可信发布方必须准确填写：
 
-- `NPM_TOKEN`：具有 `@digua` 组织发布权限的 npm Automation token。
-- GitHub Actions 的 `id-token: write` 权限，用于 provenance。
-- npm 包不存在时，先由组织管理员确认 scope 与公开访问策略。
+- Organization or user：`D-Robotics`
+- Repository：`digua-ui`
+- Workflow filename：`release.yml`
+- Allowed actions：允许 `npm publish`
 
-禁止把 token 写入仓库、日志、README 或本地工作区记忆。
+工作流使用 GitHub 托管 runner、Node.js 22.14.0+，并在发布前安装 npm CLI 11.10.0+。仓库需要保留 `id-token: write` 权限。禁止把 token 写入仓库、日志、README 或本地工作区记忆。
 
 ## 发布后
 
