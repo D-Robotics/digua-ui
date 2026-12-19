@@ -71,8 +71,8 @@ def main() -> None:
             transparent_css = js("[...document.querySelectorAll('.brand__official-logo,.official-mark,.official-logo')].every(e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)')")
             return embedded and transparent_css
         check(group, "黑白 Logo 均为透明 PNG 且无白色底色", transparent_logo_assets)
-        check(group, "主标题围绕机器智能且无孤立句号", text("#heroTitle").find("机器智能") >= 0 and not text("#heroTitle").rstrip().endswith("。"))
-        check(group, "首屏说明旭日与 RDK 产品语境", "旭日" in text(".hero__sub") and "RDK" in text(".hero__sub"))
+        check(group, "作品集宣言围绕机器智能且无孤立句号", "让机器的复杂" in text("#heroTitle") and "落成指尖的清澈" in text("#heroTitle") and not text("#heroTitle").rstrip().endswith("。"))
+        check(group, "文学化副文案保留作品集与 RDK 产品语境", "以组件为字" in text(".hero__sub") and "界面作品集" in text(".hero__sub") and "旭日" in text(".hero__sub") and "RDK" in text(".hero__sub"))
         check(group, "品牌使命与官网一致", "加速机器智能进化" in text(".robotics-context__mission") and "促进人机和谐伴生" in text(".robotics-context__mission"))
         check(group, "产品语境覆盖芯片、套件与软件", all(term in text(".robotics-context") for term in ("旭日", "RDK®开发者套件", "RDK OS", "NodeHub", "RDK Studio")))
         check(group, "品牌信息链接到官方关于页", page.locator('a[href="https://d-robotics.cc/aboutDg"]').count() == 1)
@@ -198,7 +198,7 @@ def main() -> None:
         page.evaluate("window.scrollTo(0,0)")
         check(group, "1440px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
         check(group, "顶栏 Logo 完整位于视口内", js("(() => {const r=document.querySelector('.topbar .brand').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"))
-        check(group, "首屏桌面为双栏构成", js("(() => {const a=document.querySelector('.hero__copy').getBoundingClientRect(),b=document.querySelector('.hero__preview').getBoundingClientRect();return b.left>a.left&&Math.abs(a.top-b.top)<160})()"))
+        check(group, "首屏桌面双栏且宣言两行均无孤字", js("(() => {const a=document.querySelector('.hero__copy').getBoundingClientRect(),b=document.querySelector('.hero__preview').getBoundingClientRect(),first=[...document.querySelectorAll('#heroTitle > .char')],accent=[...document.querySelectorAll('#heroTitle .accent-char')];return b.left>a.left&&Math.abs(a.top-b.top)<160&&new Set(first.map(e=>Math.round(e.getBoundingClientRect().top))).size===1&&new Set(accent.map(e=>Math.round(e.getBoundingClientRect().top))).size===1})()"))
         def apple_glass_hero() -> bool:
             ambient_ready = page.locator(".ambient-scene__orb").count() == 2 and page.locator(".ambient-scene__pointer").count() == 1
             glass_material = js("getComputedStyle(document.querySelector('.topbar')).backdropFilter.includes('blur') && getComputedStyle(document.querySelector('.preview-card')).backdropFilter.includes('blur')")
@@ -218,7 +218,7 @@ def main() -> None:
         check(group, "768px 首屏改为单栏", js("document.querySelector('.hero__copy').getBoundingClientRect().bottom < document.querySelector('.hero__preview').getBoundingClientRect().top"))
         check(group, "768px AI 助手改为单栏", js("document.querySelector('.ai-launch__intro').getBoundingClientRect().bottom <= document.querySelector('.ai-launch__console').getBoundingClientRect().top + 1"))
         page.set_viewport_size({"width": 390, "height": 844})
-        check(group, "390px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
+        check(group, "390px 页面无横向溢出且宣言无孤字换行", js("document.documentElement.scrollWidth <= innerWidth + 1 && new Set([...document.querySelectorAll('#heroTitle .accent-char')].map(e=>Math.round(e.getBoundingClientRect().top))).size === 1"))
         check(group, "390px 顶栏品牌与工具均不溢出", js("(() => {const r=document.querySelector('.topbar').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&document.querySelector('.topbar__right').getBoundingClientRect().right<=innerWidth})()"))
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
         check(group, "移动端首屏主按钮至少 44px 高", page.locator(".hero__actions .dg-btn--lg").evaluate("el => el.getBoundingClientRect().height >= 44"))

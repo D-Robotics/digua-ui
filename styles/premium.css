@@ -1088,7 +1088,7 @@ body { background: var(--dg-color-bg); letter-spacing: 0; }
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
 }
 .hero__eyebrow i { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 4px color-mix(in srgb, var(--dg-color-primary) 9%, transparent); }
-.hero__title { font-weight: 700; letter-spacing: -.06em; }
+.hero__title { font-size: clamp(54px, 5.4vw, 76px); font-weight: 700; letter-spacing: -.06em; }
 .hero__preview::before {
   inset: 12% -5% -5% 12%; width: auto; border-radius: 42px;
   background: linear-gradient(135deg, var(--dg-orange-5), var(--dg-amber-5));
@@ -1196,9 +1196,11 @@ body { background: var(--dg-color-bg); letter-spacing: 0; }
   .ambient-scene__pointer { display: none; }
 }
 @media (max-width: 960px) {
+  .hero__title { font-size: clamp(54px, 9vw, 74px); }
   .hero__preview::before { right: 0; }
 }
 @media (max-width: 640px) {
+  .hero__title { font-size: clamp(44px, 13.2vw, 60px); }
   .ambient-scene__orb--orange { width: 44rem; top: -21rem; right: -24rem; opacity: .60; }
   .ambient-scene__orb--neutral { width: 40rem; bottom: -23rem; left: -24rem; }
   .preview-card { border-radius: 22px; }
