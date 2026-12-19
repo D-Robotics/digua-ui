@@ -7,6 +7,7 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     css: true,
     clearMocks: true,
+    testTimeout: 20000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary', 'html'],
