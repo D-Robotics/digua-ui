@@ -28,7 +28,10 @@ SOURCE_FILES = [
     "ai-manifest.json",
     ".gitignore",
     "assets/d-robotics-official.jpg",
-    "assets/d-robotics-mark.png",
+    "assets/d-robotics-official-transparent.png",
+    "assets/d-robotics-official-transparent-white.png",
+    "assets/d-robotics-mark-transparent.png",
+    "assets/d-robotics-mark-transparent-white.png",
     "tokens/tokens.css",
     "tokens/tokens.json",
     "theme/diguaTheme.ts",
@@ -100,8 +103,10 @@ def build() -> None:
     )
     # 官方品牌位图随单文件内嵌；权属与使用边界见页尾声明。
     for relative, mime in (
-        ("assets/d-robotics-official.jpg", "image/jpeg"),
-        ("assets/d-robotics-mark.png", "image/png"),
+        ("assets/d-robotics-official-transparent.png", "image/png"),
+        ("assets/d-robotics-official-transparent-white.png", "image/png"),
+        ("assets/d-robotics-mark-transparent.png", "image/png"),
+        ("assets/d-robotics-mark-transparent-white.png", "image/png"),
     ):
         asset_data = base64.b64encode((ROOT / relative).read_bytes()).decode("ascii")
         html = html.replace(f'src="./{relative}"', f'src="data:{mime};base64,{asset_data}"')

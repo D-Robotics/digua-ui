@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from typing import Callable
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,13 +62,21 @@ def main() -> None:
         check(group, "页面标题明确地瓜机器人", "地瓜机器人" in page.title())
         check(group, "元描述包含组件库与 AI 接入", "组件库" in js("document.querySelector('meta[name=description]').content") and "AI" in js("document.querySelector('meta[name=description]').content"))
         check(group, "左上角官方 Logo 加载成功", js("document.querySelector('.topbar .brand__official-logo').complete && document.querySelector('.topbar .brand__official-logo').naturalWidth > 0"))
-        check(group, "Logo 使用官方资产或构建内嵌数据", js("document.querySelector('.topbar .brand__official-logo').getAttribute('src').startsWith('data:image/jpeg') || document.querySelector('.topbar .brand__official-logo').getAttribute('src').includes('d-robotics-official.jpg')"))
+        def transparent_logo_assets() -> bool:
+            for name in ("d-robotics-official-transparent.png", "d-robotics-official-transparent-white.png", "d-robotics-mark-transparent.png", "d-robotics-mark-transparent-white.png"):
+                image = Image.open(ROOT / "assets" / name).convert("RGBA")
+                assert image.getchannel("A").getextrema() == (0, 255), f"{name} 透明通道不完整"
+                assert image.getpixel((image.width - 1, image.height - 1))[3] == 0, f"{name} 仍有白底"
+            embedded = js("document.querySelector('.topbar .brand__official-logo').getAttribute('src').startsWith('data:image/png')")
+            transparent_css = js("[...document.querySelectorAll('.brand__official-logo,.official-mark,.official-logo')].every(e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)')")
+            return embedded and transparent_css
+        check(group, "黑白 Logo 均为透明 PNG 且无白色底色", transparent_logo_assets)
         check(group, "主标题围绕机器智能且无孤立句号", text("#heroTitle").find("机器智能") >= 0 and not text("#heroTitle").rstrip().endswith("。"))
         check(group, "首屏说明旭日与 RDK 产品语境", "旭日" in text(".hero__sub") and "RDK" in text(".hero__sub"))
         check(group, "品牌使命与官网一致", "加速机器智能进化" in text(".robotics-context__mission") and "促进人机和谐伴生" in text(".robotics-context__mission"))
         check(group, "产品语境覆盖芯片、套件与软件", all(term in text(".robotics-context") for term in ("旭日", "RDK®开发者套件", "RDK OS", "NodeHub", "RDK Studio")))
         check(group, "品牌信息链接到官方关于页", page.locator('a[href="https://d-robotics.cc/aboutDg"]').count() == 1)
-        check(group, "页尾明确品牌权属与代码许可边界", "不在 Digua UI 代码的 MIT 许可范围内" in text(".footer__legal") and "深圳地瓜机器人有限公司" in text(".footer__legal"))
+        check(group, "页尾明确品牌权属、版权年份与许可边界", "不在 Digua UI 代码的 MIT 许可范围内" in text(".footer__legal") and "深圳地瓜机器人有限公司" in text(".footer__legal") and "2023–2026" in text(".footer__legal"))
 
         # 11—20 信息架构与阅读顺序
         group = "信息架构"
@@ -138,7 +147,9 @@ def main() -> None:
         page.evaluate("window.scrollTo(0,0)")
         page.locator("#installCopy").click()
         page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
-        check(group, "顶部安装命令复制有反馈", "已复制" in text("#installCopy"))
+        page.locator("#heroInstallCopy").click()
+        page.wait_for_function("document.querySelector('#heroInstallCopy').textContent.includes('已复制')")
+        check(group, "顶部与首屏安装命令复制均有反馈", "已复制" in text("#installCopy") and "已复制" in text("#heroInstallCopy"))
         page.locator("#copyAiPrimary").click()
         page.wait_for_function("document.querySelector('#aiCopyStatus').textContent.includes('已复制')")
         check(group, "AI 指令一键复制有明确反馈", "已复制" in text("#aiCopyStatus"))
@@ -188,7 +199,7 @@ def main() -> None:
         check(group, "1440px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
         check(group, "顶栏 Logo 完整位于视口内", js("(() => {const r=document.querySelector('.topbar .brand').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"))
         check(group, "首屏桌面为双栏构成", js("(() => {const a=document.querySelector('.hero__copy').getBoundingClientRect(),b=document.querySelector('.hero__preview').getBoundingClientRect();return b.left>a.left&&Math.abs(a.top-b.top)<160})()"))
-        check(group, "首屏主按钮直接指向接入", page.locator('.hero__actions a[href="#start"]').is_visible())
+        check(group, "首屏提供一键复制与下滑接入", page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible())
         check(group, "三步接入桌面同排呈现", js("(() => {const r=[...document.querySelectorAll('.quick-launch__steps article')].map(e=>e.getBoundingClientRect().top);return new Set(r).size===1})()"))
         check(group, "AI 助手桌面双栏呈现", js("(() => {const a=document.querySelector('.ai-launch__intro').getBoundingClientRect(),b=document.querySelector('.ai-launch__console').getBoundingClientRect();return b.left>a.left})()"))
         check(group, "官方产品语境包含使命与四类产品", page.locator(".robotics-context > a").count() == 4 and page.locator(".robotics-context__mission").count() == 1)
@@ -228,7 +239,19 @@ def main() -> None:
             return not page.locator("#componentPalette").is_visible() and js("document.activeElement.id === 'componentSearchButton'")
         check(group, "搜索 Escape 关闭并恢复焦点", search_escape_focus)
         check(group, "模板选项卡角色与选中状态完整", js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))"))
-        check(group, "减少动态偏好下标题无入场动画", js("getComputedStyle(document.querySelector('.dg-split .char')).animationName === 'none'"))
+        def reduced_motion_hero() -> bool:
+            selectors = (
+                ".dg-split .char", ".hero__preview .preview-card", ".hero__preview .chart-line",
+                ".hero__preview .chart-area", ".workbench__live i", ".hero__scroll-track i",
+            )
+            animations_off = js("selectors => selectors.every(selector => getComputedStyle(document.querySelector(selector)).animationName === 'none')", list(selectors))
+            scan_off = js("getComputedStyle(document.querySelector('.workbench__chart'), '::after').animationName === 'none'")
+            content_visible = js("""[...document.querySelectorAll('.quick-launch__steps article,.ai-launch__intro,.ai-launch__console')].every(el => {
+                const style = getComputedStyle(el);
+                return style.opacity === '1' && (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)');
+            })""")
+            return animations_off and scan_off and content_visible
+        check(group, "减少动态偏好下首屏与滚动动效全部降级", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规
         group = "发布与合规"
@@ -237,7 +260,23 @@ def main() -> None:
         check(group, "发布页无未内嵌的本地资源链接", js("document.querySelectorAll('img[src^=\"./assets\"],script[src^=\"./scripts\"],link[href^=\"./styles\"],link[href^=\"./tokens\"]').length === 0"))
         check(group, "首屏明确标记示意数据", "示意数据" in text(".hero__preview-caption") and "非真实集群" in text(".hero__preview-caption"))
         check(group, "首屏不再宣称真实可用率", "99.98% AVAILABILITY" not in text(".hero"))
-        check(group, "版权年份与官网口径一致", "2023–2026" in text(".footer__legal"))
+        def dark_logo_variants() -> bool:
+            original = js("document.documentElement.getAttribute('data-theme')")
+            if original != "dark":
+                page.locator("#themeToggle").click()
+                page.wait_for_function("document.documentElement.getAttribute('data-theme') === 'dark'")
+            topbar_light_hidden = not page.locator(".topbar .logo-variant--light").is_visible()
+            topbar_white_visible = page.locator(".topbar .logo-variant--dark").is_visible()
+            fixed_dark_mark = page.locator(".workbench__product .official-mark--on-dark").is_visible()
+            neutral_white = Image.open(ROOT / "assets" / "d-robotics-official-transparent-white.png").convert("RGBA")
+            rgba = neutral_white.tobytes()
+            neutral_pixels = [rgba[offset:offset + 3] for offset in range(0, len(rgba), 4) if rgba[offset + 3] > 200 and max(rgba[offset:offset + 3]) - min(rgba[offset:offset + 3]) < 12]
+            white_ink = bool(neutral_pixels) and all(min(pixel) >= 245 for pixel in neutral_pixels)
+            if original != "dark":
+                page.locator("#themeToggle").click()
+                page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=original)
+            return topbar_light_hidden and topbar_white_visible and fixed_dark_mark and white_ink
+        check(group, "深色主题切换白色透明字标且固定深色区保持一致", dark_logo_variants)
         check(group, "声明禁止未经授权修改与再分发", "不得修改、再分发" in text(".footer__legal"))
         check(group, "明确 MIT 不覆盖品牌资产", "品牌资产保留全部权利" in text(".footer__legal"))
         def machine_files() -> bool:

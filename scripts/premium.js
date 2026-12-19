@@ -49,6 +49,15 @@
     });
   });
 
+  var heroInstallButton = $('#heroInstallCopy');
+  if (heroInstallButton) heroInstallButton.addEventListener('click', function () {
+    copyText('npm install digua-ui antd react react-dom', function () {
+      var label = $('span', heroInstallButton), original = label.textContent;
+      label.textContent = '已复制，粘贴到终端'; heroInstallButton.classList.add('is-copied');
+      window.setTimeout(function () { label.textContent = original; heroInstallButton.classList.remove('is-copied'); }, 2200);
+    });
+  });
+
   /* ---------- AI 任务预设：同一份指令可直接复制到编程工具 ---------- */
   var aiPrompt = $('#codeAi'), aiPresetTitle = $('#aiPresetTitle'), aiCopyStatus = $('#aiCopyStatus');
   if (aiPrompt) {

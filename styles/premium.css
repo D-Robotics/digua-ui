@@ -241,17 +241,29 @@ body {
 .hero__metric .num { color: var(--dg-color-text-strong); font: 600 28px/1 var(--dg-font-display); letter-spacing: -.045em; }
 .hero__metric .num::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 8px; background: var(--dg-color-primary); vertical-align: top; }
 .hero__metric .label { margin-top: 9px; color: var(--dg-color-muted); font-size: 11px; }
+.hero__scroll { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 13px; min-height: 52px; margin-top: 8px; color: var(--dg-color-muted); text-decoration: none; }
+.hero__scroll-index { color: var(--dg-color-primary-active); font: 500 8px var(--dg-font-mono); letter-spacing: .08em; }
+.hero__scroll-track { position: relative; width: 22px; height: 32px; overflow: hidden; border: 1px solid var(--dg-color-border-strong); border-radius: 999px; }
+.hero__scroll-track i { position: absolute; left: 50%; top: 6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--dg-color-primary); }
+.hero__scroll strong { color: var(--dg-color-text); font: 550 9px var(--dg-font-mono); letter-spacing: .12em; }
+.hero__scroll small { font-size: 10px; }
+.hero__scroll:hover strong, .hero__scroll:hover small { color: var(--dg-color-primary-active); }
+.hero__scroll:focus-visible { outline: none; box-shadow: var(--dg-focus-ring); border-radius: 6px; }
 .release-strip { display: flex; justify-content: space-between; gap: 28px; padding: 18px 0; border-bottom: 1px solid var(--dg-color-border); color: var(--dg-color-muted); font: 500 9px var(--dg-font-mono); letter-spacing: .055em; text-transform: uppercase; white-space: nowrap; }
 .release-strip span { display: inline-flex; align-items: center; gap: 8px; }
 .release-strip span::before { content: "/"; color: var(--dg-color-primary); }
 
-/* ---------- 官方品牌标识：保留原图比例与白色安全底 ---------- */
-.brand__official-logo { display: block; width: 142px; height: 35px; object-fit: contain; object-position: left center; background: #fff; }
+/* ---------- 官方品牌标识：透明字标按主题切换，橙色圆点保持原色 ---------- */
+.brand__official-logo { display: block; width: 142px; height: 35px; object-fit: contain; object-position: left center; background: transparent; }
+.logo-variant--dark { display: none !important; }
+[data-theme="dark"] .logo-variant--light { display: none !important; }
+[data-theme="dark"] .logo-variant--dark { display: block !important; }
+.official-mark--on-dark { display: block !important; }
 .brand .brand__name { margin-left: 4px; padding-left: 15px; border-left: 1px solid var(--dg-color-border-strong); white-space: nowrap; }
-.official-mark { display: block; width: 28px; height: 28px; flex: none; object-fit: contain; border-radius: 5px; background: #fff; }
+.official-mark { display: block; width: 28px; height: 28px; flex: none; object-fit: contain; border-radius: 0; background: transparent; }
 .workbench__product .official-mark { width: 19px; height: 19px; border-radius: 3px; }
 .template-brand .official-mark { width: 24px; height: 24px; }
-.template-brand--official .official-logo { display: block; width: 128px; height: 31px; object-fit: contain; object-position: left center; background: #fff; }
+.template-brand--official .official-logo { display: block; width: 128px; height: 31px; object-fit: contain; object-position: left center; background: transparent; }
 .system-core .official-mark { width: 28px; height: 28px; }
 .dg-shared__icon .official-mark { width: 30px; height: 30px; }
 
@@ -502,11 +514,33 @@ body.command-open { overflow: hidden; }
 ::view-transition-new(root) { z-index: 2; animation: dg-theme-reveal 560ms var(--dg-ease-out); }
 @keyframes dg-theme-reveal { from { clip-path: circle(0 at var(--dg-theme-x, 90%) var(--dg-theme-y, 32px)); } to { clip-path: circle(150vmax at var(--dg-theme-x, 90%) var(--dg-theme-y, 32px)); } }
 
-/* ---------- 入场：短距离、低模糊、统一方向 ---------- */
+/* ---------- 入场：品牌 → 工作台 → 复制 → 下滑接入 ---------- */
 .dg-split .char { filter: none; transform: translateY(.38em); animation: dg-char-in 720ms var(--dg-ease-out) forwards; animation-delay: var(--char-delay, 0ms); }
 @keyframes dg-char-in { to { opacity: 1; transform: none; } }
 .section__head.reveal { filter: none; }
 .reveal.in { transition-duration: 440ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero__preview.reveal.in .preview-card { animation: dg-workbench-enter 900ms var(--dg-ease-out) 100ms both; }
+  .hero__preview.reveal.in .chart-line { stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: dg-chart-draw 1600ms var(--dg-ease-out) 620ms forwards; }
+  .hero__preview.reveal.in .chart-area { animation: dg-chart-area-in 900ms ease-out 1100ms both; }
+  .workbench__live i { animation: dg-live-pulse 2400ms ease-out infinite; }
+  .workbench__chart { position: relative; }
+  .workbench__chart::after { content: ""; position: absolute; top: 24px; bottom: 18px; left: 0; width: 70px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,107,66,.08), transparent); transform: translateX(-90px); animation: dg-chart-scan 6200ms ease-in-out 1600ms infinite; }
+  .hero__scroll-track i { animation: dg-scroll-dot 1800ms var(--dg-ease-out) infinite; }
+  .quick-launch__steps.reveal article { opacity: 0; transform: translateY(22px); transition: opacity 560ms var(--dg-ease-out), transform 560ms var(--dg-ease-out); }
+  .quick-launch__steps.reveal.in article { opacity: 1; transform: none; }
+  .quick-launch__steps.reveal.in article:nth-child(2) { transition-delay: 90ms; }
+  .quick-launch__steps.reveal.in article:nth-child(3) { transition-delay: 180ms; }
+  .ai-launch.reveal .ai-launch__intro { opacity: 0; transform: translateX(-20px); transition: opacity 640ms var(--dg-ease-out), transform 640ms var(--dg-ease-out); }
+  .ai-launch.reveal .ai-launch__console { opacity: 0; transform: translateX(20px); transition: opacity 640ms var(--dg-ease-out) 90ms, transform 640ms var(--dg-ease-out) 90ms; }
+  .ai-launch.reveal.in .ai-launch__intro, .ai-launch.reveal.in .ai-launch__console { opacity: 1; transform: none; }
+}
+@keyframes dg-workbench-enter { from { opacity: 0; transform: translateY(28px) scale(.975); clip-path: inset(0 0 82% 0 round 22px); } to { opacity: 1; transform: none; clip-path: inset(0 round 22px); } }
+@keyframes dg-chart-draw { to { stroke-dashoffset: 0; } }
+@keyframes dg-chart-area-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dg-live-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,107,66,.09); } 50% { box-shadow: 0 0 0 8px rgba(255,107,66,0); } }
+@keyframes dg-chart-scan { 0%, 18% { transform: translateX(-90px); opacity: 0; } 32% { opacity: 1; } 72% { opacity: 1; } 86%, 100% { transform: translateX(560px); opacity: 0; } }
+@keyframes dg-scroll-dot { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(15px); } }
 
 /* ---------- 完整业务模板：同一令牌，四种信息架构 ---------- */
 .template-showcase { overflow: hidden; border: 1px solid var(--dg-color-border); border-radius: 18px; background: var(--dg-color-surface); box-shadow: 0 24px 60px -42px rgba(48,29,18,.36); }
@@ -874,6 +908,8 @@ body.template-open { overflow: hidden; }
   .hero__metric:nth-child(3) { border-left: 0; border-top: 1px solid var(--dg-color-border); }
   .hero__metric:nth-child(4) { border-top: 1px solid var(--dg-color-border); }
   .hero__metric .num { font-size: 25px; }
+  .hero__scroll { justify-content: center; margin-top: 4px; }
+  .hero__scroll small { display: none; }
   .release-strip { gap: 20px; font-size: 8px; }
   .brand__official-logo { width: 124px; height: 31px; }
   .quick-launch { padding-top: 68px; }
