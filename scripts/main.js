@@ -778,6 +778,7 @@
   var validCategories = Object.keys(catCounts);
   function applyCategory(rawCat, share) {
     var cat = validCategories.indexOf(rawCat) !== -1 ? rawCat : 'all';
+    if (window.DiguaCatalog) return cat;
     $$('.catbar__item').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === cat)); });
     catSections.forEach(function (sec) {
       var show = cat === 'all' || sec.getAttribute('data-cat') === cat;

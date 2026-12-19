@@ -570,7 +570,9 @@
     }
     function renderSearchResults() {
       var query = searchInput.value.trim().toLowerCase();
-      filteredItems = searchItems.filter(function (item) { return !query || (item.title + ' ' + item.meta + ' ' + item.category).toLowerCase().indexOf(query) !== -1; }).slice(0, 10);
+      var catalogItems = window.DiguaCatalog ? window.DiguaCatalog.searchItems() : [];
+      var sourceItems = catalogItems.length ? catalogItems.concat(searchItems.filter(function (item) { return item.template; })) : searchItems;
+      filteredItems = sourceItems.filter(function (item) { return !query || (item.title + ' ' + item.meta + ' ' + item.category).toLowerCase().indexOf(query) !== -1; }).slice(0, 10);
       var container = $('#componentResults'); container.innerHTML = ''; activeResult = 0;
       filteredItems.forEach(function (item, index) {
         var button = document.createElement('button'); button.type = 'button'; button.className = 'command-result'; button.id = 'command-result-' + index;
@@ -584,7 +586,7 @@
       });
       if (!filteredItems.length) { var empty = document.createElement('div'); empty.className = 'command-palette__empty'; empty.textContent = '没有匹配的组件或模板，请尝试其他关键词。'; container.appendChild(empty); searchInput.removeAttribute('aria-activedescendant'); }
       else setActiveResult(0);
-      $('#commandResultCount').textContent = query ? filteredItems.length + ' 个结果' : searchItems.length + ' 个可检索示例';
+      $('#commandResultCount').textContent = query ? filteredItems.length + ' 个结果' : sourceItems.length + ' 个可检索示例';
     }
     function openSearch() {
       searchReturnFocus = document.activeElement; palette.hidden = false; document.body.classList.add('command-open');
@@ -596,6 +598,17 @@
     }
     function openSearchItem(item) {
       closeSearch();
+      if (item.slug && window.DiguaCatalog) {
+        window.DiguaCatalog.select(item.slug, { scroll: true, share: true, focusDetail: true });
+        return;
+      }
+      if (!item.template && window.DiguaCatalog) {
+        var catalogSlug = window.DiguaCatalog.slugForTarget(document.getElementById(item.target));
+        if (catalogSlug) {
+          window.DiguaCatalog.select(catalogSlug, { scroll: true, share: true, focusDetail: true });
+          return;
+        }
+      }
       if (item.template) selectTemplate(item.template);
       var target = document.getElementById(item.target); if (!target) return;
       var section = target.closest('section[data-cat]');

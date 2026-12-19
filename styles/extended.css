@@ -135,7 +135,7 @@
   transition: width var(--dg-dur-base) var(--dg-ease-out);
 }
 .dg-sidebar--collapsed { width: 56px; }
-.dg-sidebar__brand { display: flex; align-items: center; gap: 8px; padding: var(--dg-space-4); font-family: var(--dg-font-display); font-weight: 800; color: var(--dg-color-primary); white-space: nowrap; }
+.dg-sidebar__brand { display: flex; align-items: center; gap: 8px; padding: var(--dg-space-4); font-family: var(--dg-font-display); font-weight: 800; color: var(--dg-portal-link-text); white-space: nowrap; }
 .dg-sidebar__group { padding: var(--dg-space-3) var(--dg-space-3) 4px; font-size: 10px; color: var(--dg-color-muted); letter-spacing: 0.1em; white-space: nowrap; }
 .dg-sidebar--collapsed .dg-sidebar__group, .dg-sidebar--collapsed .dg-sidebar__text, .dg-sidebar--collapsed .dg-sidebar__brand span { display: none; }
 .dg-sidebar__item {

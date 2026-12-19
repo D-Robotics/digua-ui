@@ -4,6 +4,25 @@
    状态覆盖：默认 / 悬停 / 按下 / 聚焦可见 / 禁用 / 加载 / 错误 / 空。
    ========================================================================== */
 
+/* ---------- 门户语义文字色：小字号文本在浅/深主题下均满足 4.5:1 ---------- */
+:root {
+  --dg-portal-link-text: #B32A0C;
+  --dg-portal-danger-bg: #D03439;
+  --dg-portal-tag-orange: #B32A0C;
+  --dg-portal-tag-amber: #B34500;
+  --dg-portal-tag-green: #166534;
+  --dg-portal-tag-red: #B91C1C;
+  --dg-portal-tag-blue: #1D4ED8;
+}
+[data-theme="dark"] {
+  --dg-portal-link-text: #FF8A66;
+  --dg-portal-tag-orange: #FF8A66;
+  --dg-portal-tag-amber: #FE9F37;
+  --dg-portal-tag-green: #4ADE80;
+  --dg-portal-tag-red: #FF7B7F;
+  --dg-portal-tag-blue: #60A5FA;
+}
+
 /* ---------- Button ---------- */
 .dg-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--dg-space-2);
@@ -42,9 +61,9 @@
 .dg-btn--dashed:hover:not(:disabled) { color: var(--dg-color-primary); border-color: var(--dg-color-primary); }
 .dg-btn--text { background: transparent; color: var(--dg-color-text); }
 .dg-btn--text:hover:not(:disabled) { background: var(--dg-color-fill); }
-.dg-btn--link { background: transparent; color: var(--dg-color-primary); padding: 0 var(--dg-space-2); }
-.dg-btn--link:hover:not(:disabled) { color: var(--dg-color-primary-hover); }
-.dg-btn--danger { background: var(--dg-error-6); color: #fff; }
+.dg-btn--link { background: transparent; color: var(--dg-portal-link-text); padding: 0 var(--dg-space-2); }
+.dg-btn--link:hover:not(:disabled) { color: var(--dg-portal-link-text); text-decoration: underline; }
+.dg-btn--danger { background: var(--dg-portal-danger-bg); color: #fff; }
 .dg-btn--danger:hover:not(:disabled) { opacity: 0.88; }
 .dg-btn--sm { height: 28px; padding: 0 var(--dg-space-3); font-size: var(--dg-text-sm); border-radius: var(--dg-radius-sm); }
 .dg-btn--lg { height: 44px; padding: 0 var(--dg-space-5); font-size: var(--dg-text-lg); }
@@ -58,11 +77,11 @@
   font-size: var(--dg-text-xs); font-weight: 500; line-height: 1;
   border-radius: var(--dg-radius-sm); border: 1px solid transparent;
 }
-.dg-tag--orange  { background: var(--dg-orange-1); color: var(--dg-orange-7); border-color: var(--dg-orange-2); }
-.dg-tag--amber   { background: var(--dg-amber-1); color: var(--dg-amber-7); border-color: var(--dg-amber-2); }
-.dg-tag--green   { background: var(--dg-success-1); color: var(--dg-success-6); }
-.dg-tag--red     { background: var(--dg-error-1); color: var(--dg-error-6); }
-.dg-tag--blue    { background: var(--dg-info-1); color: var(--dg-info-6); }
+.dg-tag--orange  { background: var(--dg-orange-1); color: var(--dg-portal-tag-orange); border-color: var(--dg-orange-2); }
+.dg-tag--amber   { background: var(--dg-amber-1); color: var(--dg-portal-tag-amber); border-color: var(--dg-amber-2); }
+.dg-tag--green   { background: var(--dg-success-1); color: var(--dg-portal-tag-green); }
+.dg-tag--red     { background: var(--dg-error-1); color: var(--dg-portal-tag-red); }
+.dg-tag--blue    { background: var(--dg-info-1); color: var(--dg-portal-tag-blue); }
 .dg-tag--neutral { background: var(--dg-color-fill); color: var(--dg-color-muted); border-color: var(--dg-color-border); }
 .dg-tag--solid   { background: var(--dg-color-primary); color: #fff; }
 .dg-tag__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
@@ -101,7 +120,7 @@
 .dg-field { display: flex; flex-direction: column; gap: 6px; }
 .dg-field__label { font-size: var(--dg-text-sm); font-weight: 500; color: var(--dg-color-text); }
 .dg-field__hint { font-size: var(--dg-text-xs); color: var(--dg-color-muted); }
-.dg-field__hint--error { color: var(--dg-error-6); }
+.dg-field__hint--error { color: var(--dg-portal-tag-red); }
 .dg-input-wrap { position: relative; display: flex; align-items: center; }
 .dg-input-wrap .dg-input { padding-left: 34px; }
 .dg-input-wrap > svg { position: absolute; left: 11px; color: var(--dg-color-muted); pointer-events: none; }
@@ -261,8 +280,8 @@
 }
 .dg-stat__value small { font-size: var(--dg-text-md); font-weight: 400; color: var(--dg-color-muted); margin-left: 4px; }
 .dg-stat__trend { font-size: var(--dg-text-xs); font-family: var(--dg-font-mono); }
-.dg-stat__trend--up { color: var(--dg-error-6); }   /* 中文金融习惯：涨=红 */
-.dg-stat__trend--down { color: var(--dg-success-6); } /* 跌=绿 */
+.dg-stat__trend--up { color: var(--dg-portal-tag-red); }   /* 中文金融习惯：涨=红 */
+.dg-stat__trend--down { color: var(--dg-portal-tag-green); } /* 跌=绿 */
 .dg-stat--brand { position: relative; }
 .dg-stat--brand::before {
   content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px;

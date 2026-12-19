@@ -5,8 +5,8 @@
 
   <h1>Digua UI</h1>
 
-  <p><strong>让机器的复杂，落成指尖的清澈。</strong></p>
-  <p>以组件为字，以交互为句。<br>面向机器智能门户、RDK 开发者工具、算力控制台与模型产品平台的企业级 React 组件库。</p>
+  <p><strong>一套组件，从安装到完整作品。</strong></p>
+  <p>复制一条命令开始使用。<br>面向机器智能门户、RDK 开发者工具、算力控制台与模型产品平台的企业级 React 组件库。</p>
 
   <p>
     <a href="https://www.npmjs.com/package/digua-ui"><img src="https://img.shields.io/npm/v/digua-ui?color=FF5125&label=npm&logo=npm" alt="npm version"></a>
@@ -24,15 +24,15 @@
   </p>
 </div>
 
-> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。展示门户包含 71 个组件示例、12 组界面元素和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
+> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。展示门户按“快速开始 → DEMO 巡览 → 组件目录”组织，包含 77 个目录条目和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
 
 ## 看见交互，而不是阅读组件清单
 
 <a href="https://digua-ai.d-robotics.cc/p/6prg4uhznd">
-  <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/interaction-tour.gif" alt="Digua UI 明暗主题、动态组件、部署反馈与业务模板的十秒真实交互演示" width="100%">
+  <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/interaction-tour.gif" alt="Digua UI 快速开始、明暗主题、DEMO 巡览、目录代码与部署反馈的十秒真实交互演示" width="100%">
 </a>
 
-<div align="center"><sub>10 秒真实产品录屏：明暗切换、界面元素、滑动控制、动态组件与业务模板。点击图片进入可交互版本。</sub></div>
+<div align="center"><sub>10 秒真实产品录屏：明暗切换、AI 接入、DEMO 巡览、目录代码与部署反馈。点击图片进入可交互版本。</sub></div>
 
 ## 安装
 
@@ -44,7 +44,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.3.0.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.4.0.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
@@ -112,13 +112,13 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 
 按钮体系、精确滑块、分段选择、节点步进器、能力多选、骨架屏、轻量通知、分页、状态徽章、毛玻璃播放器、工具提示与动效重播。每组都能实际操作，并支持键盘、暗色主题和减少动态偏好。
 
-<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/elements.png" alt="Digua UI 十二组按钮、滑动、选择与毛玻璃界面元素" width="100%">
+<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/elements.png" alt="Digua UI 八组组件目录与单组件交互工作台" width="100%">
 
 ### 四套真实业务模板
 
-机器智能门户、算力控制台、开发者个人中心和模型产品平台，不是静态概念图；门户中的总览由真实模板生成，可继续进入完整交互作品。
+机器智能门户、算力控制台、开发者个人中心和模型产品平台，不是静态概念图；四套作品在同一 DEMO 巡览中逐个展示，可切换桌面或移动视口、进入全屏并直接操作真实组件。
 
-<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/templates.png" alt="Digua UI 四套真实业务模板的 2×2 总览" width="100%">
+<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/templates.png" alt="Digua UI 四套真实业务模板 DEMO 巡览" width="100%">
 
 ### Web 与手机，共享同一套设计秩序
 
@@ -136,7 +136,7 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 - `ai-manifest.json`：提供机器可读的版本、依赖、入口、能力、验证和官方信息来源。
 - `docs/ai.md`：三种任务的完整使用说明与验收边界。
 
-AI 工具不得把门户的 71 个组件示例与 12 组界面元素当作 83 个独立 npm 组件，也不得把演示数据描述为真实集群数据。
+AI 工具不得把门户的 77 个目录条目当作 77 个独立 npm 组件，也不得把演示数据描述为真实集群数据。目录中有 12 个界面元素条目，另有 1 个条目包含六组状态微动效。
 
 ## 稳定 API
 
@@ -181,7 +181,7 @@ digua-ui/
 ├── tests/                  # 行为、类型场景与 axe 可访问性测试
 ├── tokens/                 # CSS / JSON 设计令牌
 ├── theme/diguaTheme.ts     # 旧版独立主题文件，保留兼容
-├── index.html              # 71 个组件示例、12 组界面元素、4 套模板与 AI 接入门户
+├── index.html              # 77 个目录条目、4 套 DEMO 与 AI 接入门户
 ├── assets/                 # 官方 Logo 位图及紧凑图形，权利不归 MIT 覆盖
 ├── llms.txt                # AI 工具上下文
 ├── ai-manifest.json        # 机器可读接入清单
@@ -190,7 +190,7 @@ digua-ui/
 └── .github/workflows/      # CI 与 npm 发布流程
 ```
 
-**展示门户中的 71 个组件示例与 12 组界面元素不等于 83 个独立 npm 组件。** 正式包的稳定 API 以 `src/index.ts` 为准；尚未完成完整键盘、读屏和边界验证的展示效果不会进入稳定 API。
+**展示门户中的 77 个目录条目不等于 77 个独立 npm 组件。** 正式包的稳定 API 以 `src/index.ts` 为准；尚未完成完整键盘、读屏和边界验证的展示效果不会进入稳定 API。
 
 ## 本地开发
 
@@ -236,7 +236,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 展示站本身无第三方 JavaScript 运行时依赖；React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
 
-门户新增四套完整业务模板：机器智能门户、算力控制台、开发者个人中心、模型产品平台。模板支持桌面/移动视口与全屏审查；2×2 总览直接由真实模板生成只读缩略预览。首屏后提供六组动态状态组件与十二组可操作界面元素，组件区提供六组精选交互入口，分类筛选写入 URL，刷新或分享后仍可恢复；按 ⌘/Ctrl+K 可检索组件、界面元素和模板，方向键选择、Enter 定位。`python3 scripts/test_e2e.py` 覆盖 36 项浏览器验收，包括按钮按压与复制成功态、滑动与选择控件、加载和通知反馈、动态组件状态机、画廊定位、模板总览、移动布局、连续过渡、下载和 reduced-motion。
+门户按“快速开始 → DEMO 巡览 → 组件目录”组织。四套完整业务模板支持前后循环、播放或暂停、桌面/移动视口和全屏审查；减少动态偏好下默认手动切换。组件目录按用途分成八组，共 77 个条目，一次只展示一个真实组件；混合演示拆成独立条目，预览、代码与说明面板支持键盘切换。目录选择写入 URL 并支持刷新、分享及浏览器前进/后退；手机端目录默认收起，选择后自动回到详情。按 ⌘/Ctrl+K 可检索 77 个目录条目和四套模板，Enter 直达并聚焦详情。`python3 scripts/test_e2e.py` 覆盖 41 项浏览器验收，包括三层顺序、目录与巡览、历史导航、真实组件交互、移动布局、可访问性、完整工程下载和 reduced-motion。
 
 首屏主按钮可直接复制完整安装命令，并通过下滑提示进入三步接入。标题逐字入场、工作台揭幕、曲线绘制、实时状态脉冲与滚动指示组成克制的连续节奏；快速开始和 AI 面板随滚动错峰呈现，所有新增动效均支持 reduced-motion 降级。
 
@@ -244,7 +244,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 官方 Logo 使用透明 PNG：浅色界面显示黑色字标，深色界面显示白色字标，固定深色工作台始终使用白色紧凑图形，橙色圆点保持原色。字标与图形均内嵌到单文件发行版，原始官网 JPG 仅作为来源记录保留。
 
-`python3 scripts/review_portal.py` 另执行 100 项全页确定性审查，覆盖官方品牌内容、透明 Logo 与暗色变体、阅读顺序、人工与 AI 接入、首屏复制、组件与模板交互、桌面/移动布局、axe、新增动效降级、单文件资源和知识产权声明，报告输出到 `dist/portal-review-100.json`。
+`python3 scripts/review_portal.py` 另执行 100 项全页确定性审查，覆盖官方品牌内容、三层阅读顺序、人工与 AI 接入、77 个目录条目、DEMO 巡览、桌面/移动布局、全部目录条目的 axe、动效降级、单文件资源和知识产权声明，报告输出到 `dist/portal-review-100.json`。
 
 ## 文档与项目治理
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digua UI · 地瓜机器人的界面作品集</title>
-<meta name="description" content="让机器的复杂，落成指尖的清澈。Digua UI 是面向地瓜机器人产品的企业级组件库与界面作品集，收录品牌令牌、71 个组件示例、12 组界面元素、4 套业务模板，以及面向 AI 编程工具的一键接入指令。">
+<meta name="description" content="一套组件，从安装到完整作品。Digua UI 是面向地瓜机器人产品的企业级组件库与界面作品集，提供快速开始、4 套业务 DEMO 巡览、77 个组件目录条目，以及面向 AI 编程工具的一键接入指令。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="./styles/extended.css">
 <link rel="stylesheet" href="./styles/advanced.css">
 <link rel="stylesheet" href="./styles/premium.css">
+<link rel="stylesheet" href="./styles/catalog.css">
 </head>
 <body class="atmosphere grain">
 
@@ -57,10 +58,10 @@
   </a>
   <nav class="topbar__nav" aria-label="主导航">
     <a href="#start">快速开始</a>
-    <a href="#elements">元素</a>
-    <a href="#library">组件</a>
-    <a href="#templates">业务模板</a>
+    <a href="#templates">DEMO 巡览</a>
+    <a href="#library">组件库</a>
     <a href="#palette">设计基础</a>
+    <a href="#guide">接入指南</a>
   </nav>
   <div class="topbar__right">
     <button class="search-trigger" id="componentSearchButton" type="button" aria-haspopup="dialog" aria-controls="componentPalette" aria-keyshortcuts="Meta+K Control+K">
@@ -68,7 +69,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.3.0</span>
+    <span class="version-pill">v1.4.0</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -83,8 +84,8 @@
     <div class="dg-aurora" aria-hidden="true"></div>
     <div class="hero__copy">
       <span class="hero__eyebrow reveal"><i aria-hidden="true"></i>DIGUA UI / A COLLECTION OF INTERFACE CRAFT</span>
-      <h1 class="hero__title dg-split" id="heroTitle">让机器的复杂，<br><span class="accent">落成指尖的清澈</span></h1>
-      <p class="hero__sub reveal" data-delay="2">以组件为字，以交互为句。Digua UI 将旭日智能计算芯片、RDK 开发者套件与机器人软件平台，编缀成一部可复用的界面作品集；让系统深处的复杂，在门户、控制台与开发者工具中，呈现得清澈、准确、从容。</p>
+      <h1 class="hero__title dg-split" id="heroTitle">一套组件，<br><span class="accent">从安装到完整作品</span></h1>
+      <p class="hero__sub reveal" data-delay="2">复制一条命令开始使用。Digua UI 提供统一的设计令牌、可交互组件和四套完整业务模板，让机器人产品的门户、控制台与开发者工具保持同一种清晰、准确的表达。</p>
       <div class="hero__actions reveal" data-delay="3">
         <button class="dg-btn dg-btn--primary dg-btn--lg" id="heroInstallCopy" type="button" aria-label="复制 Digua UI 完整安装命令"><span>复制安装命令</span><svg width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg></button>
         <a class="hero__text-link" href="#start">下滑查看三步接入 <span aria-hidden="true">↓</span></a>
@@ -134,15 +135,15 @@
     </div>
 
     <div class="hero__metrics reveal" data-delay="4">
-      <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="83">0</span></div><div class="label">组件与元素示例</div></div>
-      <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="9">0</span></div><div class="label">企业组件分类</div></div>
+      <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="77">0</span></div><div class="label">可检索目录条目</div></div>
+      <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="4">0</span></div><div class="label">完整业务 DEMO</div></div>
       <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="2">0</span></div><div class="label">连续明暗主题</div></div>
       <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="1">0</span></div><div class="label">全局令牌唯一源</div></div>
     </div>
     <a class="hero__scroll" href="#start" aria-label="向下滑动，查看三步接入"><span class="hero__scroll-index">01 — 03</span><span class="hero__scroll-track" aria-hidden="true"><i></i></span><strong>SCROLL TO BUILD</strong><small>从品牌到应用</small></a>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.3.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.4.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
 
   <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
   <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
@@ -304,7 +305,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.3.0，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.4.0，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -395,7 +396,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
   <section class="featured-gallery" id="featured" aria-labelledby="featuredTitle">
     <header class="featured-gallery__head reveal">
       <div><span class="featured-gallery__eyebrow">CURATED INTERACTIONS / 06</span><h2 id="featuredTitle">先看见交互，<br>再进入细节。</h2></div>
-      <p>从 71 个真实示例中精选 6 组。每张卡片都是入口，点击后进入下方对应的完整实时示例；不复制逻辑，也不把精选数量冒充新增组件。</p>
+      <p>从真实组件与交互示例中精选 6 组。每张卡片都是入口，点击后进入对应的完整实时示例；不复制逻辑，也不把精选数量冒充新增组件。</p>
     </header>
     <div class="featured-grid">
       <article class="feature-card feature-card--lens reveal">
@@ -455,7 +456,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       <button class="catbar__item" data-cat="data" aria-pressed="false">数据</button>
       <button class="catbar__item" data-cat="feedback" aria-pressed="false">反馈</button>
       <button class="catbar__item" data-cat="blocks" aria-pressed="false">业务区块</button>
-      <span class="catbar__count" id="catCount">71 个组件</span>
+      <span class="catbar__count" id="catCount">77 个目录条目</span>
     </div>
   </div>
 
@@ -558,7 +559,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
           <div class="dg-field"><label class="dg-field__label" for="demoSelect">开发套件</label>
             <div class="dg-select" id="demoSelect">
               <button class="dg-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span class="dg-select__value">RDK X5</span><svg class="dg-select__arrow" width="14" height="14"><use href="#i-chevron"/></svg></button>
-              <ul class="dg-select__menu" role="listbox">
+              <ul class="dg-select__menu" role="listbox" aria-label="选择开发板">
                 <li class="dg-select__option" role="option" aria-selected="false">RDK X3 · 5 TOPS</li>
                 <li class="dg-select__option" role="option" aria-selected="true">RDK X5</li>
                 <li class="dg-select__option" role="option" aria-selected="false">RDK Ultra</li>
@@ -651,11 +652,11 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
           <div class="dg-cascader">
             <div class="dg-select" id="cascCluster">
               <button class="dg-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span class="dg-select__value">S100 集群</span><svg class="dg-select__arrow" width="14" height="14"><use href="#i-chevron"/></svg></button>
-              <ul class="dg-select__menu" role="listbox"><li class="dg-select__option" role="option" aria-selected="true">S100 集群</li><li class="dg-select__option" role="option" aria-selected="false">X5 集群</li><li class="dg-select__option" role="option" aria-selected="false">X3 集群</li></ul>
+              <ul class="dg-select__menu" role="listbox" aria-label="选择集群"><li class="dg-select__option" role="option" aria-selected="true">S100 集群</li><li class="dg-select__option" role="option" aria-selected="false">X5 集群</li><li class="dg-select__option" role="option" aria-selected="false">X3 集群</li></ul>
             </div>
             <div class="dg-select" id="cascNode">
               <button class="dg-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span class="dg-select__value">node-a01</span><svg class="dg-select__arrow" width="14" height="14"><use href="#i-chevron"/></svg></button>
-              <ul class="dg-select__menu" role="listbox" id="cascNodeMenu"><li class="dg-select__option" role="option" aria-selected="true">node-a01</li><li class="dg-select__option" role="option" aria-selected="false">node-a02</li></ul>
+              <ul class="dg-select__menu" role="listbox" id="cascNodeMenu" aria-label="选择节点"><li class="dg-select__option" role="option" aria-selected="true">node-a01</li><li class="dg-select__option" role="option" aria-selected="false">node-a02</li></ul>
             </div>
           </div>
         </div>
@@ -1106,7 +1107,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
         <div class="component-block__head"><h3 class="component-block__title">Typewriter 打字机</h3><span class="component-block__api">固定行高 · 光标克制闪烁</span></div>
         <div class="dg-type-lab dg-type-lab--terminal">
           <span class="dg-type-lab__eyebrow">AGENT / DEPLOYMENT</span>
-          <div class="dg-typewriter-wrap"><span class="dg-typewriter" id="typewriterText" aria-label="模型已部署，机器人开始理解真实世界。"></span><i class="dg-typewriter__caret" aria-hidden="true"></i></div>
+          <div class="dg-typewriter-wrap"><span class="dg-typewriter" id="typewriterText"></span><i class="dg-typewriter__caret" aria-hidden="true"></i></div>
           <p>容器提前保留两行高度，输入过程中页面不会上下跳动。</p>
           <button class="dg-btn dg-btn--default dg-btn--sm" id="typewriterReplay">重新播放</button>
         </div>
@@ -1231,7 +1232,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       <div class="component-block reveal" data-delay="1">
         <div class="component-block__head"><h3 class="component-block__title">Description 描述列表</h3><span class="component-block__api">训练任务元数据</span></div>
         <div class="component-block__body">
-          <dl class="dg-desc"><dt>任务 ID</dt><dd>train-20261218-0042</dd><dt>框架</dt><dd>PyTorch 2.4 · DDP</dd><dt>代码版本</dt><dd>9f3c2a1</dd><dt>数据集</dt><dd>keypoint-v2</dd><dt>资源配额</dt><dd>32 × RDK S100</dd><dt>创建人</dt><dd>hanks</dd></dl>
+          <dl class="dg-desc"><dt>任务 ID</dt><dd>train-20261218-0042</dd><dt>框架</dt><dd>PyTorch 2.4 · DDP</dd><dt>代码版本</dt><dd>9f3c2a1</dd><dt>数据集</dt><dd>keypoint-v2</dd><dt>资源配额</dt><dd>32 × RDK S100</dd><dt>创建人</dt><dd>digua</dd></dl>
         </div>
       </div>
     </div>
@@ -1278,7 +1279,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.3.0，71 个组件示例与 12 组界面元素统一消费同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.4.0，组件库按用途分为八组、共 77 个可检索目录条目，全部消费同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1353,7 +1354,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       <div class="dg-login-wrap">
         <form class="dg-login" id="demoLogin" novalidate>
           <div class="dg-login__brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h5a11 11 0 0 1 0 22h-5z" fill="#FF5125"/><rect x="3" y="4" width="6" height="24" rx="3" fill="#FF5125"/><circle cx="26" cy="9" r="4" fill="#FE7D03"/></svg><div><strong>Digua Console</strong><span>机器人智能，从这里开始</span></div></div>
-          <div class="dg-form__item"><label class="dg-field__label" for="loginMail">工作邮箱</label><input class="dg-input" id="loginMail" type="email" value="hanks@d-robotics.cc" autocomplete="username"></div>
+          <div class="dg-form__item"><label class="dg-field__label" for="loginMail">工作邮箱</label><input class="dg-input" id="loginMail" type="email" value="digua@d-robotics.cc" autocomplete="username"></div>
           <div class="dg-form__item"><label class="dg-field__label" for="loginPwd">密码</label><input class="dg-input" id="loginPwd" type="password" value="digua2026" autocomplete="current-password"></div>
           <div class="dg-login__options"><label class="dg-check"><input type="checkbox" checked><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span>保持登录</label><button class="dg-btn dg-btn--link dg-btn--sm" type="button">忘记密码</button></div>
           <button class="dg-btn dg-btn--primary dg-btn--block dg-btn--lg" id="loginSubmit" type="submit">进入控制台</button>
@@ -1539,7 +1540,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
     <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.3.0 · React + TypeScript · ESM/CJS</span><span>71 个组件示例 · 12 组界面元素 · 4 套业务模板 · AI-ready</span></div>
+    <div class="footer__bottom"><span>digua-ui / v1.4.0 · React + TypeScript · ESM/CJS</span><span>77 个目录条目 · 4 套业务 DEMO · AI-ready</span></div>
   </footer>
 </main>
 
@@ -1731,5 +1732,6 @@ io.observe(n);
 <script type="application/octet-stream" id="diguaPackage">__DIGUA_PACKAGE_BASE64__</script>
 <script src="./scripts/main.js"></script>
 <script src="./scripts/premium.js"></script>
+<script src="./scripts/catalog.js"></script>
 </body>
 </html>

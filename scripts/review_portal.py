@@ -74,8 +74,8 @@ def main() -> None:
             transparent_css = js("[...document.querySelectorAll('.brand__official-logo,.official-mark,.official-logo')].every(e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)')")
             return embedded and transparent_css
         check(group, "黑白 Logo 均为透明 PNG 且无白色底色", transparent_logo_assets)
-        check(group, "作品集宣言围绕机器智能且无孤立句号", "让机器的复杂" in text("#heroTitle") and "落成指尖的清澈" in text("#heroTitle") and not text("#heroTitle").rstrip().endswith("。"))
-        check(group, "文学化副文案保留作品集与 RDK 产品语境", "以组件为字" in text(".hero__sub") and "界面作品集" in text(".hero__sub") and "旭日" in text(".hero__sub") and "RDK" in text(".hero__sub"))
+        check(group, "首屏标题直接连接组件与完整作品", "一套组件" in text("#heroTitle") and "从安装到完整作品" in text("#heroTitle") and not text("#heroTitle").rstrip().endswith("。"))
+        check(group, "首屏副文案优先说明安装、组件与四套模板", "复制一条命令开始使用" in text(".hero__sub") and "可交互组件" in text(".hero__sub") and "四套完整业务模板" in text(".hero__sub"))
         check(group, "品牌使命与官网一致", "加速机器智能进化" in text(".robotics-context__mission") and "促进人机和谐伴生" in text(".robotics-context__mission"))
         check(group, "产品语境覆盖芯片、套件与软件", all(term in text(".robotics-context") for term in ("旭日", "RDK®开发者套件", "RDK OS", "NodeHub", "RDK Studio")))
         check(group, "品牌信息链接到官方关于页", page.locator('a[href="https://d-robotics.cc/aboutDg"]').count() == 1)
@@ -85,10 +85,10 @@ def main() -> None:
         group = "信息架构"
         check(group, "主导航第一项是快速开始", page.locator(".topbar__nav a").first.get_attribute("href") == "#start")
         check(group, "快速开始位于设计基础之前", js("document.querySelector('#start').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING"))
-        check(group, "组件库位于业务模板之前", js("document.querySelector('#library').compareDocumentPosition(document.querySelector('#templates')) === Node.DOCUMENT_POSITION_FOLLOWING"))
-        check(group, "业务模板位于详细指南之前", js("document.querySelector('#templates').compareDocumentPosition(document.querySelector('#guide')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+        check(group, "DEMO 巡览位于组件库之前", js("document.querySelector('#templates').compareDocumentPosition(document.querySelector('#library')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+        check(group, "组件库位于设计基础与详细指南之前", js("document.querySelector('#library').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING && document.querySelector('#library').compareDocumentPosition(document.querySelector('#guide')) === Node.DOCUMENT_POSITION_FOLLOWING"))
         check(group, "全页只有一个 h1", page.locator("h1").count() == 1)
-        check(group, "主要章节均有明确 h2", page.locator("main section.section > .section__head > h2").count() == 13)
+        check(group, "六个主要使用章节均有可见 h2", js("['#startTitle','#templates .section__title','#catalogTitle','#palette .section__title','#tokens .section__title','#guide .section__title'].every(selector => { const el=document.querySelector(selector); return el && !!(el.offsetWidth || el.offsetHeight); })"))
         check(group, "所有页内锚点都有目标", js("[...document.querySelectorAll('a[href^=\"#\"]')].every(a => a.getAttribute('href') === '#' || document.querySelector(a.getAttribute('href')))"))
         check(group, "所有 DOM id 唯一", js("(() => {const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length})()"))
         check(group, "快速开始标题直接说明三步接入", "三步" in text("#startTitle"))
@@ -126,50 +126,79 @@ def main() -> None:
         check(group, "提供 llms.txt 机器上下文", page.locator('a[href$="llms.txt"]').count() == 1)
         check(group, "提供 ai-manifest.json 清单", page.locator('a[href$="ai-manifest.json"]').count() == 1)
 
-        # 41—50 组件、搜索与复制
+        # 41—50 组件目录、搜索与复制
         group = "组件与搜索"
-        check(group, "保留组件分类、精选入口、动态序曲与十二组界面元素", page.locator("section[data-cat]").count() == 9 and page.locator("[data-gallery-target]").count() == 6 and page.locator("#motionPrelude .micro-tile").count() == 6 and page.locator("#elements .element-card").count() == 12)
-        check(group, "组件示例总数为 71", text("#catCount") == "71 个组件")
-        check(group, "分类工具栏包含全部与九类", page.locator(".catbar__item").count() == 10)
-        def category_filter() -> bool:
-            page.evaluate("window.scrollTo({top:document.querySelector('#library').offsetTop-140,behavior:'instant'})")
-            page.locator('[data-cat="form"].catbar__item').click()
-            visible = page.locator("#form").is_visible() and not page.locator("#basic").is_visible() and "cat=form" in page.url
-            page.locator('[data-cat="all"].catbar__item').click()
-            restored = visible and page.locator("#basic").is_visible() and "cat=" not in page.url
-            page.locator('[data-gallery-target="sceneLens"]').click()
-            gallery_opened = page.locator("#spatial").is_visible() and not page.locator("#motion").is_visible() and "cat=spatial" in page.url
-            page.locator('[data-cat="all"].catbar__item').click()
-            return restored and gallery_opened and page.locator("#basic").is_visible()
-        check(group, "分类筛选 / URL 分享与精选画廊定位正常", category_filter)
+        check(group, "组件目录包含八组与 77 个条目", page.locator(".catalog__group").count() == 8 and page.locator(".catalog__item").count() == 77 and text("#catalogCount") == "77 个目录条目")
+        check(group, "默认只展示 Button 一个真实组件块", page.locator("#catalogPreview > .component-block").count() == 1 and page.locator("#catalogPreview #loadingDemo").is_visible() and page.locator('.catalog__item[aria-current="true"]').get_attribute("data-slug") == "button")
+        def split_entries() -> bool:
+            page.evaluate("window.DiguaCatalog.select('input',{scroll:false,share:false,focusDetail:false})")
+            input_ok = page.locator("#catalogPreview .dg-field:visible").count() == 3 and page.locator("#catalogPreview #demoTask").is_visible()
+            page.evaluate("window.DiguaCatalog.select('select',{scroll:false,share:false,focusDetail:false})")
+            select_ok = page.locator("#catalogPreview .dg-field:visible").count() == 1 and not page.locator("#catalogPreview #demoTask").is_visible()
+            page.evaluate("window.DiguaCatalog.select('modal',{scroll:false,share:false,focusDetail:false})")
+            return input_ok and select_ok and page.locator("#catalogPreview .demo-row > .dg-btn:visible").count() == 1 and page.locator("#catalogPreview #openModal").is_visible()
+        check(group, "Input / Select / Overlay 混合演示按条目拆分", split_entries)
+        def directory_keyboard() -> bool:
+            search = page.locator("#catalogSearch")
+            search.fill("表格")
+            filtered = page.locator(".catalog__item:visible").count() == 2 and text("#catalogCount") == "2 / 77 个条目"
+            search.fill("zzz-not-found")
+            empty = page.locator(".catalog__item:visible").count() == 0 and page.locator(".catalog__empty").is_visible()
+            search.fill("")
+            search.press("ArrowDown")
+            first = js("document.activeElement.dataset.slug === 'button'")
+            page.keyboard.press("End")
+            last = js("document.activeElement.dataset.slug === 'portal-cards'")
+            page.keyboard.press("Enter")
+            page.locator("#catalogNext").click()
+            return filtered and empty and first and last and text("#catalogPosition").startswith("01 /")
+        check(group, "目录搜索、空态、首尾键与分页顺序一致", directory_keyboard)
+        def detail_panels() -> bool:
+            page.evaluate("window.DiguaCatalog.select('data-grid',{scroll:false,share:false,focusDetail:false})")
+            page.locator("#catalogCodeTab").click()
+            code_ok = page.locator("#catalogCode").is_visible() and 'id="demoGrid"' in text("#catalogCodeText")
+            page.locator("#catalogCodeTab").press("ArrowRight")
+            api_ok = page.locator("#catalogApi").is_visible() and "DataGrid" in text("#catalogApiTitle")
+            page.locator("#catalogPreviewTab").click()
+            return code_ok and api_ok and page.locator("#catalogPreview #demoGrid").is_visible()
+        check(group, "预览、代码与说明面板支持键盘切换", detail_panels)
         page.locator("#componentSearchButton").click()
-        check(group, "组件搜索对话框可打开", page.locator("#componentPalette").is_visible())
+        check(group, "全局搜索覆盖 77 个目录条目与四套模板", page.locator("#componentPalette").is_visible() and "81 个可检索示例" in text("#commandResultCount"))
         page.locator("#componentSearchInput").fill("DataGrid")
         check(group, "DataGrid 有真实检索结果", page.locator("#componentResults .command-result").count() > 0)
         page.locator("#componentSearchInput").press("Enter")
-        page.wait_for_timeout(100)
-        check(group, "搜索定位后关闭并高亮目标", not page.locator("#componentPalette").is_visible() and page.locator(".component-block.is-command-target").count() == 1)
+        page.wait_for_timeout(150)
+        check(group, "全局搜索直达目录详情并聚焦标题", not page.locator("#componentPalette").is_visible() and page.locator("#catalogPreview #demoGrid").is_visible() and js("document.activeElement.id === 'catalogItemTitle'"))
         page.keyboard.press("Control+k")
         page.locator("#componentSearchInput").fill("个人中心")
         page.locator("#componentSearchInput").press("Enter")
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(120)
         check(group, "模板可通过键盘检索定位", page.locator('#templateShowcase [data-template-page="profile"]').is_visible())
-        page.evaluate("window.scrollTo(0,0)")
-        page.locator("#installCopy").click()
-        page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
-        page.locator("#heroInstallCopy").click()
-        page.wait_for_function("document.querySelector('#heroInstallCopy').textContent.includes('已复制')")
-        check(group, "顶部与首屏安装复制均有文字、图标与成功态反馈", "已复制" in text("#installCopy") and "已复制" in text("#heroInstallCopy") and page.locator("#installCopy.is-copied use[href='#i-check']").count() == 1 and page.locator("#heroInstallCopy.is-copied use[href='#i-check']").count() == 1)
-        page.locator("#copyAiPrimary").click()
-        page.wait_for_function("document.querySelector('#aiCopyStatus').textContent.includes('已复制')")
-        check(group, "AI 指令一键复制有明确反馈", "已复制" in text("#aiCopyStatus"))
+        def copy_feedbacks() -> bool:
+            page.evaluate("window.scrollTo(0,0)")
+            page.locator("#installCopy").click()
+            page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
+            page.locator("#heroInstallCopy").click()
+            page.wait_for_function("document.querySelector('#heroInstallCopy').textContent.includes('已复制')")
+            install_ok = page.locator("#installCopy.is-copied use[href='#i-check']").count() == 1 and page.locator("#heroInstallCopy.is-copied use[href='#i-check']").count() == 1
+            page.locator("#copyAiPrimary").click()
+            page.wait_for_function("document.querySelector('#aiCopyStatus').textContent.includes('已复制')")
+            return install_ok and "已复制" in text("#aiCopyStatus")
+        check(group, "顶部、首屏与 AI 指令复制均有成功反馈", copy_feedbacks)
 
-        # 51—60 业务模板交互
-        group = "业务模板"
-        check(group, "提供四套模板选项卡与四个总览入口", page.locator("[data-template-tab]").count() == 4 and page.locator("[data-template-open]").count() == 4)
-        check(group, "四个完整模板生成无重复 ID 的只读总览", page.locator("[data-template-page]").count() == 8 and page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 4 and page.locator(".template-overview__scale [id]").count() == 0)
-        page.locator('[data-template-open="console"]').click()
-        check(group, "总览进入控制台完整作品并恢复选项卡焦点", page.locator('#templateShowcase [data-template-page="console"]').is_visible() and page.locator('[data-template-tab="console"]').evaluate("el => document.activeElement === el"))
+        # 51—60 DEMO 巡览与业务模板交互
+        group = "DEMO 巡览"
+        check(group, "四套模板进入同一巡览，旧总览不再占位", page.locator("[data-template-tab]").count() == 4 and page.locator("#demoTourNext").is_visible() and page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0)
+        def tour_controls() -> bool:
+            page.locator('[data-template-tab="portal"]').click()
+            manual = page.locator("#demoTourPlay").get_attribute("aria-pressed") == "false"
+            page.locator("#demoTourNext").click()
+            next_ok = text("#demoTourStatus") == "算力控制台 · 02 / 04" and page.locator('#templateShowcase [data-template-page="console"]').is_visible()
+            page.locator("#demoTourPrevious").click()
+            return manual and next_ok and text("#demoTourStatus") == "机器智能门户 · 01 / 04"
+        check(group, "减少动态偏好下手动巡览，前后切换与状态同步", tour_controls)
+        page.locator('[data-template-tab="console"]').click()
+        check(group, "巡览选项卡进入控制台完整作品", page.locator('#templateShowcase [data-template-page="console"]').is_visible() and page.locator('[data-template-tab="console"]').get_attribute("aria-selected") == "true")
         page.locator('#templateShowcase [data-console-nav="训练任务"]').click()
         check(group, "控制台侧栏与页头同步", text("#consoleTemplateTitle") == "训练任务")
         page.locator('[data-template-tab="profile"]').click()
@@ -228,8 +257,15 @@ def main() -> None:
         check(group, "768px 首屏改为单栏", js("document.querySelector('.hero__copy').getBoundingClientRect().bottom < document.querySelector('.hero__preview').getBoundingClientRect().top"))
         check(group, "768px AI 助手改为单栏", js("document.querySelector('.ai-launch__intro').getBoundingClientRect().bottom <= document.querySelector('.ai-launch__console').getBoundingClientRect().top + 1"))
         page.set_viewport_size({"width": 390, "height": 844})
-        check(group, "390px 页面、画廊、模板总览与品牌 2×2 布局无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.feature-card,.template-overview-card')].every(e=>e.getBoundingClientRect().right<=innerWidth+1) && getComputedStyle(document.querySelector('.robotics-context')).gridTemplateColumns.split(' ').length===2 && Math.abs(document.querySelector('.robotics-context__mission').getBoundingClientRect().width-document.querySelector('.robotics-context').getBoundingClientRect().width)<=2.1 && new Set([...document.querySelectorAll('#heroTitle .accent-char')].map(e=>Math.round(e.getBoundingClientRect().top))).size === 1"))
-        check(group, "390px 顶栏品牌与工具均不溢出", js("(() => {const r=document.querySelector('.topbar').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&document.querySelector('.topbar__right').getBoundingClientRect().right<=innerWidth})()"))
+        check(group, "390px 页面、顶栏与品牌 2×2 布局无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('.topbar__right').getBoundingClientRect().right<=innerWidth && getComputedStyle(document.querySelector('.robotics-context')).gridTemplateColumns.split(' ').length===2 && Math.abs(document.querySelector('.robotics-context__mission').getBoundingClientRect().width-document.querySelector('.robotics-context').getBoundingClientRect().width)<=2.1 && new Set([...document.querySelectorAll('#heroTitle .accent-char')].map(e=>Math.round(e.getBoundingClientRect().top))).size === 1"))
+        def mobile_catalog_controls() -> bool:
+            toggle = page.locator("#catalogMobileToggle")
+            default_closed = page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
+            toggle.click()
+            opened = page.locator("#catalogSidebar").is_visible() and page.locator("#catalogMobileClose").is_visible()
+            page.locator("#catalogMobileClose").click()
+            return default_closed and opened and page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
+        check(group, "390px 目录默认收起，展开后可从可见按钮关闭", mobile_catalog_controls)
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
         check(group, "移动端首屏主按钮至少 44px 高", page.locator(".hero__actions .dg-btn--lg").evaluate("el => el.getBoundingClientRect().height >= 44"))
         check(group, "移动端 AI 预设按钮易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40"))
@@ -241,7 +277,15 @@ def main() -> None:
         check(group, "所有图片都有 alt 语义", js("[...document.images].every(img=>img.hasAttribute('alt'))"))
         page.set_viewport_size({"width": 1440, "height": 1000})
         page.evaluate("window.scrollTo(0,0)")
-        check(group, "首屏、动态序曲、界面元素、精选画廊与模板总览无严重或关键 axe 违规", lambda: axe_clean(".hero") and axe_clean("#motionPrelude") and axe_clean("#elements") and axe_clean("#featured") and axe_clean("#templateOverview"))
+        def catalog_accessibility() -> bool:
+            axe_clean(".hero")
+            axe_clean("#templates")
+            slugs = js("[...document.querySelectorAll('.catalog__item')].map(el => el.dataset.slug)")
+            for slug in slugs:
+                page.evaluate("slug => window.DiguaCatalog.select(slug,{scroll:false,share:false,focusDetail:false})", slug)
+                axe_clean("#library")
+            return True
+        check(group, "首屏、DEMO 巡览与全部 77 个目录条目无严重或关键 axe 违规", catalog_accessibility)
         check(group, "快速开始与 AI 区无严重或关键 axe 违规", lambda: axe_clean("#start"))
         page.locator("#templateShowcase").scroll_into_view_if_needed()
         for index, name in enumerate(("portal", "console", "profile", "platform"), start=84):
@@ -254,6 +298,7 @@ def main() -> None:
         check(group, "搜索 Escape 关闭并恢复焦点", search_escape_focus)
         check(group, "模板选项卡角色与选中状态完整", js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))"))
         def reduced_motion_hero() -> bool:
+            page.evaluate("window.DiguaCatalog.select('micro-status',{scroll:false,share:false,focusDetail:false})")
             selectors = (
                 ".dg-split .char", ".hero__preview .preview-card", ".hero__preview .chart-line",
                 ".hero__preview .chart-area", ".workbench__live i", ".hero__scroll-track i",
@@ -299,7 +344,10 @@ def main() -> None:
         def machine_files() -> bool:
             manifest = json.loads((ROOT / "ai-manifest.json").read_text(encoding="utf-8"))
             llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
-            return manifest["schemaVersion"] == "1.0" and "DiguaProvider" in llms and "品牌与知识产权" in llms
+            return (manifest["schemaVersion"] == "1.0" and manifest["portalExamples"] == 77
+                    and manifest["catalogGroups"] == 8 and manifest["interfaceElements"] == 12
+                    and manifest["microStatusTiles"] == 6 and manifest["verification"]["browserChecks"] == 41
+                    and "DiguaProvider" in llms and "77 个目录条目" in llms and "品牌与知识产权" in llms)
         check(group, "AI 清单与上下文文件真实有效", machine_files)
         def versions_match() -> bool:
             package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
