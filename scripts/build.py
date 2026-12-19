@@ -24,7 +24,11 @@ SOURCE_FILES = [
     "tsconfig.json",
     "tsup.config.ts",
     "vitest.config.ts",
+    "llms.txt",
+    "ai-manifest.json",
     ".gitignore",
+    "assets/d-robotics-official.jpg",
+    "assets/d-robotics-mark.png",
     "tokens/tokens.css",
     "tokens/tokens.json",
     "theme/diguaTheme.ts",
@@ -39,6 +43,7 @@ SOURCE_FILES = [
     "scripts/premium.js",
     "scripts/build.py",
     "scripts/test_e2e.py",
+    "scripts/review_portal.py",
     "scripts/verify-package.mjs",
 ]
 SOURCE_DIRS = ["src", "tests", "docs", ".github"]
@@ -93,6 +98,13 @@ def build() -> None:
         + (ROOT / "scripts/premium.js").read_text(encoding="utf-8")
         + "\n</script>",
     )
+    # 官方品牌位图随单文件内嵌；权属与使用边界见页尾声明。
+    for relative, mime in (
+        ("assets/d-robotics-official.jpg", "image/jpeg"),
+        ("assets/d-robotics-mark.png", "image/png"),
+    ):
+        asset_data = base64.b64encode((ROOT / relative).read_bytes()).decode("ascii")
+        html = html.replace(f'src="./{relative}"', f'src="data:{mime};base64,{asset_data}"')
     encoded = base64.b64encode(archive.read_bytes()).decode("ascii")
     html = html.replace(
         '<script type="application/octet-stream" id="diguaPackage">__DIGUA_PACKAGE_BASE64__</script>',

@@ -49,6 +49,29 @@
     });
   });
 
+  /* ---------- AI 任务预设：同一份指令可直接复制到编程工具 ---------- */
+  var aiPrompt = $('#codeAi'), aiPresetTitle = $('#aiPresetTitle'), aiCopyStatus = $('#aiCopyStatus');
+  if (aiPrompt) {
+    var integratePrompt = aiPrompt.textContent;
+    var aiPresets = {
+      integrate: { title: '任务 01 · 接入现有 React 项目', prompt: integratePrompt },
+      generate: { title: '任务 02 · 生成机器人控制台', prompt: '请使用 Digua UI v1.0.0 在当前项目中生成一个可运行的机器人算力控制台，并直接完成修改与验证：\n1. 先检查现有工程，复用其 React、路由、状态管理与包管理器；安装 digua-ui antd react react-dom 并引入 digua-ui/styles.css。\n2. 页面包含集群概览、训练任务、节点健康、告警与空状态；使用 DiguaProvider、PageHeader、Sidebar、MetricCard、DataGrid、Sparkline 和反馈组件，正式 API 以 src/index.ts 与 docs/components.md 为准。\n3. 内容语境使用地瓜机器人 RDK 开发者套件、NodeHub 与机器人训练场景；所有指标明确标注“演示数据”，不得伪装成真实集群或未经授权的官方上线产品。\n4. 统一消费 --dg-* 令牌，完成桌面与移动布局、键盘操作、读屏名称、加载/空/错误状态和 reduced-motion 降级。\n5. 官方 Logo 与地瓜机器人相关标识不在 MIT 授权范围内，不得修改、再分发或用于暗示官方背书。\n6. 运行类型检查、测试与构建，汇报页面入口、修改文件、验证结果和未覆盖边界。' },
+      audit: { title: '任务 03 · 审查并迁移现有页面', prompt: '请从上到下审查当前页面并迁移到 Digua UI v1.0.0，直接完成修改与验证：\n1. 先输出页面信息架构与现有组件映射，识别导航、首屏、表单、数据、反馈、页尾及所有自定义样式，再按现有工程架构实施。\n2. 使用 digua-ui 正式导出与 digua-ui/styles.css 替换重复基础组件；复杂表格、日期、上传等能力优先保留 antd，不重复造轮子。\n3. 将颜色、字阶、间距、圆角、阴影和动效迁移到 --dg-* 令牌；保证信息顺序能回答“这是什么、用在哪里、如何开始、如何验证”。\n4. 检查 375/768/1440px 布局、键盘焦点、读屏名称、44px 触控目标、对比度、空/错/载状态和 reduced-motion。\n5. 保留合法品牌来源与权属声明；地瓜机器人名称、官方 Logo、D-Robotics、旭日与 RDK 等资产不属于 MIT 许可，不得修改或暗示官方背书。\n6. 运行类型检查、测试、构建与关键浏览器交互，逐项汇报已修复问题、修改文件、测试结果及未覆盖边界。' }
+    };
+    $$('[data-ai-preset]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var preset = aiPresets[button.getAttribute('data-ai-preset')]; if (!preset) return;
+        aiPrompt.textContent = preset.prompt; aiPresetTitle.textContent = preset.title;
+        $$('[data-ai-preset]').forEach(function (item) { item.setAttribute('aria-pressed', String(item === button)); });
+        aiCopyStatus.textContent = '已切换任务。点击“一键复制 AI 指令”，再粘贴到你的 AI 编程工具。';
+      });
+    });
+    var copyAiButton = $('#copyAiPrimary');
+    if (copyAiButton) copyAiButton.addEventListener('click', function () {
+      window.setTimeout(function () { aiCopyStatus.textContent = 'AI 指令已复制。粘贴到 WorkBuddy、Codex 或 Claude Code 即可开始。'; }, 80);
+    });
+  }
+
   /* ---------- 当前章节：导航只标记主区域，不干扰组件内部定位 ---------- */
   if ('IntersectionObserver' in window) {
     var navLinks = $$('.topbar__nav a');
@@ -61,7 +84,7 @@
         });
       });
     }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
-    ['library', 'templates', 'palette', 'guide'].forEach(function (id) {
+    ['start', 'library', 'templates', 'palette'].forEach(function (id) {
       var section = document.getElementById(id); if (section) sectionObserver.observe(section);
     });
   }

@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Digua UI 全页 100 项确定性审查；每项独立记录，不以截图替代断言。"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Callable
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
+REPORT = ROOT / "dist" / "portal-review-100.json"
+results: list[dict[str, object]] = []
+
+
+def main() -> None:
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(
+            viewport={"width": 1440, "height": 1000},
+            reduced_motion="reduce",
+            permissions=["clipboard-read", "clipboard-write"],
+        )
+        page = context.new_page()
+        page.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
+        page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(700)
+        page.add_script_tag(path=str(ROOT / "node_modules/axe-core/axe.min.js"))
+
+        def js(expression: str, arg=None):
+            return page.evaluate(expression, arg)
+
+        def check(group: str, name: str, assertion) -> None:
+            number = len(results) + 1
+            try:
+                outcome = assertion() if callable(assertion) else assertion
+                if not outcome:
+                    raise AssertionError("条件未满足")
+                results.append({"id": number, "group": group, "name": name, "passed": True})
+                print(f"PASS {number:03d} [{group}] {name}")
+            except Exception as exc:
+                detail = str(exc).splitlines()[0][:300] if str(exc) else exc.__class__.__name__
+                results.append({"id": number, "group": group, "name": name, "passed": False, "detail": detail})
+                print(f"FAIL {number:03d} [{group}] {name} · {detail}")
+
+        def text(selector: str) -> str:
+            return page.locator(selector).inner_text()
+
+        def axe_clean(selector: str) -> bool:
+            result = js("""async selector => await axe.run(document.querySelector(selector), {
+                runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa']}
+            })""", selector)
+            blocking = [v for v in result["violations"] if v["impact"] in ("serious", "critical")]
+            assert not blocking, f"{selector}: {[(v['id'], len(v['nodes'])) for v in blocking]}"
+            return True
+
+        # 01—10 品牌与官方内容
+        group = "品牌与内容"
+        check(group, "页面标题明确地瓜机器人", "地瓜机器人" in page.title())
+        check(group, "元描述包含组件库与 AI 接入", "组件库" in js("document.querySelector('meta[name=description]').content") and "AI" in js("document.querySelector('meta[name=description]').content"))
+        check(group, "左上角官方 Logo 加载成功", js("document.querySelector('.topbar .brand__official-logo').complete && document.querySelector('.topbar .brand__official-logo').naturalWidth > 0"))
+        check(group, "Logo 使用官方资产或构建内嵌数据", js("document.querySelector('.topbar .brand__official-logo').getAttribute('src').startsWith('data:image/jpeg') || document.querySelector('.topbar .brand__official-logo').getAttribute('src').includes('d-robotics-official.jpg')"))
+        check(group, "主标题围绕机器智能且无孤立句号", text("#heroTitle").find("机器智能") >= 0 and not text("#heroTitle").rstrip().endswith("。"))
+        check(group, "首屏说明旭日与 RDK 产品语境", "旭日" in text(".hero__sub") and "RDK" in text(".hero__sub"))
+        check(group, "品牌使命与官网一致", "加速机器智能进化" in text(".robotics-context__mission") and "促进人机和谐伴生" in text(".robotics-context__mission"))
+        check(group, "产品语境覆盖芯片、套件与软件", all(term in text(".robotics-context") for term in ("旭日", "RDK®开发者套件", "RDK OS", "NodeHub", "RDK Studio")))
+        check(group, "品牌信息链接到官方关于页", page.locator('a[href="https://d-robotics.cc/aboutDg"]').count() == 1)
+        check(group, "页尾明确品牌权属与代码许可边界", "不在 Digua UI 代码的 MIT 许可范围内" in text(".footer__legal") and "深圳地瓜机器人有限公司" in text(".footer__legal"))
+
+        # 11—20 信息架构与阅读顺序
+        group = "信息架构"
+        check(group, "主导航第一项是快速开始", page.locator(".topbar__nav a").first.get_attribute("href") == "#start")
+        check(group, "快速开始位于设计基础之前", js("document.querySelector('#start').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+        check(group, "组件库位于业务模板之前", js("document.querySelector('#library').compareDocumentPosition(document.querySelector('#templates')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+        check(group, "业务模板位于详细指南之前", js("document.querySelector('#templates').compareDocumentPosition(document.querySelector('#guide')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+        check(group, "全页只有一个 h1", page.locator("h1").count() == 1)
+        check(group, "主要章节均有明确 h2", page.locator("main section.section > .section__head > h2").count() == 13)
+        check(group, "所有页内锚点都有目标", js("[...document.querySelectorAll('a[href^=\"#\"]')].every(a => a.getAttribute('href') === '#' || document.querySelector(a.getAttribute('href')))"))
+        check(group, "所有 DOM id 唯一", js("(() => {const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length})()"))
+        check(group, "快速开始标题直接说明三步接入", "三步" in text("#startTitle"))
+        check(group, "页尾可返回快速开始与 AI 助手", page.locator('.footer__links a[href="#start"]').count() == 1 and page.locator('.footer__links a[href="#ai"]').count() == 1)
+
+        # 21—30 人工接入路径
+        group = "人工接入"
+        check(group, "快速安装命令完整", text("#codeQuickNpm").strip() == "npm install digua-ui antd react react-dom")
+        check(group, "详细指南安装命令一致", "npm install digua-ui antd react react-dom" in text("#codeNpm"))
+        check(group, "快速主题示例包含 Provider", "DiguaProvider" in text("#codeQuickTsx"))
+        check(group, "详细示例包含正式样式入口", "digua-ui/styles.css" in text("#codeTsx"))
+        check(group, "验证命令包含类型与构建", "typecheck" in text("#codeQuickVerify") and "build" in text("#codeQuickVerify"))
+        check(group, "快速区标明 React 版本", "React 18/19" in text(".quick-launch__steps"))
+        check(group, "快速区标明 antd 版本", "antd 5.26+/6" in text(".quick-launch__steps"))
+        check(group, "完整工程 ZIP 下载入口存在", page.locator("#downloadPackage").is_visible())
+        check(group, "GitHub 正式仓库入口不少于两处", page.locator('a[href="https://github.com/D-Robotics/digua-ui"]').count() >= 2)
+        check(group, "npm 正式包入口不少于两处", page.locator('a[href="https://www.npmjs.com/package/digua-ui"]').count() >= 2)
+
+        # 31—40 AI 原生接入
+        group = "AI 接入"
+        check(group, "AI 接入助手在快速开始区可见", page.locator("#ai").is_visible())
+        check(group, "提供三种 AI 任务预设", page.locator("[data-ai-preset]").count() == 3)
+        check(group, "默认指令包含实际安装命令", "npm install digua-ui antd react react-dom" in text("#codeAi"))
+        check(group, "默认指令包含品牌资产边界", "官方 Logo" in text("#codeAi") and "MIT" in text("#codeAi"))
+        page.locator('[data-ai-preset="generate"]').click()
+        check(group, "生成任务包含正式数据组件", "DataGrid" in text("#codeAi") and "MetricCard" in text("#codeAi"))
+        check(group, "生成任务要求标记演示数据", "演示数据" in text("#codeAi"))
+        page.locator('[data-ai-preset="audit"]').click()
+        check(group, "迁移任务覆盖三档响应式", "375/768/1440px" in text("#codeAi"))
+        page.locator('[data-ai-preset="integrate"]').click()
+        check(group, "可恢复默认接入任务", "请在当前项目中接入 Digua UI" in text("#codeAi"))
+        check(group, "提供 llms.txt 机器上下文", page.locator('a[href$="llms.txt"]').count() == 1)
+        check(group, "提供 ai-manifest.json 清单", page.locator('a[href$="ai-manifest.json"]').count() == 1)
+
+        # 41—50 组件、搜索与复制
+        group = "组件与搜索"
+        check(group, "保留九个组件分类", page.locator("section[data-cat]").count() == 9)
+        check(group, "组件示例总数为 71", text("#catCount") == "71 个组件")
+        check(group, "分类工具栏包含全部与九类", page.locator(".catbar__item").count() == 10)
+        def category_filter() -> bool:
+            page.evaluate("window.scrollTo({top:document.querySelector('#library').offsetTop-140,behavior:'instant'})")
+            page.locator('[data-cat="form"].catbar__item').click()
+            visible = page.locator("#form").is_visible() and not page.locator("#basic").is_visible()
+            page.locator('[data-cat="all"].catbar__item').click()
+            return visible and page.locator("#basic").is_visible()
+        check(group, "分类筛选与恢复正常", category_filter)
+        page.locator("#componentSearchButton").click()
+        check(group, "组件搜索对话框可打开", page.locator("#componentPalette").is_visible())
+        page.locator("#componentSearchInput").fill("DataGrid")
+        check(group, "DataGrid 有真实检索结果", page.locator("#componentResults .command-result").count() > 0)
+        page.locator("#componentSearchInput").press("Enter")
+        page.wait_for_timeout(100)
+        check(group, "搜索定位后关闭并高亮目标", not page.locator("#componentPalette").is_visible() and page.locator(".component-block.is-command-target").count() == 1)
+        page.keyboard.press("Control+k")
+        page.locator("#componentSearchInput").fill("个人中心")
+        page.locator("#componentSearchInput").press("Enter")
+        page.wait_for_timeout(100)
+        check(group, "模板可通过键盘检索定位", page.locator('[data-template-page="profile"]').is_visible())
+        page.evaluate("window.scrollTo(0,0)")
+        page.locator("#installCopy").click()
+        page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
+        check(group, "顶部安装命令复制有反馈", "已复制" in text("#installCopy"))
+        page.locator("#copyAiPrimary").click()
+        page.wait_for_function("document.querySelector('#aiCopyStatus').textContent.includes('已复制')")
+        check(group, "AI 指令一键复制有明确反馈", "已复制" in text("#aiCopyStatus"))
+
+        # 51—60 业务模板交互
+        group = "业务模板"
+        check(group, "提供四套模板选项卡", page.locator("[data-template-tab]").count() == 4)
+        check(group, "提供四个完整模板页面", page.locator("[data-template-page]").count() == 4)
+        page.locator('[data-template-tab="console"]').click()
+        check(group, "控制台模板可切换显示", page.locator('[data-template-page="console"]').is_visible())
+        page.locator('[data-console-nav="训练任务"]').click()
+        check(group, "控制台侧栏与页头同步", text("#consoleTemplateTitle") == "训练任务")
+        page.locator('[data-template-tab="profile"]').click()
+        switch = page.locator('[data-template-page="profile"] .dg-switch').first
+        checked = switch.get_attribute("aria-checked")
+        switch.click()
+        check(group, "个人中心开关状态可操作", switch.get_attribute("aria-checked") != checked)
+        page.locator('[data-template-tab="platform"]').click()
+        page.locator('[data-platform-filter="control"]').click()
+        check(group, "算法分类过滤结果准确", page.locator("[data-algorithm]:visible").count() == 1)
+        page.locator("#platformSearch").fill("not-found")
+        check(group, "算法无结果时显示空态", page.locator("#platformEmpty").is_visible())
+        page.locator("#platformSearch").fill("")
+        page.locator('[data-platform-filter="all"]').click()
+        page.locator('[data-viewport-set="mobile"]').click()
+        check(group, "模板移动视口状态生效", page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile")
+        def mobile_templates_fit() -> bool:
+            for name in ("portal", "console", "profile", "platform"):
+                page.locator(f'[data-template-tab="{name}"]').click()
+                metrics = page.locator("#templateCanvas").evaluate("el => ({client:el.clientWidth,scroll:el.scrollWidth})")
+                assert metrics["scroll"] <= metrics["client"] + 1, f"{name}: {metrics}"
+            return True
+        check(group, "四套模板窄屏均无横向溢出", mobile_templates_fit)
+        def fullscreen_cycle() -> bool:
+            page.locator("#templateFullscreen").click()
+            opened = page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
+            page.keyboard.press("Escape")
+            return opened and not page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
+        check(group, "模板全屏与 Escape 退出正常", fullscreen_cycle)
+        page.locator('[data-viewport-set="desktop"]').click()
+        page.locator('[data-template-tab="portal"]').click()
+
+        # 61—70 桌面布局
+        group = "桌面布局"
+        page.set_viewport_size({"width": 1440, "height": 1000})
+        page.evaluate("window.scrollTo(0,0)")
+        check(group, "1440px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
+        check(group, "顶栏 Logo 完整位于视口内", js("(() => {const r=document.querySelector('.topbar .brand').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"))
+        check(group, "首屏桌面为双栏构成", js("(() => {const a=document.querySelector('.hero__copy').getBoundingClientRect(),b=document.querySelector('.hero__preview').getBoundingClientRect();return b.left>a.left&&Math.abs(a.top-b.top)<160})()"))
+        check(group, "首屏主按钮直接指向接入", page.locator('.hero__actions a[href="#start"]').is_visible())
+        check(group, "三步接入桌面同排呈现", js("(() => {const r=[...document.querySelectorAll('.quick-launch__steps article')].map(e=>e.getBoundingClientRect().top);return new Set(r).size===1})()"))
+        check(group, "AI 助手桌面双栏呈现", js("(() => {const a=document.querySelector('.ai-launch__intro').getBoundingClientRect(),b=document.querySelector('.ai-launch__console').getBoundingClientRect();return b.left>a.left})()"))
+        check(group, "官方产品语境包含使命与四类产品", page.locator(".robotics-context > a").count() == 4 and page.locator(".robotics-context__mission").count() == 1)
+        check(group, "章节标题与说明保持网格对齐", js("(() => {const h=document.querySelector('#palette .section__head'),t=h.querySelector('.section__title').getBoundingClientRect(),d=h.querySelector('.section__desc').getBoundingClientRect();return d.left>t.right})()"))
+        check(group, "长代码不会撑破页面", js("[...document.querySelectorAll('pre,code')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
+        check(group, "页尾桌面四栏信息分区", js("getComputedStyle(document.querySelector('.footer')).gridTemplateColumns.split(' ').length === 4"))
+
+        # 71—80 平板与移动布局
+        group = "响应式布局"
+        page.set_viewport_size({"width": 768, "height": 900})
+        check(group, "768px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
+        check(group, "768px 首屏改为单栏", js("document.querySelector('.hero__copy').getBoundingClientRect().bottom < document.querySelector('.hero__preview').getBoundingClientRect().top"))
+        check(group, "768px AI 助手改为单栏", js("document.querySelector('.ai-launch__intro').getBoundingClientRect().bottom <= document.querySelector('.ai-launch__console').getBoundingClientRect().top + 1"))
+        page.set_viewport_size({"width": 390, "height": 844})
+        check(group, "390px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
+        check(group, "390px 顶栏品牌与工具均不溢出", js("(() => {const r=document.querySelector('.topbar').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&document.querySelector('.topbar__right').getBoundingClientRect().right<=innerWidth})()"))
+        check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
+        check(group, "移动端首屏主按钮至少 44px 高", page.locator(".hero__actions .dg-btn--lg").evaluate("el => el.getBoundingClientRect().height >= 44"))
+        check(group, "移动端 AI 预设按钮易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40"))
+        check(group, "移动端代码与指令不撑破页面", js("[...document.querySelectorAll('#start pre,#start code')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
+        check(group, "移动端页尾改为单列", js("getComputedStyle(document.querySelector('.footer')).gridTemplateColumns.split(' ').length === 1"))
+
+        # 81—90 可访问性与键盘
+        group = "可访问性"
+        check(group, "所有图片都有 alt 语义", js("[...document.images].every(img=>img.hasAttribute('alt'))"))
+        page.set_viewport_size({"width": 1440, "height": 1000})
+        page.evaluate("window.scrollTo(0,0)")
+        check(group, "首屏无严重或关键 axe 违规", lambda: axe_clean(".hero"))
+        check(group, "快速开始与 AI 区无严重或关键 axe 违规", lambda: axe_clean("#start"))
+        page.locator("#templateShowcase").scroll_into_view_if_needed()
+        for index, name in enumerate(("portal", "console", "profile", "platform"), start=84):
+            page.locator(f'[data-template-tab="{name}"]').click()
+            check(group, f"{name} 模板无严重或关键 axe 违规", lambda name=name: axe_clean(f'[data-template-page="{name}"]'))
+        def search_escape_focus() -> bool:
+            page.locator("#componentSearchButton").click()
+            page.keyboard.press("Escape")
+            return not page.locator("#componentPalette").is_visible() and js("document.activeElement.id === 'componentSearchButton'")
+        check(group, "搜索 Escape 关闭并恢复焦点", search_escape_focus)
+        check(group, "模板选项卡角色与选中状态完整", js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))"))
+        check(group, "减少动态偏好下标题无入场动画", js("getComputedStyle(document.querySelector('.dg-split .char')).animationName === 'none'"))
+
+        # 91—100 发布物、数据口径与合规
+        group = "发布与合规"
+        check(group, "完整工程 ZIP 已内嵌且非占位符", js("document.querySelector('#diguaPackage').textContent.length > 1000 && !document.querySelector('#diguaPackage').textContent.includes('__DIGUA_PACKAGE_BASE64__')"))
+        check(group, "单文件内所有官方 Logo 均已内嵌", js("[...document.querySelectorAll('.official-mark,.official-logo,.brand__official-logo')].every(img=>img.src.startsWith('data:image/'))"))
+        check(group, "发布页无未内嵌的本地资源链接", js("document.querySelectorAll('img[src^=\"./assets\"],script[src^=\"./scripts\"],link[href^=\"./styles\"],link[href^=\"./tokens\"]').length === 0"))
+        check(group, "首屏明确标记示意数据", "示意数据" in text(".hero__preview-caption") and "非真实集群" in text(".hero__preview-caption"))
+        check(group, "首屏不再宣称真实可用率", "99.98% AVAILABILITY" not in text(".hero"))
+        check(group, "版权年份与官网口径一致", "2023–2026" in text(".footer__legal"))
+        check(group, "声明禁止未经授权修改与再分发", "不得修改、再分发" in text(".footer__legal"))
+        check(group, "明确 MIT 不覆盖品牌资产", "品牌资产保留全部权利" in text(".footer__legal"))
+        def machine_files() -> bool:
+            manifest = json.loads((ROOT / "ai-manifest.json").read_text(encoding="utf-8"))
+            llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+            return manifest["schemaVersion"] == "1.0" and "DiguaProvider" in llms and "品牌与知识产权" in llms
+        check(group, "AI 清单与上下文文件真实有效", machine_files)
+        def versions_match() -> bool:
+            package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+            manifest = json.loads((ROOT / "ai-manifest.json").read_text(encoding="utf-8"))
+            return package["version"] == manifest["version"] == text(".version-pill").removeprefix("v")
+        check(group, "包、AI 清单与门户版本一致", versions_match)
+
+        browser.close()
+
+    passed = sum(1 for item in results if item["passed"])
+    report = {
+        "url": BASE_URL,
+        "total": len(results),
+        "passed": passed,
+        "failed": len(results) - passed,
+        "results": results,
+    }
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"SUMMARY {passed}/{len(results)} · report={REPORT}")
+    if len(results) != 100:
+        raise AssertionError(f"审查项数量必须为 100，实际为 {len(results)}")
+    if passed != 100:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

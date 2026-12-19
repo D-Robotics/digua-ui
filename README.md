@@ -59,6 +59,16 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 <ConfigProvider theme={diguaLightTheme}><App /></ConfigProvider>
 ```
 
+## AI 编程工具接入
+
+门户首屏后的 `#ai` 提供三种可一键复制的任务预设：接入现有 React 项目、生成机器人控制台、审查并迁移页面。提示词会要求 AI 先识别工程，再安装、应用主题、遵守品牌边界并执行验证。
+
+- `llms.txt`：为 AI 工具提供安装、稳定 API、质量规则和品牌权属上下文。
+- `ai-manifest.json`：提供机器可读的版本、依赖、入口、能力、验证和官方信息来源。
+- `docs/ai.md`：三种任务的完整使用说明与验收边界。
+
+AI 工具不得把门户的 71 个展示示例当作 71 个独立 npm 组件，也不得把演示数据描述为真实集群数据。
+
 ## 稳定 API
 
 | 分组 | 导出 |
@@ -102,9 +112,12 @@ digua-ui/
 ├── tests/                  # 行为、类型场景与 axe 可访问性测试
 ├── tokens/                 # CSS / JSON 设计令牌
 ├── theme/diguaTheme.ts     # 旧版独立主题文件，保留兼容
-├── index.html              # 71 个组件与交互的展示门户
-├── scripts/                # 单文件、ZIP、npm 包与 E2E 验证
-├── docs/                   # API、主题与发布文档
+├── index.html              # 71 个组件、4 套模板与 AI 接入门户
+├── assets/                 # 官方 Logo 位图及紧凑图形，权利不归 MIT 覆盖
+├── llms.txt                # AI 工具上下文
+├── ai-manifest.json        # 机器可读接入清单
+├── scripts/                # 单文件、ZIP、npm 包、E2E 与 100 项审查
+├── docs/                   # API、主题、AI 与发布文档
 └── .github/workflows/      # CI 与 npm 发布流程
 ```
 
@@ -142,6 +155,8 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 门户新增四套完整业务模板：机器智能门户、算力控制台、开发者个人中心、模型产品平台。模板支持桌面/移动视口与全屏审查；按 ⌘/Ctrl+K 可检索组件和模板，方向键选择、Enter 定位。`python3 scripts/test_e2e.py` 覆盖 31 项浏览器验收，包括模板过滤、移动布局、连续过渡、下载和 reduced-motion。
 
+`python3 scripts/review_portal.py` 另执行 100 项全页确定性审查，覆盖官方品牌内容、阅读顺序、人工与 AI 接入、组件与模板交互、桌面/移动布局、axe、单文件资源和知识产权声明，报告输出到 `dist/portal-review-100.json`。
+
 ## 贡献与安全
 
 - [贡献指南](CONTRIBUTING.md)
@@ -150,6 +165,12 @@ python3 -m http.server 8931 --bind 127.0.0.1
 - [发布流程](docs/releasing.md)
 - [更新日志](CHANGELOG.md)
 
+## 品牌与知识产权
+
+地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 [地瓜机器人官网](https://d-robotics.cc/) 的公开页头资产；本仓库仅用于地瓜机器人内部产品设计与授权展示。未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。
+
+品牌内容以[官网关于页](https://d-robotics.cc/aboutDg)、[RDK 产品页](https://d-robotics.cc/rdk)和[开发者社区](https://developer.d-robotics.cc/)为准；门户中的业务指标均为演示数据。
+
 ## License
 
-MIT © Digua Robotics
+代码采用 MIT © Digua Robotics；品牌资产保留全部权利。

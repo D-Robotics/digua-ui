@@ -1,0 +1,60 @@
+# Digua UI
+
+> 面向地瓜机器人产品的企业级 React 组件库与设计系统。适用于机器智能门户、RDK 开发者工具、算力控制台、模型训练平台和 NodeHub 类产品界面。
+
+## 使用边界
+
+- 正式 npm 包：digua-ui@1.0.0。
+- 运行环境：React 18/19、antd 5.26+/6；构建环境 Node.js 20+。
+- 正式 API 仅以 src/index.ts、docs/components.md 和 docs/theming.md 为准。
+- 门户的 71 个交互示例不等于 71 个独立 npm 组件。
+- 复杂表格、日期、上传、弹窗等能力优先复用 antd，不重复安装重叠依赖。
+- 门户首屏及模板中的指标均为演示数据，不是真实集群数据。
+- 品牌内容官方来源：https://d-robotics.cc/aboutDg 与 https://d-robotics.cc/rdk。
+
+## 安装
+
+```bash
+npm install digua-ui antd react react-dom
+```
+
+```tsx
+import { DiguaProvider, Button, Input, DataGrid } from 'digua-ui';
+import 'digua-ui/styles.css';
+
+export default function App() {
+  return <DiguaProvider defaultMode="system"><Button variant="solid">创建集群</Button></DiguaProvider>;
+}
+```
+
+隔离网络可安装完整工程 ZIP 内的 `release/digua-ui-1.0.0.tgz`。
+
+## 稳定 API 分组
+
+- 主题：DiguaProvider、useDiguaTheme、ThemeToggle、createDiguaTheme、diguaLightTheme、diguaDarkTheme、diguaCompactTheme。
+- 基础操作：Button、CopyButton、StatusBadge。
+- 表单：Input、PasswordInput、TextArea、Select、Switch。
+- 数据：DataGrid、MetricCard、Sparkline、EmptyState。
+- 导航与反馈：PageHeader、Sidebar、useFeedback。
+- antd 适配：Form、DatePicker、Upload、Modal、Drawer、Tabs、Pagination、List 等。
+
+## 设计与质量规则
+
+- 颜色、字阶、圆角、阴影和动效统一消费 `--dg-*` 令牌。
+- 主品牌色为 #FF5125，辅助橙黄为 #FE7D03；承载白字的动作色使用门户语义动作色，不直接以亮橙承担小字对比度。
+- 保留明暗主题、键盘焦点、读屏名称、44px 触控目标与 prefers-reduced-motion 降级。
+- 数据数字使用 tabular-nums；加载、空态、错误、禁用与聚焦状态必须明确。
+- 完成后运行项目已有的类型检查、测试、构建和关键浏览器交互验证。
+
+## AI 任务入口
+
+- 接入现有项目、生成机器人控制台、审查并迁移页面的完整提示词位于门户 `#ai`。
+- 机器可读清单：ai-manifest.json。
+- 组件 API：docs/components.md。
+- 主题规则：docs/theming.md。
+
+## 品牌与知识产权
+
+地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源：https://d-robotics.cc/_nuxt/img/logo.3ec8443.jpg。未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。
+
+Digua UI 代码采用 MIT License；品牌资产保留全部权利。

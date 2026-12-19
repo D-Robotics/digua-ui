@@ -298,7 +298,7 @@
   });
 
   /* ---------- 代码 / 命令 / AI 提示词复制 ---------- */
-  var copySources = { css: '#codeCss', tsx: '#codeTsx', npm: '#codeNpm', download: '#codeDownload', ai: '#codeAi' };
+  var copySources = { css: '#codeCss', tsx: '#codeTsx', npm: '#codeNpm', quickNpm: '#codeQuickNpm', quickTsx: '#codeQuickTsx', quickVerify: '#codeQuickVerify', download: '#codeDownload', ai: '#codeAi' };
   $$('.copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var pre = $(copySources[btn.getAttribute('data-copy')] || '#codeCss');
