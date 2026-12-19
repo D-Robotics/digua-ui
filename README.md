@@ -2,7 +2,7 @@
 
 面向地瓜机器人训练平台、AI 控制台与集群监控产品的企业级 React 组件库。提供严格 TypeScript 类型、ESM/CJS 构建、设计令牌、antd 5 主题、可访问的基础组件与数据业务组件。
 
-设计方向是「克制的工业工具界面」：Archivo 展示字、Noto Sans SC 正文、暖白/深棕表面与单一地瓜橙强调色。视觉记忆点是状态之间连续、可降级的过渡，而不是装饰性 3D。
+设计方向是「机器人实验室的编辑式极简」：Archivo 展示字、Noto Sans SC 正文、暖白/深棕表面与单一地瓜橙强调色。视觉记忆点是清晰栅格、精密数据和状态之间连续、可降级的过渡，而不是装饰性 3D。
 
 ## 安装
 
@@ -139,6 +139,8 @@ python3 -m http.server 8931 --bind 127.0.0.1
 线上地址：https://digua-ai.d-robotics.cc/p/ywold7cloc
 
 展示站本身无第三方 JavaScript 运行时依赖；React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
+
+门户新增四套完整业务模板：机器智能门户、算力控制台、开发者个人中心、模型产品平台。模板支持桌面/移动视口与全屏审查；按 ⌘/Ctrl+K 可检索组件和模板，方向键选择、Enter 定位。`python3 scripts/test_e2e.py` 覆盖 31 项浏览器验收，包括模板过滤、移动布局、连续过渡、下载和 reduced-motion。
 
 ## 贡献与安全
 

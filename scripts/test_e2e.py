@@ -38,19 +38,23 @@ def main() -> None:
         console_errors: list[str] = []
         page_errors: list[str] = []
         page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-        page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+        def capture_page_error(exc) -> None:
+            detail = str(getattr(exc, "stack", None) or repr(exc))
+            page_errors.append(detail)
+            print("PAGE_ERROR_EVENT", detail)
+        page.on("pageerror", capture_page_error)
         # 验收不依赖第三方字体网络；正式页面仍按原机制加载 Google Fonts。
         page.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(1800)
 
         run("页面标题与 v1.0.0 版本", lambda: (
-            page.locator("title").evaluate("el => el.textContent.includes('Digua UI')") and
+            page.locator("head > title").evaluate("el => el.textContent.includes('Digua UI')") and
             page.locator(".version-pill").inner_text() == "v1.0.0"
         ) or (_ for _ in ()).throw(AssertionError("标题或版本不符")))
         run("正式 React 包安装命令与 Provider 示例", lambda: (
             "npm install digua-ui antd react react-dom" in page.locator("#codeNpm").inner_text() and
-            page.locator('a[href="https://github.com/D-Robotics/digua-ui"]').count() == 1 and
+            page.locator('a[href="https://github.com/D-Robotics/digua-ui"]').count() >= 2 and
             "DiguaProvider" in page.locator("#codeTsx").inner_text() and
             "digua-ui/styles.css" in page.locator("#codeTsx").inner_text()
         ) or (_ for _ in ()).throw(AssertionError("正式包接入信息不完整")))
@@ -61,6 +65,8 @@ def main() -> None:
         ) or (_ for _ in ()).throw(AssertionError("分类或计数不符")))
 
         def category_test() -> None:
+            page.evaluate("window.scrollTo({top: document.querySelector('#library').offsetTop - 140, behavior: 'instant'})")
+            page.wait_for_timeout(150)
             page.locator('.catbar__item[data-cat="form"]').click()
             assert page.locator("#form").is_visible() and not page.locator("#basic").is_visible()
             assert page.locator("#catCount").inner_text() == "16 个组件"
@@ -84,20 +90,85 @@ def main() -> None:
             transform = page.locator("#scrollProgress").evaluate("el => getComputedStyle(el).transform")
             assert transform != "none" and transform != "matrix(0, 0, 0, 0, 0, 0)"
             page.evaluate("window.scrollTo(0,0)")
-            body = page.locator("#basic .component-block__body").first
-            body.scroll_into_view_if_needed()
-            box = body.bounding_box()
-            page.mouse.move(box["x"] + box["width"] * .7, box["y"] + 20)
-            page.wait_for_timeout(100)
-            assert body.evaluate("el => el.style.getPropertyValue('--dg-glow-x')").endswith("px")
-            button = page.locator("#basic .dg-btn--primary").first
-            button.scroll_into_view_if_needed()
-            btn_box = button.bounding_box()
-            button.dispatch_event("pointerdown", {"button": 0, "clientX": btn_box["x"] + 20, "clientY": btn_box["y"] + 15})
-            assert button.locator(".dg-ripple").count() == 1
-            page.wait_for_timeout(550)
-            assert button.locator(".dg-ripple").count() == 0
-        run("阅读进度 / 共享追光 / 按钮涟漪", premium_interaction_test)
+            page.locator("#installCopy").click()
+            page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
+            assert "已复制" in page.locator("#installCopy").inner_text()
+            page.locator('[data-hero-view="jobs"]').click()
+            assert page.locator("#heroMetricALabel").inner_text() == "任务完成率"
+            assert "96.2" in page.locator("#heroMetricA").inner_text()
+            assert page.locator("#heroChartTitle").inner_text() == "任务吞吐趋势"
+            page.locator('[data-hero-view="nodes"]').click()
+            assert page.locator("#heroMetricCLabel").inner_text() == "未恢复告警"
+            page.locator('[data-hero-view="overview"]').click()
+        run("阅读进度 / 安装复制 / 首屏实时视图", premium_interaction_test)
+
+        def template_showcase_test() -> None:
+            page.locator('[data-template-tab="console"]').click()
+            assert page.locator('[data-template-page="console"]').is_visible()
+            page.locator('[data-console-nav="训练任务"]').click()
+            assert page.locator("#consoleTemplateTitle").inner_text() == "训练任务"
+            page.locator('[data-template-tab="profile"]').click()
+            assert page.locator('[data-template-page="profile"]').is_visible()
+            profile_switch = page.locator('[data-template-page="profile"] .dg-switch').first
+            checked = profile_switch.get_attribute("aria-checked")
+            profile_switch.click()
+            assert profile_switch.get_attribute("aria-checked") != checked
+            page.locator('[data-template-tab="platform"]').click()
+            page.locator('[data-platform-filter="control"]').click()
+            assert page.locator("[data-algorithm]:visible").count() == 1
+            page.locator("#platformSearch").fill("not-found")
+            assert page.locator("#platformEmpty").is_visible()
+            page.locator("#platformSearch").fill("")
+            page.locator('[data-platform-filter="all"]').click()
+            page.locator('[data-viewport-set="mobile"]').click()
+            assert page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile"
+            for name in ("portal", "console", "profile", "platform"):
+                page.locator(f'[data-template-tab="{name}"]').click()
+                page.wait_for_timeout(120)
+                metrics = page.locator("#templateCanvas").evaluate("el => ({client: el.clientWidth, scroll: el.scrollWidth})")
+                assert metrics["scroll"] <= metrics["client"] + 1, f"{name} 移动模板横向溢出：{metrics}"
+            page.locator("#templateFullscreen").click()
+            assert page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
+            page.keyboard.press("Escape")
+            assert not page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
+            page.locator('[data-viewport-set="desktop"]').click()
+            page.locator('[data-template-tab="portal"]').click()
+        run("四套模板 / 移动视口 / 全屏 / 过滤", template_showcase_test)
+
+        def command_palette_test() -> None:
+            page.locator("#componentSearchButton").click()
+            assert page.locator("#componentPalette").is_visible()
+            page.locator("#componentSearchInput").fill("DataGrid")
+            assert page.locator("#componentResults .command-result").count() > 0
+            page.locator("#componentSearchInput").press("Enter")
+            page.wait_for_timeout(120)
+            assert not page.locator("#componentPalette").is_visible()
+            assert page.locator(".component-block.is-command-target").count() == 1
+            page.keyboard.press("Control+k")
+            page.locator("#componentSearchInput").fill("个人中心")
+            page.locator("#componentSearchInput").press("Enter")
+            page.wait_for_timeout(120)
+            assert page.locator('[data-template-page="profile"]').is_visible()
+        run("组件搜索 / 键盘定位 / 模板检索", command_palette_test)
+
+        def template_accessibility_test() -> None:
+            page.add_script_tag(path=str(ROOT / "node_modules/axe-core/axe.min.js"))
+            def assert_axe(context: str) -> None:
+                result = page.evaluate("""async (selector) => await axe.run(document.querySelector(selector), {
+                    runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa']}
+                })""", context)
+                blocking = [v for v in result["violations"] if v["impact"] in ("serious", "critical")]
+                assert not blocking, f"{context} axe 违规：{[(v['id'], len(v['nodes'])) for v in blocking]}"
+            page.evaluate("window.scrollTo(0,0)")
+            page.wait_for_timeout(700)
+            assert_axe(".hero")
+            page.locator("#templateShowcase").scroll_into_view_if_needed()
+            page.wait_for_timeout(700)
+            for template_name in ("portal", "console", "profile", "platform"):
+                page.locator(f'[data-template-tab="{template_name}"]').click()
+                page.wait_for_timeout(500)
+                assert_axe("#templateShowcase")
+        run("首屏与四套模板稳定帧 axe 审计", template_accessibility_test)
 
         def table_flip_test() -> None:
             page.locator("#sortUsage").click()
@@ -350,6 +421,12 @@ def main() -> None:
         page.locator("#demoPortal").scroll_into_view_if_needed()
         page.wait_for_timeout(500)
         page.locator("#demoPortal").screenshot(path=str(ARTIFACTS / "qa-portal.png"))
+        for template_name in ("portal", "console", "profile", "platform"):
+            page.locator(f'[data-template-tab="{template_name}"]').click()
+            page.locator("#templateShowcase").scroll_into_view_if_needed()
+            page.wait_for_timeout(350)
+            page.locator("#templateShowcase").screenshot(path=str(ARTIFACTS / f"qa-template-{template_name}.png"))
+        page.locator('[data-template-tab="portal"]').click()
         page.locator("#themeToggle").click()
         page.evaluate("window.scrollTo(0,0)")
         page.wait_for_timeout(350)

@@ -5,6 +5,13 @@
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+  function safeViewTransition(update) {
+    var transition = document.startViewTransition(update);
+    /* ready / finished 被 skip 中止属于用户连续操作；更新回调自身异常仍由 updateCallbackDone 抛出。 */
+    transition.ready.catch(function () {});
+    transition.finished.catch(function () {});
+    return transition;
+  }
 
   /* ---------- 主题切换（记忆用户选择，默认跟随系统） ---------- */
   var root = document.documentElement;
@@ -12,6 +19,7 @@
   try { saved = localStorage.getItem('digua-theme'); } catch (e) {}
   var initial = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   root.setAttribute('data-theme', initial);
+  var themeTransition = null;
   $('#themeToggle').addEventListener('click', function (event) {
     var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     function applyTheme() {
@@ -22,7 +30,11 @@
       var rect = event.currentTarget.getBoundingClientRect();
       root.style.setProperty('--dg-theme-x', (rect.left + rect.width / 2) + 'px');
       root.style.setProperty('--dg-theme-y', (rect.top + rect.height / 2) + 'px');
-      document.startViewTransition(applyTheme);
+      if (themeTransition) themeTransition.skip();
+      var transition = safeViewTransition(applyTheme);
+      themeTransition = transition;
+      /* 快速连续切换会中止旧动画；中止是预期状态，不作为未捕获异常抛出。 */
+      transition.finished.catch(function () {}).finally(function () { if (themeTransition === transition) themeTransition = null; });
     } else {
       applyTheme();
     }
@@ -581,7 +593,7 @@
       if (open) $('#sharedClose').focus({ preventScroll: true });
       else sharedTrigger.focus({ preventScroll: true });
     }
-    if (document.startViewTransition && !reduceMotion) document.startViewTransition(update);
+    if (document.startViewTransition && !reduceMotion) safeViewTransition(update);
     else update();
   }
   if (sharedTrigger && sharedDetail) {
@@ -599,7 +611,7 @@
       islandTrigger.setAttribute('aria-expanded', String(open));
       $('#islandStatus').textContent = open ? '任务实时状态' : '训练进行中';
     }
-    if (document.startViewTransition && !reduceMotion) document.startViewTransition(update);
+    if (document.startViewTransition && !reduceMotion) safeViewTransition(update);
     else update();
   }
   if (island && islandTrigger) {
@@ -767,7 +779,7 @@
         }
       });
       $('#catCount').textContent = catCounts[cat] || '';
-      if (cat !== 'all') document.getElementById('library').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      /* 筛选保持当前阅读位置，避免 sticky 工具栏在平滑滚动中被顶栏遮挡。 */
     });
   });
 
@@ -797,7 +809,7 @@
       });
     }
     function goPortal(next) {
-      if (document.startViewTransition && !reduceMotion) document.startViewTransition(function () { renderPortal(next); });
+      if (document.startViewTransition && !reduceMotion) safeViewTransition(function () { renderPortal(next); });
       else renderPortal(next);
     }
     $('#portalPrev').addEventListener('click', function () { goPortal(portalActive - 1); });
