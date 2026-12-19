@@ -164,7 +164,15 @@ def main() -> None:
                     runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa']}
                 })""", context)
                 blocking = [v for v in result["violations"] if v["impact"] in ("serious", "critical")]
-                assert not blocking, f"{context} axe 违规：{[(v['id'], len(v['nodes'])) for v in blocking]}"
+                details = [{
+                    "id": violation["id"],
+                    "nodes": [{
+                        "target": node["target"],
+                        "html": node["html"],
+                        "failure": node["failureSummary"],
+                    } for node in violation["nodes"]],
+                } for violation in blocking]
+                assert not blocking, f"{context} axe 违规：{details}"
             page.emulate_media(reduced_motion="reduce")
             try:
                 page.evaluate("window.scrollTo(0,0)")
