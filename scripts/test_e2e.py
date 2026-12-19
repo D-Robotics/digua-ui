@@ -51,9 +51,9 @@ def main() -> None:
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(1800)
 
-        run("页面标题与 v1.2.1 版本", lambda: (
+        run("页面标题与 v1.3.0 版本", lambda: (
             page.locator("head > title").evaluate("el => el.textContent.includes('Digua UI')") and
-            page.locator(".version-pill").inner_text() == "v1.2.1"
+            page.locator(".version-pill").inner_text() == "v1.3.0"
         ) or (_ for _ in ()).throw(AssertionError("标题或版本不符")))
         run("正式 React 包安装命令与 Provider 示例", lambda: (
             "npm install digua-ui antd react react-dom" in page.locator("#codeNpm").inner_text() and
@@ -165,6 +165,50 @@ def main() -> None:
             assert page.locator("#microDeploy").get_attribute("data-state") == "idle"
         run("六组动态组件 / Ticker / 开关 / 部署状态机", motion_prelude_test)
 
+        def interface_elements_test() -> None:
+            assert page.locator("#elements .element-card").count() == 12
+            assert page.locator('.hero__metric [data-ticker="83"]').count() == 1
+            page.locator("#elements").scroll_into_view_if_needed()
+            page.locator("#elementAction").click()
+            page.wait_for_function("document.querySelector('#elementAction').dataset.state === 'success'")
+            assert page.locator("#elementActionLabel").inner_text() == "运行成功"
+            page.locator("#elementRange").evaluate("el => { el.value = 72; el.dispatchEvent(new Event('input', {bubbles:true})); }")
+            assert page.locator("#elementRangeValue").inner_text() == "72"
+            assert "72%" in page.locator("#elementRange").get_attribute("aria-valuetext")
+            page.locator('[data-element-segment="训练"]').click()
+            assert page.locator("#elementSegmentValue").inner_text() == "训练视图"
+            page.locator("#elementStepUp").click()
+            assert page.locator("#elementStepValue").inner_text() == "33"
+            page.locator("#elementStepDown").click()
+            assert page.locator("#elementStepValue").inner_text() == "32"
+            page.locator('[data-element-choice]').nth(1).click()
+            assert "3 项" in page.locator("#elementChoiceCount").inner_text()
+            page.locator("#elementSkeletonToggle").click()
+            assert page.locator("#elementSkeleton").get_attribute("aria-busy") == "true"
+            page.locator("#elementSkeletonToggle").click()
+            assert page.locator("#elementSkeleton").get_attribute("aria-busy") == "false"
+            page.locator("#elementToastClose").click()
+            assert "is-visible" not in page.locator("#elementToast").get_attribute("class")
+            page.locator("#elementToastReplay").click()
+            assert "is-visible" in page.locator("#elementToast").get_attribute("class")
+            page.locator('[data-element-page="2"]').click()
+            assert "第 2 页" in page.locator("#elementPageLabel").inner_text()
+            page.locator("#elementPageNext").click()
+            assert page.locator("#elementPageNext").is_disabled()
+            page.locator("#elementStatusRun").click()
+            page.wait_for_function("document.querySelector('#elementHealthBadge').dataset.state === 'success'")
+            assert page.locator("#elementHealthBadge").inner_text() == "运行正常"
+            page.locator("#elementPlay").click()
+            assert page.locator("#elementGlassCard").get_attribute("data-playing") == "false"
+            assert "已暂停" in page.locator("#elementPlayStatus").inner_text()
+            page.locator("#elementPlay").click()
+            page.locator("#elementCopy").click()
+            page.wait_for_function("document.querySelector('#elementCopy').classList.contains('is-copied')")
+            assert "已复制" in page.locator("#elementCopyStatus").inner_text()
+            page.locator("#elementOrbitReplay").click()
+            assert "重播" in page.locator("#elementOrbitStatus").inner_text()
+        run("12 组界面元素 / 滑动 / 选择 / 加载 / 玻璃 / 反馈", interface_elements_test)
+
         def template_overview_test() -> None:
             assert page.locator("[data-template-card]").count() == 4
             assert page.locator(".template-overview__scale").count() == 4
@@ -184,6 +228,12 @@ def main() -> None:
             assert page.locator("#consoleTemplateTitle").inner_text() == "训练任务"
             page.locator('[data-template-tab="profile"]').click()
             assert page.locator('#templateShowcase [data-template-page="profile"]').is_visible()
+            profile = page.locator('#templateShowcase [data-template-page="profile"]')
+            assert profile.locator(".profile-card h3").inner_text() == "地瓜"
+            assert "digua@d-robotics.cc" in profile.inner_text()
+            assert profile.locator('input[aria-label="显示名称"]').input_value() == "地瓜"
+            assert "王伟东" not in page.locator("#templateShowcase").inner_text()
+            assert "wangweidong" not in page.locator("#templateShowcase").inner_text().lower()
             profile_switch = page.locator('#templateShowcase [data-template-page="profile"] .dg-switch').first
             checked = profile_switch.get_attribute("aria-checked")
             profile_switch.click()
@@ -224,6 +274,11 @@ def main() -> None:
             page.locator("#componentSearchInput").press("Enter")
             page.wait_for_timeout(120)
             assert page.locator('#templateShowcase [data-template-page="profile"]').is_visible()
+            page.locator("#componentSearchButton").click()
+            page.locator("#componentSearchInput").fill("节点步进器")
+            page.locator("#componentSearchInput").press("Enter")
+            page.wait_for_timeout(120)
+            assert page.locator(".element-card.is-command-target").count() == 1
         run("组件搜索 / 键盘定位 / 模板检索", command_palette_test)
 
         def template_accessibility_test() -> None:
@@ -247,6 +302,9 @@ def main() -> None:
                 page.evaluate("window.scrollTo(0,0)")
                 page.wait_for_timeout(700)
                 assert_axe(".hero")
+                page.locator("#elements").scroll_into_view_if_needed()
+                page.wait_for_timeout(300)
+                assert_axe("#elements")
                 page.locator("#templateShowcase").scroll_into_view_if_needed()
                 page.wait_for_timeout(700)
                 for template_name in ("portal", "console", "profile", "platform"):
@@ -476,8 +534,8 @@ def main() -> None:
                 assert "digua-ui/tests/accessibility.test.tsx" in bundle.namelist()
                 assert "digua-ui/docs/components.md" in bundle.namelist()
                 assert "digua-ui/.github/workflows/ci.yml" in bundle.namelist()
-                assert "digua-ui/release/digua-ui-1.2.1.tgz" in bundle.namelist()
-                with bundle.open("digua-ui/release/digua-ui-1.2.1.tgz") as tarball:
+                assert "digua-ui/release/digua-ui-1.3.0.tgz" in bundle.namelist()
+                with bundle.open("digua-ui/release/digua-ui-1.3.0.tgz") as tarball:
                     with tarfile.open(fileobj=tarball, mode="r:gz") as npm_bundle:
                         npm_files = npm_bundle.getnames()
                         assert "package/lib/index.js" in npm_files
@@ -495,7 +553,7 @@ def main() -> None:
         page.locator("#islandTrigger").click()
         page.locator("#searchExpand").click()
         page.wait_for_timeout(400)
-        for selector, name in (("#basic", "qa-basic"), ("#demoTable", "qa-table"), ("#demoGrid", "qa-data"), ("#sharedDemo", "qa-shared"), (".dg-island-stage", "qa-island"), ("#scrollStory", "qa-story"), (".dg-search-stage", "qa-search"), ("#sceneLens", "qa-lens"), (".quick-launch__steps", "qa-copy-buttons"), ("#motionPrelude", "qa-motion-prelude"), ("#featured", "qa-featured-gallery"), ("#templateOverview", "qa-template-overview"), (".dg-quickstart >> nth=0", "qa-guide")):
+        for selector, name in (("#basic", "qa-basic"), ("#demoTable", "qa-table"), ("#demoGrid", "qa-data"), ("#sharedDemo", "qa-shared"), (".dg-island-stage", "qa-island"), ("#scrollStory", "qa-story"), (".dg-search-stage", "qa-search"), ("#sceneLens", "qa-lens"), (".quick-launch__steps", "qa-copy-buttons"), ("#motionPrelude", "qa-motion-prelude"), ("#elements", "qa-elements"), ("#featured", "qa-featured-gallery"), ("#templateOverview", "qa-template-overview"), (".dg-quickstart >> nth=0", "qa-guide")):
             page.locator(selector).scroll_into_view_if_needed()
             page.wait_for_timeout(400)
             page.locator(selector).screenshot(path=str(ARTIFACTS / f"{name}.png"))
@@ -536,6 +594,9 @@ def main() -> None:
         page.locator("#motionPrelude").scroll_into_view_if_needed()
         page.wait_for_timeout(250)
         page.locator("#motionPrelude").screenshot(path=str(ARTIFACTS / "qa-motion-prelude-mobile.png"))
+        page.locator("#elements").scroll_into_view_if_needed()
+        page.wait_for_timeout(250)
+        page.locator("#elements").screenshot(path=str(ARTIFACTS / "qa-elements-mobile.png"))
         page.locator(".feature-card--lens").scroll_into_view_if_needed()
         page.wait_for_timeout(250)
         page.locator(".feature-card--lens").screenshot(path=str(ARTIFACTS / "qa-featured-mobile.png"))
@@ -563,7 +624,11 @@ def main() -> None:
             assert page.locator(".micro-pulse > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".micro-wave > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".micro-progress__value").evaluate("el => getComputedStyle(el).animationName") == "none"
+            assert page.locator(".element-player__wave i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
+            assert page.locator(".element-orbit > i").evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".reveal").first.evaluate("el => getComputedStyle(el).opacity") == "1"
+            page.locator("#elementOrbitReplay").click()
+            assert "静态帧" in page.locator("#elementOrbitStatus").inner_text()
             page.locator("#microDeploy").click()
             page.wait_for_function("document.querySelector('#microDeploy').getAttribute('data-state') === 'success'")
             page.locator("#scrambleReplay").click()

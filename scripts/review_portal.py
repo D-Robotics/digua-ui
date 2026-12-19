@@ -103,7 +103,10 @@ def main() -> None:
         check(group, "验证命令包含类型与构建", "typecheck" in text("#codeQuickVerify") and "build" in text("#codeQuickVerify"))
         check(group, "快速区标明 React 版本", "React 18/19" in text(".quick-launch__steps"))
         check(group, "快速区标明 antd 版本", "antd 5.10+/6" in text(".quick-launch__steps"))
-        check(group, "完整工程入口与当前单文件下载地址正确", page.locator("#downloadPackage").is_visible() and (not os.environ.get("DIGUA_TEST_URL") or BASE_URL.split("?")[0] in text("#codeDownload")))
+        download_command = text("#codeDownload")
+        canonical_download = "https://digua-ai.d-robotics.cc/p/6prg4uhznd/raw" in download_command
+        local_download = bool(os.environ.get("DIGUA_TEST_URL")) and BASE_URL.split("?")[0] in download_command
+        check(group, "完整工程入口与当前单文件下载地址正确", page.locator("#downloadPackage").is_visible() and (canonical_download or local_download))
         check(group, "GitHub 正式仓库入口不少于两处", page.locator('a[href="https://github.com/D-Robotics/digua-ui"]').count() >= 2)
         check(group, "npm 正式包入口不少于两处", page.locator('a[href="https://www.npmjs.com/package/digua-ui"]').count() >= 2)
 
@@ -125,7 +128,7 @@ def main() -> None:
 
         # 41—50 组件、搜索与复制
         group = "组件与搜索"
-        check(group, "保留九个组件分类、六组精选入口与六组动态序曲", page.locator("section[data-cat]").count() == 9 and page.locator("[data-gallery-target]").count() == 6 and page.locator("#motionPrelude .micro-tile").count() == 6)
+        check(group, "保留组件分类、精选入口、动态序曲与十二组界面元素", page.locator("section[data-cat]").count() == 9 and page.locator("[data-gallery-target]").count() == 6 and page.locator("#motionPrelude .micro-tile").count() == 6 and page.locator("#elements .element-card").count() == 12)
         check(group, "组件示例总数为 71", text("#catCount") == "71 个组件")
         check(group, "分类工具栏包含全部与九类", page.locator(".catbar__item").count() == 10)
         def category_filter() -> bool:
@@ -238,7 +241,7 @@ def main() -> None:
         check(group, "所有图片都有 alt 语义", js("[...document.images].every(img=>img.hasAttribute('alt'))"))
         page.set_viewport_size({"width": 1440, "height": 1000})
         page.evaluate("window.scrollTo(0,0)")
-        check(group, "首屏、动态序曲、精选画廊与模板总览无严重或关键 axe 违规", lambda: axe_clean(".hero") and axe_clean("#motionPrelude") and axe_clean("#featured") and axe_clean("#templateOverview"))
+        check(group, "首屏、动态序曲、界面元素、精选画廊与模板总览无严重或关键 axe 违规", lambda: axe_clean(".hero") and axe_clean("#motionPrelude") and axe_clean("#elements") and axe_clean("#featured") and axe_clean("#templateOverview"))
         check(group, "快速开始与 AI 区无严重或关键 axe 违规", lambda: axe_clean("#start"))
         page.locator("#templateShowcase").scroll_into_view_if_needed()
         for index, name in enumerate(("portal", "console", "profile", "platform"), start=84):

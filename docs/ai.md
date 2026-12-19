@@ -17,7 +17,7 @@ Digua UI 面向 WorkBuddy、Codex、Claude Code 等 AI 编程工具提供三种�
 - `docs/components.md`：正式组件属性。
 - `docs/theming.md`：主题和令牌规则。
 
-AI 必须以 `src/index.ts` 和正式文档为 API 依据。门户的 71 个交互示例用于展示组合方式，不等于 71 个独立 npm 组件。
+AI 必须以 `src/index.ts` 和正式文档为 API 依据。门户的 71 个组件示例与 12 组界面元素用于展示组合方式，不等于 83 个独立 npm 组件。
 
 ## 一键复制的实际含义
 

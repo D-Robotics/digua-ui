@@ -21,7 +21,7 @@
 
 ## GitHub 发布
 
-推送 `v1.0.0` 形式的标签会触发 `.github/workflows/release.yml`。工作流先重新执行完整检查，再通过 GitHub Actions OIDC 可信发布到 npm，不需要长期保存 npm token。公共仓库与公共包会自动生成 provenance（来源证明）。如果标签对应的版本已经存在，工作流会跳过重复发布。
+推送 `v1.0.0` 形式的标签会触发 `.github/workflows/release.yml`。工作流先重新执行完整检查，再通过 GitHub Actions OIDC 可信发布到 npm，不需要长期保存 npm token。公共仓库与公共包会自动生成 provenance（来源证明）。如果标签对应的版本已经存在，工作流会跳过重复发布。随后工作流构建单文件门户和源码 ZIP，并使用 GitHub Actions 内置令牌创建对应 Release、上传 ZIP 与 TGZ；同名附件只在明确重跑同一标签时覆盖。
 
 npm 包设置中的可信发布方必须准确填写：
 
@@ -30,11 +30,11 @@ npm 包设置中的可信发布方必须准确填写：
 - Workflow filename：`release.yml`
 - Allowed actions：允许 `npm publish`
 
-工作流使用 GitHub 托管 runner、Node.js 22.14.0+，并在发布前安装 npm CLI 11.10.0+。仓库需要保留 `id-token: write` 权限。禁止把 token 写入仓库、日志、README 或本地工作区记忆。
+工作流使用 GitHub 托管 runner、Node.js 22.14.0+，并在发布前安装 npm CLI 11.10.0+。仓库需要保留 `id-token: write` 与 `contents: write` 权限，分别用于 npm 可信发布和 GitHub Release。禁止把 token 写入仓库、日志、README 或本地工作区记忆。
 
 ## 发布后
 
 1. 在消费项目执行全新安装，不依赖缓存验证。
 2. 核对 npm 页面、类型提示、ESM/CJS 和 CSS exports。
 3. 更新展示门户版本与安装命令。
-4. 创建 GitHub Release，正文使用本次 CHANGELOG 内容。
+4. 核对工作流创建的 GitHub Release、ZIP/TGZ 附件及其与本地发行文件的 SHA-256；需要补充说明时使用本次 CHANGELOG 内容。

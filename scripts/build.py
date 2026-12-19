@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 SOURCE_FILES = [
     "index.html",
     "README.md",

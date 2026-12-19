@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digua UI · 地瓜机器人的界面作品集</title>
-<meta name="description" content="让机器的复杂，落成指尖的清澈。Digua UI 是面向地瓜机器人产品的企业级组件库与界面作品集，收录品牌令牌、71 个交互示例、4 套业务模板，以及面向 AI 编程工具的一键接入指令。">
+<meta name="description" content="让机器的复杂，落成指尖的清澈。Digua UI 是面向地瓜机器人产品的企业级组件库与界面作品集，收录品牌令牌、71 个组件示例、12 组界面元素、4 套业务模板，以及面向 AI 编程工具的一键接入指令。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -57,6 +57,7 @@
   </a>
   <nav class="topbar__nav" aria-label="主导航">
     <a href="#start">快速开始</a>
+    <a href="#elements">元素</a>
     <a href="#library">组件</a>
     <a href="#templates">业务模板</a>
     <a href="#palette">设计基础</a>
@@ -67,7 +68,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.2.1</span>
+    <span class="version-pill">v1.3.0</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -133,7 +134,7 @@
     </div>
 
     <div class="hero__metrics reveal" data-delay="4">
-      <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="71">0</span></div><div class="label">可交互门户示例</div></div>
+      <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="83">0</span></div><div class="label">组件与元素示例</div></div>
       <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="9">0</span></div><div class="label">企业组件分类</div></div>
       <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="2">0</span></div><div class="label">连续明暗主题</div></div>
       <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="1">0</span></div><div class="label">全局令牌唯一源</div></div>
@@ -141,7 +142,7 @@
     <a class="hero__scroll" href="#start" aria-label="向下滑动，查看三步接入"><span class="hero__scroll-index">01 — 03</span><span class="hero__scroll-track" aria-hidden="true"><i></i></span><strong>SCROLL TO BUILD</strong><small>从品牌到应用</small></a>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.2.1</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.3.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
 
   <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
   <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
@@ -180,6 +181,102 @@
     </div>
   </section>
 
+  <!-- ============ 界面元素实验场：高频小组件的完整本地交互 ============ -->
+  <section class="element-lab reveal" id="elements" aria-labelledby="elementsTitle">
+    <header class="element-lab__head">
+      <div><span>INTERFACE ELEMENTS / 12</span><h2 id="elementsTitle">小部件，也有完整的反馈。</h2></div>
+      <p>按钮、滑动、选择与加载，不止呈现静态外观。这里是可以直接操作的界面元素实验场；所有状态均在本地运行，并支持键盘与减少动态偏好。</p>
+    </header>
+    <div class="element-lab__grid" aria-label="十二组界面元素">
+      <article class="element-card element-card--wide" data-element-keywords="按钮 主要 次要 幽灵 加载 成功 Button">
+        <span class="element-card__tag">01 / BUTTON SYSTEM</span><h3>按钮，不只一种重量。</h3><p>主要、次要、幽灵与异步动作共享同一套按压语言。</p>
+        <div class="element-stage element-buttons" role="group" aria-label="按钮变体">
+          <button class="dg-btn dg-btn--primary dg-btn--sm" type="button" id="elementAction" data-state="idle"><span id="elementActionLabel">运行任务</span><b aria-hidden="true">↗</b></button>
+          <button class="dg-btn dg-btn--secondary dg-btn--sm" type="button" data-element-feedback="次要操作">次要按钮</button>
+          <button class="element-button-ghost" type="button" data-element-feedback="幽灵操作">幽灵按钮</button>
+        </div><span class="element-card__status" id="elementActionStatus" aria-live="polite">悬停查看层次，按下感受反馈</span>
+      </article>
+
+      <article class="element-card element-card--wide" data-element-keywords="滑动 滑块 范围 算力 Slider Range">
+        <span class="element-card__tag">02 / PRECISION SLIDER</span><h3>每一次滑动，都有明确读数。</h3><p>拖动或用方向键调整训练并发，轨道与数值同步更新。</p>
+        <div class="element-stage element-slider">
+          <div><output for="elementRange" id="elementRangeValue">64</output><span>%</span><small>训练资源分配</small></div>
+          <input id="elementRange" type="range" min="0" max="100" value="64" step="1" aria-label="训练资源分配百分比" style="--element-range:64%">
+          <div class="element-slider__scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+        </div>
+      </article>
+
+      <article class="element-card" data-element-keywords="分段 选择 视图 Segmented Control">
+        <span class="element-card__tag">03 / SEGMENTED</span><h3>分段选择</h3><p>视图切换保持原位。</p>
+        <div class="element-stage element-segmented-stage">
+          <div class="element-segmented" role="group" aria-label="工作台视图">
+            <button type="button" data-element-segment="概览" aria-pressed="true">概览</button><button type="button" data-element-segment="训练" aria-pressed="false">训练</button><button type="button" data-element-segment="部署" aria-pressed="false">部署</button>
+          </div><strong id="elementSegmentValue" aria-live="polite">概览视图</strong><small>集群运行状态一屏尽览</small>
+        </div>
+      </article>
+
+      <article class="element-card" data-element-keywords="步进器 数量 节点 Stepper">
+        <span class="element-card__tag">04 / STEPPER</span><h3>节点步进器</h3><p>边界、数值和按钮状态一致。</p>
+        <div class="element-stage element-stepper">
+          <button type="button" id="elementStepDown" aria-label="减少节点">−</button><div><output id="elementStepValue" aria-live="polite">32</output><small>计算节点</small></div><button type="button" id="elementStepUp" aria-label="增加节点">＋</button>
+        </div><span class="element-card__status">可调范围 1–64</span>
+      </article>
+
+      <article class="element-card element-card--wide" data-element-keywords="选择 标签 筛选 Chips Checkbox">
+        <span class="element-card__tag">05 / CHOICE CHIPS</span><h3>选择，可以轻盈而明确。</h3><p>组合需要的能力，选中数量即时可见。</p>
+        <div class="element-stage element-choice-stage">
+          <div class="element-choices" role="group" aria-label="项目能力筛选">
+            <button type="button" data-element-choice aria-pressed="true"><i aria-hidden="true">✓</i>实时训练</button><button type="button" data-element-choice aria-pressed="false"><i aria-hidden="true">✓</i>边缘部署</button><button type="button" data-element-choice aria-pressed="true"><i aria-hidden="true">✓</i>模型评估</button><button type="button" data-element-choice aria-pressed="false"><i aria-hidden="true">✓</i>节点监控</button>
+          </div><span id="elementChoiceCount" aria-live="polite">已选择 2 项能力</span>
+        </div>
+      </article>
+
+      <article class="element-card" data-element-keywords="骨架屏 加载 内容 Skeleton Loading">
+        <span class="element-card__tag">06 / SKELETON</span><h3>加载与内容</h3><p>切换时保持空间稳定。</p>
+        <div class="element-stage element-skeleton-stage" id="elementSkeleton" aria-busy="false">
+          <div class="element-skeleton-content"><i>D</i><span><strong>模型已就绪</strong><small>YOLO-World · 2.4 GB</small></span></div>
+          <div class="element-skeleton-lines" aria-hidden="true"><i></i><span><b></b><b></b></span></div>
+        </div><button class="element-mini-action" id="elementSkeletonToggle" type="button" aria-pressed="false">查看加载状态</button>
+      </article>
+
+      <article class="element-card" data-element-keywords="通知 吐司 成功 Toast Notification">
+        <span class="element-card__tag">07 / TOAST</span><h3>轻量通知</h3><p>反馈出现，也允许离开。</p>
+        <div class="element-stage element-toast-stage" id="elementToastStage" data-toast-visible="true">
+          <span class="element-toast-empty">通知已关闭，可重新发送</span>
+          <div class="element-toast is-visible" id="elementToast" role="status"><i aria-hidden="true">✓</i><span><strong>部署完成</strong><small>服务已在 32 个节点上线</small></span><button type="button" id="elementToastClose" aria-label="关闭通知">×</button></div>
+        </div><button class="element-mini-action" id="elementToastReplay" type="button">再次发送通知</button>
+      </article>
+
+      <article class="element-card" data-element-keywords="分页 翻页 Pagination">
+        <span class="element-card__tag">08 / PAGINATION</span><h3>紧凑分页</h3><p>小空间也有完整导航。</p>
+        <div class="element-stage element-pagination-stage"><strong id="elementPageLabel" aria-live="polite">任务列表 · 第 1 页</strong><div class="element-pagination" role="group" aria-label="任务列表分页"><button type="button" id="elementPagePrev" aria-label="上一页">‹</button><button type="button" data-element-page="1" aria-current="page">1</button><button type="button" data-element-page="2">2</button><button type="button" data-element-page="3">3</button><button type="button" id="elementPageNext" aria-label="下一页">›</button></div></div>
+      </article>
+
+      <article class="element-card" data-element-keywords="状态 徽章 健康 诊断 Status Badge">
+        <span class="element-card__tag">09 / STATUS</span><h3>状态徽章</h3><p>颜色与文字共同表达。</p>
+        <div class="element-stage element-status-stage"><div><span class="element-badge element-badge--success">32 在线</span><span class="element-badge element-badge--warning">2 待处理</span><span class="element-badge" id="elementHealthBadge" data-state="idle">待检测</span></div><button class="element-mini-action" id="elementStatusRun" type="button">运行健康检查</button></div>
+      </article>
+
+      <article class="element-card element-card--wide element-card--glass" id="elementGlassCard" data-playing="true" data-element-keywords="毛玻璃 播放 声波 动效 Glass Player">
+        <span class="element-card__tag">10 / GLASS PLAYER</span><h3>毛玻璃，也可以承载控制。</h3><p>透明层次之下，播放状态依然清晰。</p>
+        <div class="element-stage element-player">
+          <button type="button" id="elementPlay" class="element-play" aria-label="暂停训练声波" aria-pressed="true"><span aria-hidden="true"></span></button>
+          <div class="element-player__copy"><small>LIVE TRAINING SIGNAL</small><strong id="elementPlayStatus">训练声波播放中</strong><div class="element-player__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="element-player__time">02:48</span>
+        </div>
+      </article>
+
+      <article class="element-card" data-element-keywords="提示 复制 工具提示 Tooltip Copy">
+        <span class="element-card__tag">11 / TOOLTIP</span><h3>提示与复制</h3><p>悬停、聚焦都可发现。</p>
+        <div class="element-stage element-tooltip-stage"><button class="element-icon-button" id="elementCopy" type="button" data-tooltip="复制安装命令" aria-label="复制 npm 安装命令"><svg width="17" height="17" aria-hidden="true"><use href="#i-copy"/></svg></button><button class="element-icon-button" type="button" data-tooltip="查看组件文档" aria-label="查看组件文档提示"><svg width="17" height="17" aria-hidden="true"><use href="#i-info"/></svg></button></div><span class="element-card__status" id="elementCopyStatus" aria-live="polite">键盘聚焦同样显示提示</span>
+      </article>
+
+      <article class="element-card" data-element-keywords="轨道 动效 重播 Motion Orbit Replay">
+        <span class="element-card__tag">12 / MOTION</span><h3>动效重播</h3><p>节奏可感知，也可关闭。</p>
+        <div class="element-stage element-orbit-stage" id="elementOrbit"><div class="element-orbit" aria-hidden="true"><i></i><b></b><span></span></div><button class="element-mini-action" id="elementOrbitReplay" type="button">重播轨道动效</button></div><span class="element-card__status" id="elementOrbitStatus" aria-live="polite">1.8 秒 · 平滑收敛</span>
+      </article>
+    </div>
+  </section>
+
   <!-- ============ 快速开始：先讲清怎么用，再展示设计细节 ============ -->
   <section class="quick-launch" id="start" aria-labelledby="startTitle">
     <header class="quick-launch__head reveal">
@@ -207,7 +304,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.2.1，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.3.0，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -1181,7 +1278,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.2.1，71 个组件统一消费同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.3.0，71 个组件示例与 12 组界面元素统一消费同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1346,13 +1443,13 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
             <!-- 模板 B：内部控制台 -->
             <article class="template-page console-template" data-template-page="console" role="tabpanel" aria-label="算力控制台模板" hidden>
               <aside class="console-template__sidebar"><a class="template-brand" href="#templates"><img class="official-mark official-mark--on-dark" src="./assets/d-robotics-mark-transparent-white.png" alt="" aria-hidden="true"><strong>D-CLOUD</strong></a><span class="console-template__group">工作空间</span><button class="is-active" type="button" data-console-nav="集群概览"><i>⌁</i><span>集群概览</span></button><button type="button" data-console-nav="训练任务"><i>↗</i><span>训练任务</span><em>18</em></button><button type="button" data-console-nav="数据集"><i>□</i><span>数据集</span></button><button type="button" data-console-nav="模型仓库"><i>◇</i><span>模型仓库</span></button><span class="console-template__group">资源管理</span><button type="button" data-console-nav="节点监控"><i>◫</i><span>节点监控</span></button><button type="button" data-console-nav="成员与配额"><i>◎</i><span>成员与配额</span></button><div class="console-template__quota"><span>本月算力配额</span><strong>72<small>%</small></strong><div><i></i></div><small>2,304 / 3,200 GPU 小时</small></div></aside>
-              <div class="console-template__main"><header><div><span>工作空间 / 机器智能一组</span><h3 id="consoleTemplateTitle">集群概览</h3></div><div><button class="console-icon-button" type="button" aria-label="搜索">⌕</button><button class="console-icon-button" type="button" aria-label="通知">○<i></i></button><span class="template-avatar">W</span></div></header><div class="console-template__content"><div class="console-template__welcome"><div><span class="template-kicker">FRIDAY, 19 DEC</span><h4>下午好，王伟东。</h4><p>集群运行稳定，今天已有 18 个训练任务完成。</p></div><button class="dg-btn dg-btn--primary dg-btn--sm" type="button">＋ 新建训练任务</button></div><div class="console-template__stats"><div><span>集群利用率 <i>↗ 4.2%</i></span><strong>87.4<small>%</small></strong><svg viewBox="0 0 120 28" aria-hidden="true"><path d="M0 24 16 19 30 22 46 10 60 16 76 6 92 12 106 3 120 7"/></svg></div><div><span>在训任务 <i>18 排队</i></span><strong>128<small>个</small></strong><div class="stat-sparks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div><div><span>在线节点 <i class="is-green">全部可用</i></span><strong>32<small>/ 32</small></strong><p>RDK S100 集群</p></div><div><span>今日训练时长 <i>↗ 12.8%</i></span><strong>1,842<small>h</small></strong><p>较昨日 +208 小时</p></div></div><div class="console-template__analytics"><section><div class="template-panel-head"><div><strong>算力使用趋势</strong><span>过去 24 小时</span></div><div class="dg-segmented"><button class="dg-segmented__item" aria-pressed="true">24H</button><button class="dg-segmented__item" aria-pressed="false">7D</button></div></div><svg class="console-line-chart" viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="过去 24 小时算力使用趋势"><g><path d="M0 30H640M0 80H640M0 130H640M0 180H640"/></g><path class="area" d="M0 156 C48 142 68 104 112 118 S184 152 224 92 S298 44 344 72 S420 148 464 102 S548 28 640 48 V190H0Z"/><path class="line" d="M0 156 C48 142 68 104 112 118 S184 152 224 92 S298 44 344 72 S420 148 464 102 S548 28 640 48"/></svg><div class="console-chart-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>现在</span></div></section><section class="console-health"><div class="template-panel-head"><div><strong>节点健康</strong><span>实时状态</span></div></div><div class="health-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48"/><circle class="value" cx="60" cy="60" r="48"/></svg><div><strong>99.98<small>%</small></strong><span>可用率</span></div></div><ul><li><i></i>正常运行 <strong>31</strong></li><li><i class="amber"></i>维护中 <strong>1</strong></li><li><i class="gray"></i>离线 <strong>0</strong></li></ul></section></div><section class="console-template__jobs"><div class="template-panel-head"><div><strong>最近训练任务</strong><span>实时更新于 14:32</span></div><button type="button">查看全部 →</button></div><div class="console-job console-job--head"><span>任务名称</span><span>状态</span><span>节点</span><span>进度</span><span>提交时间</span></div><div class="console-job"><span><i class="job-icon">Y</i><b>yolo-world-finetune</b></span><span><em class="status-running">训练中</em></span><span>node-a01</span><span><div class="job-progress"><i style="width:64%"></i></div>64%</span><span>14:02</span></div><div class="console-job"><span><i class="job-icon">K</i><b>keypoint-v3-eval</b></span><span><em class="status-done">已完成</em></span><span>node-a04</span><span><div class="job-progress"><i style="width:100%"></i></div>100%</span><span>13:46</span></div></section></div></div>
+              <div class="console-template__main"><header><div><span>工作空间 / 机器智能一组</span><h3 id="consoleTemplateTitle">集群概览</h3></div><div><button class="console-icon-button" type="button" aria-label="搜索">⌕</button><button class="console-icon-button" type="button" aria-label="通知">○<i></i></button><span class="template-avatar">D</span></div></header><div class="console-template__content"><div class="console-template__welcome"><div><span class="template-kicker">FRIDAY, 19 DEC</span><h4>下午好，地瓜。</h4><p>集群运行稳定，今天已有 18 个训练任务完成。</p></div><button class="dg-btn dg-btn--primary dg-btn--sm" type="button">＋ 新建训练任务</button></div><div class="console-template__stats"><div><span>集群利用率 <i>↗ 4.2%</i></span><strong>87.4<small>%</small></strong><svg viewBox="0 0 120 28" aria-hidden="true"><path d="M0 24 16 19 30 22 46 10 60 16 76 6 92 12 106 3 120 7"/></svg></div><div><span>在训任务 <i>18 排队</i></span><strong>128<small>个</small></strong><div class="stat-sparks"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div><div><span>在线节点 <i class="is-green">全部可用</i></span><strong>32<small>/ 32</small></strong><p>RDK S100 集群</p></div><div><span>今日训练时长 <i>↗ 12.8%</i></span><strong>1,842<small>h</small></strong><p>较昨日 +208 小时</p></div></div><div class="console-template__analytics"><section><div class="template-panel-head"><div><strong>算力使用趋势</strong><span>过去 24 小时</span></div><div class="dg-segmented"><button class="dg-segmented__item" aria-pressed="true">24H</button><button class="dg-segmented__item" aria-pressed="false">7D</button></div></div><svg class="console-line-chart" viewBox="0 0 640 190" preserveAspectRatio="none" role="img" aria-label="过去 24 小时算力使用趋势"><g><path d="M0 30H640M0 80H640M0 130H640M0 180H640"/></g><path class="area" d="M0 156 C48 142 68 104 112 118 S184 152 224 92 S298 44 344 72 S420 148 464 102 S548 28 640 48 V190H0Z"/><path class="line" d="M0 156 C48 142 68 104 112 118 S184 152 224 92 S298 44 344 72 S420 148 464 102 S548 28 640 48"/></svg><div class="console-chart-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>现在</span></div></section><section class="console-health"><div class="template-panel-head"><div><strong>节点健康</strong><span>实时状态</span></div></div><div class="health-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48"/><circle class="value" cx="60" cy="60" r="48"/></svg><div><strong>99.98<small>%</small></strong><span>可用率</span></div></div><ul><li><i></i>正常运行 <strong>31</strong></li><li><i class="amber"></i>维护中 <strong>1</strong></li><li><i class="gray"></i>离线 <strong>0</strong></li></ul></section></div><section class="console-template__jobs"><div class="template-panel-head"><div><strong>最近训练任务</strong><span>实时更新于 14:32</span></div><button type="button">查看全部 →</button></div><div class="console-job console-job--head"><span>任务名称</span><span>状态</span><span>节点</span><span>进度</span><span>提交时间</span></div><div class="console-job"><span><i class="job-icon">Y</i><b>yolo-world-finetune</b></span><span><em class="status-running">训练中</em></span><span>node-a01</span><span><div class="job-progress"><i style="width:64%"></i></div>64%</span><span>14:02</span></div><div class="console-job"><span><i class="job-icon">K</i><b>keypoint-v3-eval</b></span><span><em class="status-done">已完成</em></span><span>node-a04</span><span><div class="job-progress"><i style="width:100%"></i></div>100%</span><span>13:46</span></div></section></div></div>
             </article>
 
             <!-- 模板 C：个人中心 -->
             <article class="template-page profile-template" data-template-page="profile" role="tabpanel" aria-label="开发者个人中心模板" hidden>
-              <header class="profile-template__nav"><a class="template-brand" href="#templates"><img class="official-mark logo-variant--light" src="./assets/d-robotics-mark-transparent.png" alt="" aria-hidden="true"><img class="official-mark logo-variant--dark" src="./assets/d-robotics-mark-transparent-white.png" alt="" aria-hidden="true"><strong>开发者中心</strong></a><nav><a href="#templates">概览</a><a href="#templates">项目</a><a href="#templates">用量</a><a class="is-active" href="#templates">账号设置</a></nav><span class="template-avatar">W</span></header>
-              <div class="profile-template__body"><aside class="profile-card"><div class="profile-card__cover"><span>DIGUA / DEVELOPER</span></div><div class="profile-card__avatar">W<i></i></div><h3>王伟东</h3><p>wangweidong@d-robotics.cc</p><span class="profile-card__role">Infra 小队 · 管理员</span><div class="profile-card__stats"><div><strong>12</strong><span>项目</span></div><div><strong>46</strong><span>模型</span></div><div><strong>8</strong><span>成员</span></div></div><blockquote>“让每一份算力，都转化为可靠的机器智能。”</blockquote><small>加入于 2024 年 6 月 · 北京</small></aside><div class="profile-settings"><div class="profile-settings__head"><span class="template-kicker">ACCOUNT / SETTINGS</span><h3>账号与偏好</h3><p>管理你的个人信息、安全凭据与控制台体验。</p></div><div class="profile-settings__tabs" role="tablist"><button aria-selected="true" type="button">通用设置</button><button aria-selected="false" type="button">安全与密钥</button><button aria-selected="false" type="button">通知偏好</button></div><section class="settings-section"><div class="settings-section__title"><strong>个人资料</strong><span>这些信息会显示在团队协作与操作记录中。</span></div><div class="settings-form"><label>显示名称<input value="王伟东" aria-label="显示名称"></label><label>职位 / 团队<input value="云平台部 · Infra 小队" aria-label="职位或团队"></label><label class="is-wide">个人简介<textarea aria-label="个人简介">专注于机器人云平台、算力调度与开发者体验。</textarea></label></div></section><section class="settings-section"><div class="settings-section__title"><strong>控制台偏好</strong><span>偏好在当前设备保存，并同步到你的账号。</span></div><div class="preference-row"><div><strong>紧凑数据密度</strong><span>在表格中显示更多任务与节点。</span></div><button class="dg-switch" role="switch" aria-checked="true" aria-label="紧凑数据密度"></button></div><div class="preference-row"><div><strong>训练完成通知</strong><span>任务完成或失败时接收邮件与站内通知。</span></div><button class="dg-switch" role="switch" aria-checked="true" aria-label="训练完成通知"></button></div></section><div class="settings-actions"><span>所有更改已自动保存</span><button class="dg-btn dg-btn--primary dg-btn--sm" type="button">保存更改</button></div></div></div>
+              <header class="profile-template__nav"><a class="template-brand" href="#templates"><img class="official-mark logo-variant--light" src="./assets/d-robotics-mark-transparent.png" alt="" aria-hidden="true"><img class="official-mark logo-variant--dark" src="./assets/d-robotics-mark-transparent-white.png" alt="" aria-hidden="true"><strong>开发者中心</strong></a><nav><a href="#templates">概览</a><a href="#templates">项目</a><a href="#templates">用量</a><a class="is-active" href="#templates">账号设置</a></nav><span class="template-avatar">D</span></header>
+              <div class="profile-template__body"><aside class="profile-card"><div class="profile-card__cover"><span>DIGUA / DEVELOPER</span></div><div class="profile-card__avatar">D<i></i></div><h3>地瓜</h3><p>digua@d-robotics.cc</p><span class="profile-card__role">Infra 小队 · 管理员</span><div class="profile-card__stats"><div><strong>12</strong><span>项目</span></div><div><strong>46</strong><span>模型</span></div><div><strong>8</strong><span>成员</span></div></div><blockquote>“让每一份算力，都转化为可靠的机器智能。”</blockquote><small>加入于 2024 年 6 月 · 北京</small></aside><div class="profile-settings"><div class="profile-settings__head"><span class="template-kicker">ACCOUNT / SETTINGS</span><h3>账号与偏好</h3><p>管理你的个人信息、安全凭据与控制台体验。</p></div><div class="profile-settings__tabs" role="tablist"><button aria-selected="true" type="button">通用设置</button><button aria-selected="false" type="button">安全与密钥</button><button aria-selected="false" type="button">通知偏好</button></div><section class="settings-section"><div class="settings-section__title"><strong>个人资料</strong><span>这些信息会显示在团队协作与操作记录中。</span></div><div class="settings-form"><label>显示名称<input value="地瓜" aria-label="显示名称"></label><label>职位 / 团队<input value="云平台部 · Infra 小队" aria-label="职位或团队"></label><label class="is-wide">个人简介<textarea aria-label="个人简介">专注于机器人云平台、算力调度与开发者体验。</textarea></label></div></section><section class="settings-section"><div class="settings-section__title"><strong>控制台偏好</strong><span>偏好在当前设备保存，并同步到你的账号。</span></div><div class="preference-row"><div><strong>紧凑数据密度</strong><span>在表格中显示更多任务与节点。</span></div><button class="dg-switch" role="switch" aria-checked="true" aria-label="紧凑数据密度"></button></div><div class="preference-row"><div><strong>训练完成通知</strong><span>任务完成或失败时接收邮件与站内通知。</span></div><button class="dg-switch" role="switch" aria-checked="true" aria-label="训练完成通知"></button></div></section><div class="settings-actions"><span>所有更改已自动保存</span><button class="dg-btn dg-btn--primary dg-btn--sm" type="button">保存更改</button></div></div></div>
             </article>
 
             <!-- 模板 D：模型产品平台 -->
@@ -1442,7 +1539,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
     <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.2.1 · React + TypeScript · ESM/CJS</span><span>71 个交互示例 · 4 套业务模板 · AI-ready</span></div>
+    <div class="footer__bottom"><span>digua-ui / v1.3.0 · React + TypeScript · ESM/CJS</span><span>71 个组件示例 · 12 组界面元素 · 4 套业务模板 · AI-ready</span></div>
   </footer>
 </main>
 

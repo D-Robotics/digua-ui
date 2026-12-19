@@ -212,6 +212,172 @@
     }, reduceMotion.matches ? 0 : 760);
   });
 
+  /* ---------- 界面元素实验场：十二组真实本地状态，不依赖外部运行时 ---------- */
+  var elementAction = $('#elementAction'), elementActionTimer = null;
+  if (elementAction) elementAction.addEventListener('click', function () {
+    if (elementAction.getAttribute('data-state') === 'loading') return;
+    if (elementActionTimer) window.clearTimeout(elementActionTimer);
+    if (elementAction.getAttribute('data-state') === 'success') {
+      elementAction.setAttribute('data-state', 'idle');
+      $('#elementActionLabel').textContent = '运行任务';
+      $('#elementActionStatus').textContent = '已重置，可以再次运行';
+      return;
+    }
+    elementAction.setAttribute('data-state', 'loading');
+    elementAction.setAttribute('aria-disabled', 'true');
+    elementAction.setAttribute('aria-busy', 'true');
+    $('#elementActionLabel').textContent = '运行中';
+    $('#elementActionStatus').textContent = '正在创建本地演示任务';
+    elementActionTimer = window.setTimeout(function () {
+      elementAction.setAttribute('data-state', 'success');
+      elementAction.removeAttribute('aria-disabled');
+      elementAction.removeAttribute('aria-busy');
+      $('#elementActionLabel').textContent = '运行成功';
+      $('#elementActionStatus').textContent = '任务已完成，再次点击可重置';
+      elementActionTimer = null;
+    }, reduceMotion.matches ? 0 : 720);
+  });
+  $$('[data-element-feedback]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      $('#elementActionStatus').textContent = button.getAttribute('data-element-feedback') + '已执行';
+    });
+  });
+
+  var elementRange = $('#elementRange');
+  function renderElementRange() {
+    if (!elementRange) return;
+    var value = Number(elementRange.value);
+    elementRange.style.setProperty('--element-range', value + '%');
+    elementRange.setAttribute('aria-valuetext', value + '% 训练资源');
+    $('#elementRangeValue').textContent = String(value);
+  }
+  if (elementRange) {
+    elementRange.addEventListener('input', renderElementRange);
+    renderElementRange();
+  }
+
+  var segmentDescriptions = {
+    '概览': '集群运行状态一屏尽览',
+    '训练': '聚焦任务、吞吐与收敛趋势',
+    '部署': '检查服务版本与节点覆盖'
+  };
+  $$('[data-element-segment]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      $$('[data-element-segment]').forEach(function (item) { item.setAttribute('aria-pressed', String(item === button)); });
+      var value = button.getAttribute('data-element-segment');
+      $('#elementSegmentValue').textContent = value + '视图';
+      $('.element-segmented-stage > small').textContent = segmentDescriptions[value];
+    });
+  });
+
+  var elementStepValue = 32;
+  function renderElementStepper() {
+    $('#elementStepValue').textContent = String(elementStepValue);
+    $('#elementStepDown').disabled = elementStepValue <= 1;
+    $('#elementStepUp').disabled = elementStepValue >= 64;
+    $('#elementStepValue').setAttribute('aria-label', elementStepValue + ' 个计算节点');
+  }
+  if ($('#elementStepDown')) $('#elementStepDown').addEventListener('click', function () {
+    elementStepValue = Math.max(1, elementStepValue - 1); renderElementStepper();
+  });
+  if ($('#elementStepUp')) $('#elementStepUp').addEventListener('click', function () {
+    elementStepValue = Math.min(64, elementStepValue + 1); renderElementStepper();
+  });
+  if ($('#elementStepValue')) renderElementStepper();
+
+  function renderElementChoices() {
+    var count = $$('[data-element-choice][aria-pressed="true"]').length;
+    $('#elementChoiceCount').textContent = '已选择 ' + count + ' 项能力';
+  }
+  $$('[data-element-choice]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+      renderElementChoices();
+    });
+  });
+
+  var elementSkeleton = $('#elementSkeleton'), elementSkeletonToggle = $('#elementSkeletonToggle');
+  if (elementSkeleton && elementSkeletonToggle) elementSkeletonToggle.addEventListener('click', function () {
+    var loading = elementSkeleton.getAttribute('aria-busy') !== 'true';
+    elementSkeleton.setAttribute('aria-busy', String(loading));
+    elementSkeletonToggle.setAttribute('aria-pressed', String(loading));
+    elementSkeletonToggle.textContent = loading ? '查看完整内容' : '查看加载状态';
+  });
+
+  var elementToast = $('#elementToast'), elementToastTimer = null;
+  function hideElementToast() {
+    if (!elementToast) return;
+    elementToast.classList.remove('is-visible');
+    $('#elementToastStage').setAttribute('data-toast-visible', 'false');
+    if (elementToastTimer) window.clearTimeout(elementToastTimer);
+    elementToastTimer = null;
+  }
+  function showElementToast() {
+    if (!elementToast) return;
+    if (elementToastTimer) window.clearTimeout(elementToastTimer);
+    elementToast.classList.add('is-visible');
+    $('#elementToastStage').setAttribute('data-toast-visible', 'true');
+    elementToastTimer = window.setTimeout(hideElementToast, reduceMotion.matches ? 4000 : 2800);
+  }
+  if ($('#elementToastReplay')) $('#elementToastReplay').addEventListener('click', showElementToast);
+  if ($('#elementToastClose')) $('#elementToastClose').addEventListener('click', hideElementToast);
+
+  var elementPage = 1;
+  function renderElementPage() {
+    $('#elementPageLabel').textContent = '任务列表 · 第 ' + elementPage + ' 页';
+    $$('[data-element-page]').forEach(function (button) {
+      if (Number(button.getAttribute('data-element-page')) === elementPage) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    $('#elementPagePrev').disabled = elementPage === 1;
+    $('#elementPageNext').disabled = elementPage === 3;
+  }
+  $$('[data-element-page]').forEach(function (button) {
+    button.addEventListener('click', function () { elementPage = Number(button.getAttribute('data-element-page')); renderElementPage(); });
+  });
+  if ($('#elementPagePrev')) $('#elementPagePrev').addEventListener('click', function () { elementPage = Math.max(1, elementPage - 1); renderElementPage(); });
+  if ($('#elementPageNext')) $('#elementPageNext').addEventListener('click', function () { elementPage = Math.min(3, elementPage + 1); renderElementPage(); });
+
+  var elementStatusRun = $('#elementStatusRun'), elementStatusTimer = null;
+  if (elementStatusRun) elementStatusRun.addEventListener('click', function () {
+    if (elementStatusTimer) window.clearTimeout(elementStatusTimer);
+    var badge = $('#elementHealthBadge');
+    badge.setAttribute('data-state', 'loading'); badge.textContent = '检测中';
+    elementStatusRun.setAttribute('aria-disabled', 'true'); elementStatusRun.setAttribute('aria-busy', 'true');
+    elementStatusTimer = window.setTimeout(function () {
+      badge.setAttribute('data-state', 'success'); badge.textContent = '运行正常';
+      elementStatusRun.removeAttribute('aria-disabled'); elementStatusRun.removeAttribute('aria-busy');
+      elementStatusRun.textContent = '重新检查'; elementStatusTimer = null;
+    }, reduceMotion.matches ? 0 : 680);
+  });
+
+  var elementGlassCard = $('#elementGlassCard'), elementPlay = $('#elementPlay');
+  if (elementGlassCard && elementPlay) elementPlay.addEventListener('click', function () {
+    var playing = elementGlassCard.getAttribute('data-playing') !== 'true';
+    elementGlassCard.setAttribute('data-playing', String(playing));
+    elementPlay.setAttribute('aria-pressed', String(playing));
+    elementPlay.setAttribute('aria-label', playing ? '暂停训练声波' : '播放训练声波');
+    $('#elementPlayStatus').textContent = playing ? '训练声波播放中' : '训练声波已暂停';
+  });
+
+  var elementCopy = $('#elementCopy');
+  if (elementCopy) elementCopy.addEventListener('click', function () {
+    copyText('npm install digua-ui antd react react-dom', function () {
+      showCopySuccess(elementCopy, '已复制', 1500);
+      $('#elementCopyStatus').textContent = '安装命令已复制到剪贴板';
+      window.setTimeout(function () { $('#elementCopyStatus').textContent = '键盘聚焦同样显示提示'; }, 1500);
+    });
+  });
+
+  var elementOrbitReplay = $('#elementOrbitReplay');
+  if (elementOrbitReplay) elementOrbitReplay.addEventListener('click', function () {
+    var dot = $('#elementOrbit .element-orbit > i');
+    dot.style.animation = 'none';
+    void dot.offsetWidth;
+    dot.style.animation = '';
+    $('#elementOrbitStatus').textContent = reduceMotion.matches ? '已应用静态帧 · 遵循减少动态偏好' : '动效已重播 · 1.8 秒平滑收敛';
+  });
+
   /* ---------- 精选交互画廊：只负责定位，真实交互仍由原示例执行 ---------- */
   var commandHighlightTimer = null;
   function highlightCommandTarget(target) {
@@ -380,6 +546,14 @@
         target: block.id, template: ''
       };
     });
+    $$('.element-card').forEach(function (card, index) {
+      if (!card.id) card.id = 'interface-element-' + (index + 1);
+      searchItems.push({
+        title: ($('h3', card) || {}).textContent || '界面元素',
+        meta: card.getAttribute('data-element-keywords') || '可交互界面元素',
+        category: '界面元素', target: card.id, template: ''
+      });
+    });
     Object.keys(templateMeta).forEach(function (name) {
       var labels = { portal: '机器智能门户模板', console: '算力控制台模板', profile: '开发者个人中心模板', platform: '模型产品平台模板' };
       searchItems.push({ title: labels[name], meta: '完整业务页面 · 支持移动视口与全屏', category: '业务模板', target: 'templates', template: name });
@@ -428,7 +602,7 @@
       if (section && section.hidden) $('.catbar__item[data-cat="all"]').click();
       window.setTimeout(function () {
         target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-        if (target.classList.contains('component-block')) highlightCommandTarget(target);
+        if (target.classList.contains('component-block') || target.classList.contains('element-card')) highlightCommandTarget(target);
       }, 60);
     }
     searchButton.addEventListener('click', openSearch);
