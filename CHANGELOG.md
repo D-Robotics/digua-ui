@@ -1,0 +1,75 @@
+# Changelog
+
+## v1.0.0 · 2026-12-19
+
+- 新增可发布的 `digua-ui` React + TypeScript 包，提供 ESM、CJS、类型声明、独立样式和 `theme` / `tokens.json` exports；React、antd 作为 peer dependencies。
+- 正式 API 包含 DiguaProvider、三套 antd 主题、Button、Input、Select、Switch、DataGrid、MetricCard、Sparkline、Sidebar、反馈与复杂 antd 组件适配层；展示门户继续保留 71 个组件与交互示例。
+- DataGrid 直接继承 antd Table 的泛型、排序、筛选、固定列、展开行、虚拟滚动和分页能力，补充统一加载、错误、重试和空态。
+- 新增严格类型检查、32 项行为与 axe 测试、覆盖率门禁、构建后 ESM/CJS 导入验证和 npm 文件清单检查。
+- 测试链升级 Vitest 5.1.2 并覆盖 esbuild 0.28.2，npm audit 检查为 0 个已知漏洞。
+- 修复中文双字按钮自动插入空格造成的读屏名称问题；加载按钮同时具备 disabled 与 aria-busy 语义。
+- 新增组件 API、主题、贡献、安全、发布文档，Issue/PR 模板以及 Node 20/22 CI 和 npm provenance 发布工作流。
+
+## v0.7.0 · 2026-12-19
+
+- 参考「让网页更有高级感的动效」70 秒视频抽帧及对应前端效果词典，建立统一 Premium interaction layer，不新增运行时依赖。
+- 基础组件系统升级：按钮内高光 / 局部涟漪 / 按压反馈、输入与 Select 表面激活、Switch 与 Check 精细状态、Tag 微高光、表格行反馈、分页实色选中态，以及 Segmented、OTP、Upload、Rate、Date、Dropdown、Sidebar、List 的统一微交互。
+- 全站新增阅读进度、共享指针追光、主题按钮圆形扩散、标题 Blur Reveal、表格排序 FLIP 连续重排；弹窗增加景深与模糊收敛，暗色和移动端沿用同一材质语言。
+- 新增 `styles/premium.css` 与 `scripts/premium.js`；减少动态效果模式关闭非必要动画，触屏关闭悬停追光。
+- 验收扩展至 27 项，新增主题过渡、阅读进度、追光、涟漪、表格 FLIP 断言。
+
+## v0.6.1 · 2026-12-19
+
+- Scene Lens 删除人形机器人、机械臂及胸前标志，重绘为正面、平面化的「数据流—RDK S100 算力核心—边缘网络」精密矢量图谱；保留品牌区、1.35 倍镜头放大、拖动与键盘交互。
+- Glass Token 取消固定 300px 高度，标签列改为响应式 Grid，修复手机端文字换行后最后一行溢出卡片约 31px 的问题。
+- 浏览器验收增加 Glass Token 桌面 / 移动端内容边界断言，总计 25 项。
+
+## v0.6.0 · 2026-12-19
+
+- 依据 16 种 UI 动效方法重新审计全站：删除 Chip 3D、Tilt、Flip、Cube、Stack、Push、Float 与 Click Spark，移除对应模板、样式、交互和 Three.js 运行时依赖。
+- 新增 Shared Element、Dynamic Island、Scroll Story、Expandable Search、Text Scramble、Typewriter 六个连续性交互组件；保留 Scene Lens 作为品牌空间记忆点。
+- Portal 改为无侧转角度的平面共享元素重排；首屏取消倾斜，磁吸幅度降为 18%，Border Beam 降为 7 秒一周。
+- 组件总数调整为 71 个精选组件、9 大分类；运行时无第三方 JavaScript 依赖，新增交互完整支持键盘和 reduced-motion。
+
+## v0.5.2 · 2026-12-18
+
+- Scene Lens 左上角加入地瓜机器人品牌标志与「地瓜机器人 · LAB EXPLORER」品牌区。
+- 中央机器人胸前由文字标识升级为同一地瓜品牌标志，统一组件内外的品牌识别。
+
+## v0.5.1 · 2026-12-18
+
+- 新增 Scene Lens 场景镜头滑块：地瓜机器人实验场矢量场景、圆形取景器、1.35 倍局部放大、探索数值与工序联动。
+- 支持原生 Range 拖动、键盘方向键、工序快捷定位、ResizeObserver 尺寸同步与 reduced-motion 降级；无图片或新增运行时依赖。
+- 组件总数 73，3D 分类增至 8 个组件。
+
+## v0.5.0 · 2026-12-18
+
+- 组件总数从 42 扩展到 72，分类调整为 9 类，补齐 Form、InputNumber、Password、OTP、AutoComplete、Cascader、DatePicker、Upload、Rate、Sidebar、Grid、Steps、Timeline 等企业级组件。
+- 数据区新增 DataGrid、List、Description、LineChart、BarChart、DonutChart；反馈区新增 Popconfirm、Notification、Result。
+- 新增 Dashboard、Login、Portal 三个完整业务区块，以及 Float 多层 3D 悬浮视差组件。
+- 全站增加滚动错峰、分类切换过渡、门户共享元素过渡和键盘方向键操作。
+- 接入指南新增 curl 单文件下载、完整工程 ZIP 下载与 AI 接入提示词；新增可复现的 `scripts/build.py` 构建脚本。
+
+## v0.4.0 · 2026-12-18
+
+- 新增「动效」分类 7 个组件：Spotlight 聚光卡、Border Beam 光束边框、Magnetic 磁吸按钮、Click Spark 点击迸溅、Marquee 跑马灯、Split Text 逐字入场、Number Ticker 数字滚动。组件总数 42。
+- Hero 升级：大标题逐字入场、指标数字滚动、Aurora 极光背景层。
+- 补齐开源工程文件：LICENSE（MIT）、CHANGELOG。
+- 动效组件全部零依赖，CSS 动画优先，reduced-motion 全量降级。
+
+## v0.3.0 · 2026-12-18
+
+- 公司级组件目录：分类切换栏（sticky 毛玻璃胶囊），支持基础 / 3D / 毛玻璃 / 数据 / 反馈单类聚焦。
+- 全组件统一「伪 3D 悬浮」：62% 半透明玻璃面、下方品牌橙光晕、hover 浮起 + 表面实化。
+- 毛玻璃拆为独立分类；排版对齐（卡片高度、间距、字阶）。
+
+## v0.2.0 · 2026-12-18
+
+- 新增 3D 与毛玻璃 9 个组件：WebGL BPU 芯片（Three.js）、Tilt / Flip / Cube / Push / Stack、Glass Metrics / Dock / Sheet。
+- 低码复制：组件级自包含代码模板。
+- 组件总数 35。
+
+## v0.1.0 · 2026-12-18
+
+- 首版：设计令牌源（tokens.css / tokens.json）、antd 5 主题包（light / dark / compact）、26 个基础组件、明暗双主题。
+- 品牌色实测自 d-robotics.cc：主橙 #FF5125、橙黄 #FE7D03、深橙 #F93700。

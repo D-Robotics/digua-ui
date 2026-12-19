@@ -1,0 +1,153 @@
+# Digua UI · 地瓜组件库
+
+面向地瓜机器人训练平台、AI 控制台与集群监控产品的企业级 React 组件库。提供严格 TypeScript 类型、ESM/CJS 构建、设计令牌、antd 5 主题、可访问的基础组件与数据业务组件。
+
+设计方向是「克制的工业工具界面」：Archivo 展示字、Noto Sans SC 正文、暖白/深棕表面与单一地瓜橙强调色。视觉记忆点是状态之间连续、可降级的过渡，而不是装饰性 3D。
+
+## 安装
+
+```bash
+npm install digua-ui antd react react-dom
+# 或：pnpm add digua-ui antd react react-dom
+```
+
+无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
+
+```bash
+npm install ./digua-ui/release/digua-ui-1.0.0.tgz antd react react-dom
+```
+
+源码与问题反馈：https://github.com/D-Robotics/digua-ui
+
+要求：Node.js 20+（仅构建）、React 18/19、antd 5.26+ / 6.x。React 与 antd 是 peer dependencies，不会被打入组件包。
+
+## 快速开始
+
+```tsx
+import { DiguaProvider, Button, Input, DataGrid } from 'digua-ui';
+import 'digua-ui/styles.css';
+
+const columns = [
+  { title: '集群', dataIndex: 'name', key: 'name' },
+  { title: '利用率', dataIndex: 'usage', key: 'usage', render: (value: number) => `${value}%` },
+];
+
+export default function App() {
+  return (
+    <DiguaProvider defaultMode="system">
+      <main style={{ padding: 24 }}>
+        <Input label="集群名称" description="用于控制台展示" />
+        <Button variant="solid">创建集群</Button>
+        <DataGrid
+          rowKey="id"
+          ariaLabel="集群列表"
+          columns={columns}
+          dataSource={[{ id: '1', name: 'RDK-S100', usage: 82 }]}
+        />
+      </main>
+    </DiguaProvider>
+  );
+}
+```
+
+只需要 antd 主题时：
+
+```tsx
+import { ConfigProvider } from 'antd';
+import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/theme';
+
+<ConfigProvider theme={diguaLightTheme}><App /></ConfigProvider>
+```
+
+## 稳定 API
+
+| 分组 | 导出 |
+|---|---|
+| 主题 | `DiguaProvider` / `useDiguaTheme` / `ThemeToggle` / `createDiguaTheme` / 三套 antd 主题 |
+| 基础操作 | `Button` / `CopyButton` / `StatusBadge` |
+| 表单 | `Input` / `PasswordInput` / `TextArea` / `Select` / `Switch` |
+| 数据 | `DataGrid` / `MetricCard` / `Sparkline` / `EmptyState` |
+| 导航与反馈 | `PageHeader` / `Sidebar` / `useFeedback` |
+| antd 适配 | Form、DatePicker、Upload、Modal、Drawer、Tabs、Pagination、List 等复杂组件与对应类型 |
+
+Digua 组件保留 antd 原有属性，并补充统一的标签、错误、空态和加载态。Select 与 DataGrid 保留泛型；DataGrid 直接继承 antd Table 的排序、筛选、固定列、展开行、虚拟滚动和分页能力。
+
+完整属性说明见 [组件 API](docs/components.md)，主题覆盖见 [主题与令牌](docs/theming.md)。
+
+## 主题
+
+```tsx
+<DiguaProvider defaultMode="system" compact>
+  <App />
+</DiguaProvider>
+```
+
+- `mode`：受控 `light | dark | system`。
+- `defaultMode`：非受控初始模式。
+- `compact`：组合 antd 紧凑算法，适合数据密集后台。
+- `syncRoot`：默认同步根节点 `data-theme` 与 `color-scheme`，卸载时恢复原值。
+- `theme`：覆盖 antd Token，不覆盖基础令牌的其他组件配置。
+
+所有自定义组件消费 `--dg-*` CSS 变量；暗色通过 `[data-theme="dark"]` 覆盖语义层。业务代码不应另写品牌色值。
+
+## 开源仓库结构
+
+```text
+digua-ui/
+├── src/                    # 正式 React + TypeScript 包源码
+│   ├── components/         # 品牌组件、Provider、DataGrid、业务组件
+│   ├── antd.ts             # 经审计的 antd 稳定适配层
+│   ├── theme.ts            # 主题算法与 Token 合并
+│   └── styles.css          # 正式包样式，消费 tokens.css
+├── tests/                  # 行为、类型场景与 axe 可访问性测试
+├── tokens/                 # CSS / JSON 设计令牌
+├── theme/diguaTheme.ts     # 旧版独立主题文件，保留兼容
+├── index.html              # 71 个组件与交互的展示门户
+├── scripts/                # 单文件、ZIP、npm 包与 E2E 验证
+├── docs/                   # API、主题与发布文档
+└── .github/workflows/      # CI 与 npm 发布流程
+```
+
+**展示门户中的 71 个组件/交互示例不等于 71 个独立 npm 组件。** 正式包的稳定 API 以 `src/index.ts` 为准；尚未完成完整键盘、读屏和边界验证的展示效果不会进入稳定 API。
+
+## 本地开发
+
+```bash
+npm ci
+npm run typecheck
+npm run test:coverage
+npm run build
+npm pack --dry-run
+```
+
+质量门禁：
+
+- 严格 TypeScript，不允许通过关闭检查绕过错误。
+- Vitest + Testing Library 覆盖实际交互，不只测试快照。
+- axe-core 检查 serious/critical 可访问性违规；真实浏览器 E2E 负责布局、对比度、键盘和 reduced-motion。
+- 覆盖率阈值：语句/行/函数 80%，分支 70%。
+- 构建后实际导入 ESM、require CJS，并检查类型、CSS 和必要导出。
+
+## 展示门户
+
+```bash
+python3 scripts/build.py
+python3 -m http.server 8931 --bind 127.0.0.1
+# 打开 http://127.0.0.1:8931/dist/digua-ui.html
+```
+
+线上地址：https://digua-ai.d-robotics.cc/p/ywold7cloc
+
+展示站本身无第三方 JavaScript 运行时依赖；React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
+
+## 贡献与安全
+
+- [贡献指南](CONTRIBUTING.md)
+- [行为准则](CODE_OF_CONDUCT.md)
+- [安全策略](SECURITY.md)
+- [发布流程](docs/releasing.md)
+- [更新日志](CHANGELOG.md)
+
+## License
+
+MIT © Digua Robotics

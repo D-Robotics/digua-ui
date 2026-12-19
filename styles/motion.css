@@ -1,0 +1,114 @@
+/* ==========================================================================
+   Digua UI · 动效组件（Motion）
+   对标 React Bits / Aceternity / Magic UI 的获奖级招牌组件，全部零依赖：
+   CSS 动画优先，JS 只做坐标与插值，reduced-motion 全量降级。
+   ========================================================================== */
+
+/* ---------- Spotlight Card：鼠标聚光边框 + 玻璃面 ---------- */
+.dg-spotlight {
+  position: relative; padding: 1.5px; border-radius: var(--dg-radius-lg);
+  background: radial-gradient(260px circle at var(--sx, 50%) var(--sy, 0%),
+    rgba(255, 81, 37, 0.65), rgba(254, 125, 3, 0.18) 55%, transparent 75%);
+  transition: background var(--dg-dur-fast);
+}
+.dg-spotlight__inner {
+  border-radius: calc(var(--dg-radius-lg) - 1.5px);
+  background: color-mix(in srgb, var(--dg-color-surface) 86%, transparent);
+  backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  padding: var(--dg-space-5); min-height: 200px;
+}
+.dg-spotlight__inner::after {
+  content: ""; position: absolute; inset: 1.5px; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(300px circle at var(--sx, 50%) var(--sy, 0%),
+    rgba(255, 81, 37, 0.08), transparent 65%);
+}
+
+/* ---------- Border Beam：旋转光束边框 ---------- */
+.dg-beam { position: relative; overflow: hidden; border-radius: var(--dg-radius-lg); }
+.dg-beam::before {
+  content: ""; position: absolute; inset: -60%;
+  background: conic-gradient(transparent 0deg 260deg, var(--dg-orange-6) 310deg, var(--dg-amber-6) 330deg, transparent 360deg);
+  animation: dg-beam-rotate 4.5s linear infinite;
+}
+@keyframes dg-beam-rotate { to { transform: rotate(360deg); } }
+.dg-beam__inner {
+  position: relative; margin: 1.5px; border-radius: calc(var(--dg-radius-lg) - 1.5px);
+  background: color-mix(in srgb, var(--dg-color-surface) 92%, transparent);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  padding: var(--dg-space-5); min-height: 200px;
+}
+.dg-beam--fast::before { animation-duration: 2.4s; }
+
+/* ---------- Magnetic Button：磁吸 ---------- */
+.dg-magnetic {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--dg-space-2);
+  height: 48px; padding: 0 var(--dg-space-6);
+  border: none; border-radius: var(--dg-radius-full); cursor: pointer;
+  font-family: var(--dg-font-body); font-size: var(--dg-text-lg); font-weight: 600;
+  color: #fff; background: var(--dg-gradient-brand);
+  box-shadow: var(--dg-shadow-primary);
+  transition: transform 180ms var(--dg-ease-out), box-shadow var(--dg-dur-fast);
+  will-change: transform;
+}
+.dg-magnetic:hover { box-shadow: 0 10px 28px rgba(255, 81, 37, 0.4); }
+.dg-magnetic:focus-visible { outline: none; box-shadow: var(--dg-focus-ring); }
+
+/* ---------- Number Ticker：数字滚动 ---------- */
+.dg-ticker { font-family: var(--dg-font-mono); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.02em; }
+
+/* ---------- Marquee：无限跑马灯（两侧渐隐，悬停暂停） ---------- */
+.dg-marquee {
+  overflow: hidden; position: relative; padding: var(--dg-space-4) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.dg-marquee__track { display: flex; gap: var(--dg-space-7); width: max-content; animation: dg-marquee 26s linear infinite; }
+.dg-marquee:hover .dg-marquee__track { animation-play-state: paused; }
+@keyframes dg-marquee { to { transform: translateX(-50%); } }
+.dg-marquee__item {
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  font-family: var(--dg-font-display); font-weight: 800; font-size: var(--dg-text-2xl);
+  color: var(--dg-color-muted); letter-spacing: -0.02em;
+}
+.dg-marquee__item i { width: 8px; height: 8px; border-radius: 50%; background: var(--dg-gradient-brand); flex: none; }
+.dg-marquee__item strong { color: var(--dg-color-primary); font-weight: 800; }
+
+/* ---------- Split Text：逐字入场 ---------- */
+.dg-split .char {
+  display: inline-block; opacity: 0; transform: translateY(0.45em) rotate(3deg);
+  animation: dg-char-in 0.6s var(--dg-ease-out) forwards;
+  animation-delay: var(--char-delay, 0ms);
+}
+/* 渐变文字需落在 char 自身背景上（background-clip:text 不跨子元素继承） */
+.dg-split .accent-char {
+  background: var(--dg-gradient-brand);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@keyframes dg-char-in { to { opacity: 1; transform: none; } }
+
+/* ---------- Aurora：极光背景层（Hero 用，极简低透明） ---------- */
+.dg-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 78%); mask-image: radial-gradient(ellipse at center, #000 35%, transparent 78%); }
+.dg-aurora::before, .dg-aurora::after {
+  content: ""; position: absolute; width: 60vw; height: 34vh; border-radius: 50%;
+  filter: blur(70px); opacity: 0.5;
+}
+.dg-aurora::before {
+  top: -12%; right: -8%;
+  background: linear-gradient(100deg, rgba(255, 81, 37, 0.35), rgba(254, 125, 3, 0.22));
+  animation: dg-aurora-a 14s var(--dg-ease-in-out) infinite alternate;
+}
+.dg-aurora::after {
+  bottom: -18%; left: -10%;
+  background: linear-gradient(100deg, rgba(254, 125, 3, 0.22), rgba(249, 55, 0, 0.16));
+  animation: dg-aurora-b 18s var(--dg-ease-in-out) infinite alternate;
+}
+@keyframes dg-aurora-a { to { transform: translate(-8%, 16%) rotate(-8deg) scale(1.15); } }
+@keyframes dg-aurora-b { to { transform: translate(10%, -12%) rotate(6deg) scale(1.1); } }
+
+/* ---------- 降级 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dg-beam::before, .dg-marquee__track, .dg-aurora::before, .dg-aurora::after { animation: none; }
+  .dg-marquee__track { transform: none; }
+  .dg-split .char { opacity: 1; transform: none; animation: none; }
+  .dg-magnetic { transition: none; transform: none !important; }
+}

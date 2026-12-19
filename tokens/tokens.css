@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Digua UI · 设计令牌（Design Tokens）
+   唯一令牌源：所有组件只消费变量，禁止硬编码色值。
+   品牌色实测自 d-robotics.cc：
+     主橙 #FF5125（导航 hover / 当前项 / 链接）
+     橙黄 #FE7D03（轮播控件 hover）
+     深橙 #F93700（品牌渐变起点）
+   暗色主题通过 [data-theme="dark"] 覆盖语义层，组件代码零改动。
+   ========================================================================== */
+
+:root {
+  /* ---- 品牌橙 · 10 档（6 为主色，5=hover，7=active，对齐 antd 梯度约定） ---- */
+  --dg-orange-1:  #FFF2EC;
+  --dg-orange-2:  #FFE2D5;
+  --dg-orange-3:  #FFC4AD;
+  --dg-orange-4:  #FFA184;
+  --dg-orange-5:  #FF7857;
+  --dg-orange-6:  #FF5125;
+  --dg-orange-7:  #D93812;
+  --dg-orange-8:  #B32A0C;
+  --dg-orange-9:  #8C200A;
+  --dg-orange-10: #661706;
+
+  /* ---- 辅助橙黄 · 10 档（数据可视化次色 / 警告 / 渐变终点） ---- */
+  --dg-amber-1:  #FFF7E8;
+  --dg-amber-2:  #FFEACB;
+  --dg-amber-3:  #FFD69E;
+  --dg-amber-4:  #FFBE6B;
+  --dg-amber-5:  #FE9F37;
+  --dg-amber-6:  #FE7D03;
+  --dg-amber-7:  #D95F00;
+  --dg-amber-8:  #B34500;
+  --dg-amber-9:  #8C2F00;
+  --dg-amber-10: #661F00;
+
+  /* ---- 中性暖灰（带橙调，避免纯黑纯白） ---- */
+  --dg-sand-0:   #FFFFFF;
+  --dg-sand-50:  #FAF8F6;
+  --dg-sand-100: #F4F0EC;
+  --dg-sand-200: #EAE3DD;
+  --dg-sand-300: #D9CFC7;
+  --dg-sand-400: #B4A79D;
+  --dg-sand-500: #8D8078;
+  --dg-sand-600: #6B5F58;
+  --dg-sand-700: #4A4039;
+  --dg-sand-800: #2C2521;
+  --dg-sand-900: #1B1512;
+
+  /* ---- 功能色 ---- */
+  --dg-success-1: #EDF8F0;
+  --dg-success-6: #16A34A;
+  --dg-error-1:   #FDF0EF;
+  --dg-error-6:   #E5484D;
+  --dg-info-1:    #EFF4FF;
+  --dg-info-6:    #3B82F6;
+  --dg-warning-1: var(--dg-amber-1);
+  --dg-warning-6: var(--dg-amber-6);
+
+  /* ---- 品牌渐变 ---- */
+  --dg-gradient-brand: linear-gradient(100deg, #F93700 0%, #FF5125 45%, #FE7D03 100%);
+  --dg-gradient-soft:  linear-gradient(100deg, #FFF2EC 0%, #FFF7E8 100%);
+
+  /* ---- 语义层 · 浅色 ---- */
+  --dg-color-primary:        var(--dg-orange-6);
+  --dg-color-primary-hover:  var(--dg-orange-5);
+  --dg-color-primary-active: var(--dg-orange-7);
+  --dg-color-primary-bg:     var(--dg-orange-1);
+  --dg-color-primary-border: var(--dg-orange-3);
+  --dg-color-on-primary:     #FFFFFF;
+
+  --dg-color-bg:         var(--dg-sand-50);
+  --dg-color-surface:    var(--dg-sand-0);
+  --dg-color-elevated:   var(--dg-sand-0);
+  --dg-color-fill:       var(--dg-sand-100);
+  --dg-color-border:     var(--dg-sand-200);
+  --dg-color-border-strong: var(--dg-sand-300);
+  --dg-color-text:       var(--dg-sand-800);
+  --dg-color-text-strong:var(--dg-sand-900);
+  --dg-color-muted:      var(--dg-sand-500);
+  --dg-color-disabled:   var(--dg-sand-400);
+
+  /* ---- 字体 ---- */
+  --dg-font-display: "Archivo", "Noto Sans SC", sans-serif;
+  --dg-font-body:    "Inter Tight", "Noto Sans SC", sans-serif;
+  --dg-font-mono:    "JetBrains Mono", "SFMono-Regular", monospace;
+
+  /* ---- 字阶（1.25 模块化比例） ---- */
+  --dg-text-xs:   12px;
+  --dg-text-sm:   13px;
+  --dg-text-md:   14px;
+  --dg-text-lg:   16px;
+  --dg-text-xl:   20px;
+  --dg-text-2xl:  25px;
+  --dg-text-3xl:  31px;
+  --dg-text-4xl:  39px;
+  --dg-text-5xl:  49px;
+  --dg-text-6xl:  61px;
+
+  /* ---- 间距 ---- */
+  --dg-space-1: 4px;
+  --dg-space-2: 8px;
+  --dg-space-3: 12px;
+  --dg-space-4: 16px;
+  --dg-space-5: 24px;
+  --dg-space-6: 32px;
+  --dg-space-7: 48px;
+  --dg-space-8: 64px;
+  --dg-space-9: 96px;
+
+  /* ---- 圆角 ---- */
+  --dg-radius-sm: 4px;
+  --dg-radius-md: 8px;
+  --dg-radius-lg: 12px;
+  --dg-radius-xl: 20px;
+  --dg-radius-full: 999px;
+
+  /* ---- 阴影（带暖色环境光，非纯黑） ---- */
+  --dg-shadow-1: 0 2px 8px rgba(60, 30, 15, 0.08);
+  --dg-shadow-2: 0 8px 28px rgba(60, 30, 15, 0.12);
+  --dg-shadow-3: 0 24px 64px rgba(60, 30, 15, 0.18);
+  --dg-shadow-primary: 0 6px 16px rgba(255, 81, 37, 0.28);
+
+  /* ---- 动效 ---- */
+  --dg-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dg-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dg-dur-fast: 160ms;
+  --dg-dur-base: 320ms;
+  --dg-dur-slow: 640ms;
+
+  /* ---- 焦点环（2px + 2px 偏移） ---- */
+  --dg-focus-ring: 0 0 0 2px var(--dg-color-bg), 0 0 0 4px var(--dg-color-primary);
+}
+
+/* ---- 语义层 · 暗色（组件不感知，自动继承） ---- */
+[data-theme="dark"] {
+  --dg-orange-1: #3A1A10;
+  --dg-orange-2: #572313;
+  --dg-orange-3: #7A2E15;
+  --dg-orange-5: #FF8A66;
+  --dg-orange-6: #FF6B42;
+  --dg-orange-7: #E04A20;
+
+  --dg-amber-1: #3A2708;
+  --dg-amber-2: #573A0C;
+
+  --dg-success-1: #10301C;
+  --dg-error-1:   #3A1718;
+  --dg-info-1:    #14233F;
+
+  --dg-color-bg:          #141110;
+  --dg-color-surface:     #1E1917;
+  --dg-color-elevated:    #28211D;
+  --dg-color-fill:        #28211D;
+  --dg-color-border:      #3A302A;
+  --dg-color-border-strong: #4E4239;
+  --dg-color-text:        #EDE5DD;
+  --dg-color-text-strong: #FAF6F2;
+  --dg-color-muted:       #A89A8F;
+  --dg-color-disabled:    #6B5F58;
+  --dg-color-primary-bg:  #3A1A10;
+  --dg-color-primary-border: #7A2E15;
+
+  --dg-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.32);
+  --dg-shadow-2: 0 8px 28px rgba(0, 0, 0, 0.42);
+  --dg-shadow-3: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --dg-shadow-primary: 0 6px 16px rgba(255, 81, 37, 0.22);
+}

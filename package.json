@@ -1,0 +1,90 @@
+{
+  "name": "digua-ui",
+  "version": "1.0.0",
+  "description": "Digua Robotics 的企业级 React 组件库：品牌令牌、antd 5 主题、可访问的基础组件与数据业务组件。",
+  "author": "Digua Robotics",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/D-Robotics/digua-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/D-Robotics/digua-ui/issues"
+  },
+  "homepage": "https://digua-ai.d-robotics.cc/p/ywold7cloc",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.cjs",
+  "module": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js",
+      "require": "./lib/index.cjs"
+    },
+    "./theme": {
+      "types": "./lib/theme.d.ts",
+      "import": "./lib/theme.js",
+      "require": "./lib/theme.cjs"
+    },
+    "./styles.css": "./lib/index.css",
+    "./tokens.json": "./tokens/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "tokens/tokens.json",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup && node scripts/verify-package.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "python3 scripts/test_e2e.py",
+    "check": "npm run typecheck && npm run test:coverage && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "peerDependencies": {
+    "antd": ">=5.26 <7",
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20"
+  },
+  "overrides": {
+    "esbuild": "^0.28.2"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.15.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "antd": "^5.26.0",
+    "axe-core": "^4.10.3",
+    "jsdom": "^26.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
+  },
+  "keywords": [
+    "digua",
+    "react",
+    "typescript",
+    "antd",
+    "design-system",
+    "components"
+  ]
+}

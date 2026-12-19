@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Digua UI · 毛玻璃与低码工具
+   保留 Glass Metrics / Dock / Sheet；不再包含旋转模型和 CSS 3D 展示。
+   ========================================================================== */
+
+/* ---------- 流体玻璃卡：色彩随指尖流动 ---------- */
+.dg-glass {
+  position: relative; overflow: hidden; cursor: crosshair;
+  border-radius: var(--dg-radius-lg); border: 1px solid var(--dg-color-border);
+  background: var(--dg-color-surface); isolation: isolate;
+}
+.dg-glass__fluid {
+  position: absolute; inset: -40%; z-index: -1; filter: blur(40px) saturate(1.2);
+  background:
+    radial-gradient(38% 42% at var(--fx, 30%) var(--fy, 40%), var(--fluid-a, #FF5125), transparent 70%),
+    radial-gradient(34% 38% at calc(100% - var(--fx, 30%)) var(--fy, 40%), var(--fluid-b, #FE7D03), transparent 70%),
+    radial-gradient(46% 46% at 50% 110%, var(--fluid-c, #F93700), transparent 72%);
+  opacity: .68; transition: opacity var(--dg-dur-base);
+  animation: dg-fluid-drift 12s var(--dg-ease-in-out) infinite alternate;
+}
+.dg-glass:hover .dg-glass__fluid { opacity: .88; }
+@keyframes dg-fluid-drift { from { transform: rotate(-3deg) scale(1); } to { transform: rotate(4deg) scale(1.08); } }
+.dg-glass__body {
+  padding: var(--dg-space-5); background: color-mix(in srgb, var(--dg-color-surface) 48%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
+}
+.dg-glass__tag { font-family: var(--dg-font-mono); font-size: 10px; letter-spacing: .12em; color: var(--dg-color-text); opacity: .72; }
+.dg-glass__value { font-family: var(--dg-font-mono); font-size: var(--dg-text-4xl); font-weight: 700; color: var(--dg-color-text-strong); line-height: 1.15; }
+.dg-glass__value small { font-size: var(--dg-text-md); font-weight: 400; }
+.dg-glass__delta { font-family: var(--dg-font-mono); font-size: 11px; color: var(--dg-color-text); opacity: .75; }
+
+/* ---------- Glass Dock：macOS magnification ---------- */
+.dg-dock-wrap {
+  padding: var(--dg-space-7) var(--dg-space-5); border-radius: var(--dg-radius-lg);
+  background:
+    radial-gradient(24rem 12rem at 20% 0%, color-mix(in srgb, var(--dg-orange-6) 20%, transparent), transparent 70%),
+    radial-gradient(20rem 12rem at 85% 100%, color-mix(in srgb, var(--dg-amber-6) 18%, transparent), transparent 70%),
+    var(--dg-sand-800);
+  display: flex; justify-content: center;
+}
+[data-theme="dark"] .dg-dock-wrap { background: radial-gradient(24rem 12rem at 20% 0%, rgba(255,81,37,.18), transparent 70%), radial-gradient(20rem 12rem at 85% 100%, rgba(254,125,3,.16), transparent 70%), #0D0A09; }
+.dg-dock {
+  display: flex; align-items: flex-end; gap: 10px; padding: 10px 14px;
+  background: color-mix(in srgb, var(--dg-sand-0) 16%, transparent);
+  border: 1px solid rgba(255,255,255,.22); border-radius: 22px;
+  backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  box-shadow: 0 18px 40px rgba(20,10,5,.3);
+}
+.dg-dock__item {
+  width: 52px; height: 52px; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 14px; color: #fff; position: relative; background: var(--dg-gradient-brand);
+  transform-origin: bottom center; transition: transform 180ms var(--dg-ease-out), margin 180ms var(--dg-ease-out);
+}
+.dg-dock__item:nth-child(2n) { background: linear-gradient(135deg,#4A4039,#2C2521); }
+.dg-dock__item:nth-child(3n) { background: linear-gradient(135deg,#FE9F37,#D95F00); }
+.dg-dock__item svg { width: 24px; height: 24px; }
+.dg-dock__item::after {
+  content: ""; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.85);
+  opacity: 0; transition: opacity var(--dg-dur-fast);
+}
+.dg-dock__item[data-running="true"]::after { opacity: 1; }
+.dg-dock__tip {
+  position: absolute; bottom: calc(100% + 14px); left: 50%; transform: translateX(-50%);
+  padding: 4px 10px; border-radius: 8px; white-space: nowrap;
+  background: rgba(27,21,18,.85); color: #fff; font-size: 11px;
+  backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity var(--dg-dur-fast);
+}
+.dg-dock__item:hover .dg-dock__tip { opacity: 1; }
+
+/* ---------- Glass Sheet：iOS 底部弹层 ---------- */
+.dg-sheet-demo {
+  position: relative; height: 300px; overflow: hidden; border-radius: var(--dg-radius-lg);
+  background:
+    radial-gradient(20rem 14rem at 80% 10%, color-mix(in srgb, var(--dg-amber-6) 30%, transparent), transparent 70%),
+    radial-gradient(22rem 16rem at 10% 90%, color-mix(in srgb, var(--dg-orange-6) 28%, transparent), transparent 70%),
+    var(--dg-sand-100);
+}
+[data-theme="dark"] .dg-sheet-demo { background: radial-gradient(20rem 14rem at 80% 10%, rgba(254,125,3,.22), transparent 70%), radial-gradient(22rem 16rem at 10% 90%, rgba(255,81,37,.2), transparent 70%), #1B1512; }
+.dg-sheet-demo__content { padding: var(--dg-space-5); display: flex; flex-direction: column; gap: 10px; }
+.dg-sheet-demo__content i { display: block; height: 14px; border-radius: 6px; background: color-mix(in srgb, var(--dg-sand-0) 55%, transparent); }
+.dg-sheet-demo__content i:nth-child(2) { width: 82%; }
+.dg-sheet-demo__content i:nth-child(3) { width: 64%; }
+.dg-sheet-demo__content i:nth-child(4) { width: 74%; }
+.dg-sheet {
+  position: absolute; left: 16px; right: 16px; bottom: 16px; padding: var(--dg-space-5);
+  background: color-mix(in srgb, var(--dg-sand-0) 68%, transparent);
+  border: 1px solid rgba(255,255,255,.5); border-radius: var(--dg-radius-xl);
+  backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 24px 60px rgba(60,30,15,.22);
+  transform: translateY(calc(100% + 32px)); transition: transform 320ms var(--dg-ease-out);
+}
+[data-theme="dark"] .dg-sheet { background: rgba(40,33,29,.68); border-color: rgba(255,255,255,.12); }
+.dg-sheet-demo--open .dg-sheet { transform: none; }
+.dg-sheet__grabber { width: 40px; height: 4px; border-radius: 999px; background: var(--dg-sand-300); margin: -6px auto var(--dg-space-3); }
+.dg-sheet__title { font-family: var(--dg-font-display); font-weight: 800; font-size: var(--dg-text-lg); color: var(--dg-color-text-strong); }
+
+/* Glass Token：高度随换行增长，标签与说明各自占列，避免末行溢出。 */
+.dg-glass-token { min-height: 300px; }
+.dg-glass-token .type-row { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: start; gap: var(--dg-space-4); }
+.dg-glass-token .type-row code { width: auto; padding-top: 2px; }
+.dg-glass-token .type-row span { min-width: 0; line-height: 1.65; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .dg-glass-token .type-row { grid-template-columns: 68px minmax(0, 1fr); gap: var(--dg-space-3); }
+}
+
+/* ---------- 低码工具行 ---------- */
+.component-block__actions { margin-left: auto; display: flex; gap: var(--dg-space-2); }
+.dg-code-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: transparent; color: var(--dg-color-muted);
+  border: 1px solid var(--dg-color-border); border-radius: var(--dg-radius-sm);
+  font-family: var(--dg-font-mono); font-size: 11px; padding: 4px 10px; cursor: pointer;
+  transition: color var(--dg-dur-fast), border-color var(--dg-dur-fast);
+}
+.dg-code-toggle:hover { color: var(--dg-color-primary); border-color: var(--dg-color-primary); }
+.dg-subhead { display: flex; align-items: baseline; gap: var(--dg-space-3); margin: var(--dg-space-6) 0 var(--dg-space-4); }
+.dg-subhead h3 { font-size: var(--dg-text-xl); font-weight: 800; }
+.dg-subhead span { font-size: var(--dg-text-xs); color: var(--dg-color-muted); font-family: var(--dg-font-mono); }
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-glass__fluid { animation: none; }
+  .dg-sheet, .dg-dock__item { transition: none; }
+}

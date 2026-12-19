@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""构建 Digua UI 单文件发行版与完整源码 ZIP。"""
+from __future__ import annotations
+
+import base64
+from pathlib import Path
+import re
+import subprocess
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+VERSION = "1.0.0"
+SOURCE_FILES = [
+    "index.html",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    "SECURITY.md",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsup.config.ts",
+    "vitest.config.ts",
+    ".gitignore",
+    "tokens/tokens.css",
+    "tokens/tokens.json",
+    "theme/diguaTheme.ts",
+    "styles/base.css",
+    "styles/components.css",
+    "styles/3d.css",
+    "styles/motion.css",
+    "styles/extended.css",
+    "styles/advanced.css",
+    "styles/premium.css",
+    "scripts/main.js",
+    "scripts/premium.js",
+    "scripts/build.py",
+    "scripts/test_e2e.py",
+    "scripts/verify-package.mjs",
+]
+SOURCE_DIRS = ["src", "tests", "docs", ".github"]
+
+
+def build() -> None:
+    if not DIST.exists():
+        DIST.mkdir()
+    subprocess.run(["npm", "run", "build"], cwd=ROOT, check=True)
+    subprocess.run(
+        ["npm", "pack", "--pack-destination", str(DIST)],
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    npm_archive = DIST / f"digua-ui-{VERSION}.tgz"
+    if not npm_archive.is_file():
+        raise FileNotFoundError(npm_archive)
+    archive = DIST / f"digua-ui-v{VERSION}.zip"
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
+        for relative in SOURCE_FILES:
+            path = ROOT / relative
+            if not path.is_file():
+                raise FileNotFoundError(path)
+            bundle.write(path, arcname=f"digua-ui/{relative}")
+        for directory in SOURCE_DIRS:
+            for path in sorted((ROOT / directory).rglob("*")):
+                if path.is_file():
+                    relative = path.relative_to(ROOT).as_posix()
+                    bundle.write(path, arcname=f"digua-ui/{relative}")
+        bundle.write(npm_archive, arcname=f"digua-ui/release/{npm_archive.name}")
+
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    for relative in re.findall(r'<link rel="stylesheet" href="([^"]+)">', html):
+        if not relative.startswith("./"):
+            continue
+        css = (ROOT / relative.removeprefix("./")).read_text(encoding="utf-8")
+        html = html.replace(
+            f'<link rel="stylesheet" href="{relative}">',
+            f"<style>\n/* {relative} */\n{css}\n</style>",
+        )
+    html = html.replace(
+        '<script src="./scripts/main.js"></script>',
+        "<script>\n"
+        + (ROOT / "scripts/main.js").read_text(encoding="utf-8")
+        + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="./scripts/premium.js"></script>',
+        "<script>\n"
+        + (ROOT / "scripts/premium.js").read_text(encoding="utf-8")
+        + "\n</script>",
+    )
+    encoded = base64.b64encode(archive.read_bytes()).decode("ascii")
+    html = html.replace(
+        '<script type="application/octet-stream" id="diguaPackage">__DIGUA_PACKAGE_BASE64__</script>',
+        f'<script type="application/octet-stream" id="diguaPackage">{encoded}</script>',
+    )
+    output = DIST / "digua-ui.html"
+    output.write_text(html, encoding="utf-8")
+    print(f"Built {output} ({output.stat().st_size:,} bytes)")
+    print(f"Built {archive} ({archive.stat().st_size:,} bytes)")
+
+
+if __name__ == "__main__":
+    build()

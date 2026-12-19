@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digua UI · 地瓜组件库</title>
+<meta name="description" content="Digua UI — 地瓜品牌的企业级低码组件库：71 个精选组件、9 大分类、连续性空间交互与苹果风毛玻璃，零运行时依赖，与 React 18 + antd 5 开箱即用。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens/tokens.css">
+<link rel="stylesheet" href="./styles/base.css">
+<link rel="stylesheet" href="./styles/components.css">
+<link rel="stylesheet" href="./styles/3d.css">
+<link rel="stylesheet" href="./styles/motion.css">
+<link rel="stylesheet" href="./styles/extended.css">
+<link rel="stylesheet" href="./styles/advanced.css">
+<link rel="stylesheet" href="./styles/premium.css">
+</head>
+<body class="atmosphere grain">
+
+<!-- 图标 sprite（Lucide 风格，仅承担信息含义） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="dg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F93700"/><stop offset="55%" stop-color="#FF5125"/><stop offset="100%" stop-color="#FE7D03"/>
+    </linearGradient>
+    <symbol id="dg-brand-mark" viewBox="0 0 32 32"><path d="M10 4h5a11 11 0 0 1 0 22h-5z" fill="url(#dg-grad)"/><rect x="3" y="4" width="6" height="24" rx="3" fill="url(#dg-grad)"/><circle cx="26" cy="9" r="4" fill="#FE7D03"/></symbol>
+  </defs>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-x-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13 5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 13h6a3 3 0 0 0 6 0h6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Digua UI 首页">
+    <svg class="brand__logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h5a11 11 0 0 1 0 22h-5z" fill="url(#dg-grad)"/><rect x="3" y="4" width="6" height="24" rx="3" fill="url(#dg-grad)"/><circle cx="26" cy="9" r="4" fill="#FE7D03"/></svg>
+    <span class="brand__name">Digua<em>UI</em></span>
+  </a>
+  <nav class="topbar__nav" aria-label="主导航">
+    <a href="#palette">品牌色板</a>
+    <a href="#tokens">设计令牌</a>
+    <a href="#library">组件库</a>
+    <a href="#guide">接入指南</a>
+  </nav>
+  <div class="topbar__right">
+    <span class="version-pill">v1.0.0</span>
+    <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
+      <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
+      <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="page" id="top">
+
+  <!-- ============ Hero ============ -->
+  <section class="hero" style="position:relative">
+    <div class="dg-aurora" aria-hidden="true"></div>
+    <div>
+      <span class="hero__eyebrow reveal">DIGUA DESIGN SYSTEM · 橙色令牌源</span>
+      <h1 class="hero__title dg-split" id="heroTitle">一个橙色，<br>统一地瓜<span class="accent">全线产品</span>。</h1>
+      <p class="hero__sub reveal" data-delay="2">Digua UI 是地瓜品牌的企业级 React 组件库与设计系统。正式包提供 TypeScript、ESM/CJS、antd 5 主题和质量门禁；门户保留 71 个精选组件、9 大分类的零依赖交互示例。</p>
+      <div class="hero__actions reveal" data-delay="3">
+        <a class="dg-btn dg-btn--primary dg-btn--lg" href="#basic">浏览组件 <svg width="16" height="16"><use href="#i-arrow"/></svg></a>
+        <a class="dg-btn dg-btn--default dg-btn--lg" href="#guide">接入指南</a>
+      </div>
+      <div class="hero__metrics reveal" data-delay="4">
+        <div class="hero__metric"><div class="num"><em class="dg-ticker" data-ticker="71">0</em></div><div class="label">低码组件</div></div>
+        <div class="hero__metric"><div class="num"><span class="dg-ticker" data-ticker="10">0</span><em>档</em></div><div class="label">品牌橙色板</div></div>
+        <div class="hero__metric"><div class="num"><em class="dg-ticker" data-ticker="2">0</em></div><div class="label">明暗双主题</div></div>
+        <div class="hero__metric"><div class="num"><em class="dg-ticker" data-ticker="1">0</em></div><div class="label">令牌唯一源</div></div>
+      </div>
+    </div>
+    <div class="hero__preview reveal" data-delay="2">
+      <div class="preview-card" aria-label="trainer 集群监控面板预览">
+        <div class="preview-card__bar"><i></i><i></i><i></i><span>trainer / d-cloud · 集群监控</span></div>
+        <div class="preview-card__body">
+          <div class="preview-stat preview-stat--accent"><div class="k">集群利用率</div><div class="v">87.4<small>%</small></div></div>
+          <div class="preview-stat"><div class="k">在训任务</div><div class="v">128<small>个</small></div></div>
+          <div class="preview-bars" aria-hidden="true">
+            <i style="height:32%"></i><i style="height:48%"></i><i class="hot" style="height:66%"></i><i style="height:42%"></i><i class="hot" style="height:88%"></i><i class="hot" style="height:74%"></i><i style="height:56%"></i><i style="height:38%"></i><i class="hot" style="height:92%"></i><i style="height:60%"></i><i style="height:46%"></i><i style="height:70%"></i>
+          </div>
+          <div class="preview-card__foot"><span>RDK S100 × 32 节点</span><span>BPU 5–128 TOPS</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 品牌色板 ============ -->
+  <section class="section" id="palette">
+    <div class="section__head reveal">
+      <span class="section__index">01</span>
+      <h2 class="section__title">品牌色板</h2>
+      <p class="section__desc">主橙 #FF5125 与橙黄 #FE7D03 实测自地瓜官网样式；点击任意色块复制 Hex。</p>
+    </div>
+    <div class="palette reveal">
+      <div class="palette__head"><span class="palette__name">Digua Orange</span><span class="palette__note">主色 · 6 为主 / 5 hover / 7 active</span></div>
+      <div class="swatches" id="swatchesOrange"></div>
+    </div>
+    <div class="palette reveal">
+      <div class="palette__head"><span class="palette__name">Digua Amber</span><span class="palette__note">辅助 · 警告 / 图表次色 / 渐变终点</span></div>
+      <div class="swatches" id="swatchesAmber"></div>
+    </div>
+    <div class="palette reveal">
+      <div class="palette__head"><span class="palette__name">Warm Sand</span><span class="palette__note">中性暖灰 · 拒绝纯黑纯白</span></div>
+      <div class="swatches" id="swatchesSand"></div>
+    </div>
+    <div class="semantic-grid reveal" id="semanticGrid"></div>
+  </section>
+
+  <!-- ============ 02 设计令牌 ============ -->
+  <section class="section" id="tokens">
+    <div class="section__head reveal">
+      <span class="section__index">02</span>
+      <h2 class="section__title">设计令牌</h2>
+      <p class="section__desc">字阶 1.25 模块化比例；阴影带暖色环境光；动效统一 160 / 320 / 640ms 三档。</p>
+    </div>
+    <div class="token-grid">
+      <div class="dg-card token-panel reveal">
+        <h3>字阶 · Type Scale</h3>
+        <div class="type-row"><code>--dg-text-4xl · 39</code><span style="font-size:39px;font-family:var(--dg-font-display);font-weight:800;letter-spacing:-0.02em">机器人智能进化</span></div>
+        <div class="type-row"><code>--dg-text-3xl · 31</code><span style="font-size:31px;font-family:var(--dg-font-display);font-weight:700">机器人智能进化</span></div>
+        <div class="type-row"><code>--dg-text-2xl · 25</code><span style="font-size:25px;font-weight:600">机器人智能进化</span></div>
+        <div class="type-row"><code>--dg-text-xl · 20</code><span style="font-size:20px;font-weight:500">机器人智能进化</span></div>
+        <div class="type-row"><code>--dg-text-md · 14</code><span style="font-size:14px">正文 14px / 行高 1.7 · 数据用等宽数字 tabular-nums</span></div>
+        <div class="type-row"><code>--dg-text-xs · 12</code><span style="font-size:12px;color:var(--dg-color-muted)">辅助说明文字 12px · Muted</span></div>
+      </div>
+      <div>
+        <div class="dg-card token-panel reveal" data-delay="1">
+          <h3>圆角 · Radius</h3>
+          <div class="radius-row">
+            <div class="radius-demo"><i style="border-radius:4px"></i>sm · 4</div>
+            <div class="radius-demo"><i style="border-radius:8px"></i>md · 8</div>
+            <div class="radius-demo"><i style="border-radius:12px"></i>lg · 12</div>
+            <div class="radius-demo"><i style="border-radius:20px"></i>xl · 20</div>
+            <div class="radius-demo"><i style="border-radius:999px"></i>full</div>
+          </div>
+        </div>
+        <div class="dg-card token-panel reveal" data-delay="2" style="margin-top:var(--dg-space-5)">
+          <h3>阴影 · Elevation（悬停演示动效时长）</h3>
+          <div class="motion-row">
+            <div class="motion-demo" data-ease="fast"><div class="track"><div class="ball"></div></div><code>fast · 160ms</code></div>
+            <div class="motion-demo" data-ease="base"><div class="track"><div class="ball"></div></div><code>base · 320ms</code></div>
+            <div class="motion-demo" data-ease="slow"><div class="track"><div class="ball"></div></div><code>slow · 640ms</code></div>
+          </div>
+          <div class="shadow-row" style="margin-top:var(--dg-space-5)">
+            <div class="shadow-demo"><i style="box-shadow:var(--dg-shadow-1)"></i>shadow-1 · 2px</div>
+            <div class="shadow-demo"><i style="box-shadow:var(--dg-shadow-2)"></i>shadow-2 · 8px</div>
+            <div class="shadow-demo"><i style="box-shadow:var(--dg-shadow-3)"></i>shadow-3 · 24px</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 组件分类切换（sticky，独立于各组件区） ============ -->
+  <div class="catbar-wrap" id="library">
+    <div class="catbar" role="group" aria-label="组件分类切换">
+      <button class="catbar__item" data-cat="all" aria-pressed="true">全部</button>
+      <button class="catbar__item" data-cat="basic" aria-pressed="false">基础</button>
+      <button class="catbar__item" data-cat="form" aria-pressed="false">表单</button>
+      <button class="catbar__item" data-cat="layout" aria-pressed="false">布局</button>
+      <button class="catbar__item" data-cat="spatial" aria-pressed="false">空间</button>
+      <button class="catbar__item" data-cat="glass" aria-pressed="false">玻璃</button>
+      <button class="catbar__item" data-cat="motion" aria-pressed="false">动效</button>
+      <button class="catbar__item" data-cat="data" aria-pressed="false">数据</button>
+      <button class="catbar__item" data-cat="feedback" aria-pressed="false">反馈</button>
+      <button class="catbar__item" data-cat="blocks" aria-pressed="false">业务区块</button>
+      <span class="catbar__count" id="catCount">71 个组件</span>
+    </div>
+  </div>
+
+  <!-- ============ 03 基础组件 ============ -->
+  <section class="section" id="basic" data-cat="basic">
+    <div class="section__head reveal">
+      <span class="section__index">03</span>
+      <h2 class="section__title">基础组件</h2>
+      <p class="section__desc">全部可交互；状态覆盖默认 / 悬停 / 按下 / 聚焦 / 禁用 / 加载。</p>
+    </div>
+
+    <!-- Button -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Button 按钮</h3><span class="component-block__api">.dg-btn · 6 变体 × 3 尺寸</span></div>
+      <div class="component-block__body">
+        <div class="demo-row"><span class="demo-label">variant</span>
+          <button class="dg-btn dg-btn--primary">主要按钮</button>
+          <button class="dg-btn dg-btn--default">次要按钮</button>
+          <button class="dg-btn dg-btn--dashed">虚线按钮</button>
+          <button class="dg-btn dg-btn--text">文字按钮</button>
+          <button class="dg-btn dg-btn--link">链接按钮</button>
+          <button class="dg-btn dg-btn--danger">危险操作</button>
+        </div>
+        <div class="demo-row"><span class="demo-label">size</span>
+          <button class="dg-btn dg-btn--primary dg-btn--sm">小 28px</button>
+          <button class="dg-btn dg-btn--primary">中 36px</button>
+          <button class="dg-btn dg-btn--primary dg-btn--lg">大 44px</button>
+        </div>
+        <div class="demo-row"><span class="demo-label">state</span>
+          <button class="dg-btn dg-btn--primary" disabled>禁用</button>
+          <button class="dg-btn dg-btn--primary" id="loadingDemo">点击模拟加载</button>
+          <button class="dg-btn dg-btn--default" disabled>禁用次要</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tag / Badge -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Tag 标签 / Badge 徽标</h3><span class="component-block__api">.dg-tag · .dg-badge</span></div>
+      <div class="component-block__body">
+        <div class="demo-row"><span class="demo-label">tag</span>
+          <span class="dg-tag dg-tag--orange"><i class="dg-tag__dot"></i>训练中</span>
+          <span class="dg-tag dg-tag--amber">排队中</span>
+          <span class="dg-tag dg-tag--green"><i class="dg-tag__dot"></i>已完成</span>
+          <span class="dg-tag dg-tag--red">失败</span>
+          <span class="dg-tag dg-tag--blue">评估中</span>
+          <span class="dg-tag dg-tag--neutral">已归档</span>
+          <span class="dg-tag dg-tag--solid">NEW</span>
+        </div>
+        <div class="demo-row"><span class="demo-label">badge</span>
+          <span class="dg-badge"><button class="dg-btn dg-btn--default dg-btn--sm">任务通知</button><span class="dg-badge__count">12</span></span>
+          <span class="dg-badge"><button class="dg-btn dg-btn--default dg-btn--sm">集群告警</button><span class="dg-badge__dot"></span></span>
+          <span class="dg-badge"><span class="dg-avatar">地</span><span class="dg-badge__count">3</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Segmented / Tooltip / Divider / Dropdown / BackTop -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">通用小组件</h3><span class="component-block__api">Segmented · Tooltip · Divider · Dropdown · BackTop</span></div>
+      <div class="component-block__body">
+        <div class="demo-row"><span class="demo-label">segmented</span>
+          <div class="dg-segmented" id="demoSegmented">
+            <button class="dg-segmented__item" aria-pressed="true">日视图</button>
+            <button class="dg-segmented__item" aria-pressed="false">周视图</button>
+            <button class="dg-segmented__item" aria-pressed="false">月视图</button>
+          </div>
+          <span class="dg-tooltip"><button class="dg-btn dg-btn--default dg-btn--sm">悬停看 Tooltip</button><span class="dg-tooltip__content" role="tooltip">提示内容 · 支持键盘聚焦触发</span></span>
+        </div>
+        <div class="demo-row"><span class="demo-label">dropdown</span>
+          <div class="dg-dropdown" id="demoDropdown">
+            <button class="dg-btn dg-btn--default" id="dropdownTrigger">任务操作 <svg width="13" height="13"><use href="#i-chevron"/></svg></button>
+            <div class="dg-dropdown__menu">
+              <button class="dg-dropdown__item" data-act="复制任务 ID">复制任务 ID</button>
+              <button class="dg-dropdown__item" data-act="克隆任务">克隆任务</button>
+              <button class="dg-dropdown__item" data-act="导出日志">导出日志</button>
+              <button class="dg-dropdown__item dg-dropdown__item--danger" data-act="终止任务">终止任务</button>
+            </div>
+          </div>
+        </div>
+        <div class="demo-row" style="display:block"><span class="demo-label">divider</span><div class="dg-divider">训练配置</div><p style="font-size:var(--dg-text-sm);color:var(--dg-color-muted)">Divider 分割线用于内容分组；BackTop 回到顶部按钮在页面滚动超过 400px 后出现于右下角。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 表单输入 ============ -->
+  <section class="section" id="form" data-cat="form">
+    <div class="section__head reveal">
+      <span class="section__index">04</span>
+      <h2 class="section__title">表单输入</h2>
+      <p class="section__desc">完整表单家族：输入 / 校验 / 数字 / 密码 / 验证码 / 日期 / 级联 / 上传 / 评分。</p>
+    </div>
+    <!-- Input -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Input 输入 / Select 选择</h3><span class="component-block__api">.dg-input · .dg-select</span></div>
+      <div class="component-block__body">
+        <div class="demo-grid demo-grid--3">
+          <div class="dg-field"><label class="dg-field__label" for="demoTask">任务名称</label><input class="dg-input" id="demoTask" placeholder="例如：yolo-world-finetune"></div>
+          <div class="dg-field"><label class="dg-field__label" for="demoSearch">搜索数据集</label><div class="dg-input-wrap"><svg width="15" height="15"><use href="#i-search"/></svg><input class="dg-input" id="demoSearch" placeholder="输入关键词…"></div></div>
+          <div class="dg-field"><label class="dg-field__label" for="demoSelect">开发套件</label>
+            <div class="dg-select" id="demoSelect">
+              <button class="dg-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span class="dg-select__value">RDK X5</span><svg class="dg-select__arrow" width="14" height="14"><use href="#i-chevron"/></svg></button>
+              <ul class="dg-select__menu" role="listbox">
+                <li class="dg-select__option" role="option" aria-selected="false">RDK X3 · 5 TOPS</li>
+                <li class="dg-select__option" role="option" aria-selected="true">RDK X5</li>
+                <li class="dg-select__option" role="option" aria-selected="false">RDK Ultra</li>
+                <li class="dg-select__option" role="option" aria-selected="false">RDK S100 · 80+ TOPS</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="demo-grid" style="margin-top:var(--dg-space-4)">
+          <div class="dg-field"><label class="dg-field__label" for="demoErr">校验错误态</label><input class="dg-input dg-input--error" id="demoErr" value="非法字符 ##"><span class="dg-field__hint dg-field__hint--error">任务名仅支持小写字母、数字与连字符。</span></div>
+          <div class="dg-field"><label class="dg-field__label" for="demoArea">训练备注</label><textarea class="dg-textarea" id="demoArea" placeholder="记录超参调整原因…"></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Switch / Checkbox / Radio / Slider -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">选择控件</h3><span class="component-block__api">.dg-switch · .dg-check · .dg-slider</span></div>
+      <div class="component-block__body">
+        <div class="demo-row"><span class="demo-label">switch</span>
+          <button class="dg-switch" role="switch" aria-checked="true" aria-label="自动混合精度"></button><span style="font-size:var(--dg-text-sm)">自动混合精度</span>
+          <button class="dg-switch" role="switch" aria-checked="false" aria-label="断点续训"></button><span style="font-size:var(--dg-text-sm)">断点续训</span>
+          <button class="dg-switch" role="switch" aria-checked="true" disabled aria-label="禁用开关"></button><span style="font-size:var(--dg-text-sm);color:var(--dg-color-muted)">禁用</span>
+        </div>
+        <div class="demo-row"><span class="demo-label">checkbox</span>
+          <label class="dg-check"><input type="checkbox" checked><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span>数据增强</label>
+          <label class="dg-check"><input type="checkbox"><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span>标签平滑</label>
+          <label class="dg-check"><input type="checkbox" checked><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span>EMA 权重</label>
+        </div>
+        <div class="demo-row"><span class="demo-label">radio</span>
+          <label class="dg-check dg-check--radio"><input type="radio" name="prec" checked><span class="dg-check__box"></span>FP16</label>
+          <label class="dg-check dg-check--radio"><input type="radio" name="prec"><span class="dg-check__box"></span>BF16</label>
+          <label class="dg-check dg-check--radio"><input type="radio" name="prec"><span class="dg-check__box"></span>INT8</label>
+        </div>
+        <div class="demo-row"><span class="demo-label">slider</span>
+          <input type="range" class="dg-slider" id="demoSlider" min="0" max="100" value="64" style="max-width:320px" aria-label="训练进度演示">
+          <span class="dg-slider-value" id="sliderValue">64 / 100</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form 表单（提交校验） -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Form 表单</h3><span class="component-block__api">必填校验 · 错误提示 · 提交反馈</span></div>
+      <div class="component-block__body">
+        <form class="dg-form" id="demoForm" novalidate>
+          <div class="dg-form__item"><label class="dg-field__label dg-form__required" for="formName">任务名称</label><input class="dg-input" id="formName" placeholder="小写字母、数字与连字符"><span class="dg-field__hint dg-field__hint--error" id="formNameErr" hidden>请输入任务名称（至少 3 个字符）。</span></div>
+          <div class="dg-form__item"><label class="dg-field__label dg-form__required" for="formMail">通知邮箱</label><input class="dg-input" id="formMail" type="email" placeholder="name@d-robotics.cc"><span class="dg-field__hint dg-field__hint--error" id="formMailErr" hidden>请输入合法的邮箱地址。</span></div>
+          <div class="dg-form__item"><label class="dg-field__label" for="formEpoch">训练轮次</label>
+            <div class="dg-number"><button type="button" class="dg-number__btn" data-step="-1" aria-label="减少">−</button><input class="dg-input" id="formEpoch" value="100" inputmode="numeric" aria-label="训练轮次"><button type="button" class="dg-number__btn" data-step="1" aria-label="增加">+</button><span class="dg-field__hint">InputNumber · 1–1000</span></div>
+          </div>
+          <div class="dg-form__actions"><button class="dg-btn dg-btn--primary" type="submit">提交任务</button><button class="dg-btn dg-btn--text" type="reset">重置</button></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Password / OTP -->
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Password 密码输入</h3><span class="component-block__api">可见性切换</span></div>
+        <div class="component-block__body">
+          <div class="dg-field"><label class="dg-field__label" for="demoPwd">访问密钥</label><div class="dg-password"><input class="dg-input" id="demoPwd" type="password" value="digua-bpu-2026"><button class="dg-password__eye" id="pwdEye" aria-label="显示密码"><svg width="16" height="16"><use href="#i-search"/></svg></button></div></div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">OTP 验证码</h3><span class="component-block__api">自动跳格 · 支持粘贴</span></div>
+        <div class="component-block__body">
+          <div class="dg-otp" id="demoOtp">
+            <input type="text" maxlength="1" inputmode="numeric" aria-label="第1位"><input type="text" maxlength="1" inputmode="numeric" aria-label="第2位"><input type="text" maxlength="1" inputmode="numeric" aria-label="第3位"><input type="text" maxlength="1" inputmode="numeric" aria-label="第4位"><input type="text" maxlength="1" inputmode="numeric" aria-label="第5位"><input type="text" maxlength="1" inputmode="numeric" aria-label="第6位">
+          </div>
+          <p class="dg-field__hint" style="margin-top:10px">输入自动前进，退格自动回退，粘贴自动拆分。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- AutoComplete / Cascader -->
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">AutoComplete 搜索建议</h3><span class="component-block__api">输入过滤</span></div>
+        <div class="component-block__body">
+          <div class="dg-auto" id="demoAuto">
+            <input class="dg-input" id="autoInput" placeholder="输入数据集名称，如 keypoint" autocomplete="off">
+            <div class="dg-auto__menu" id="autoMenu"></div>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Cascader 级联选择</h3><span class="component-block__api">集群 → 节点</span></div>
+        <div class="component-block__body">
+          <div class="dg-cascader">
+            <div class="dg-select" id="cascCluster">
+              <button class="dg-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span class="dg-select__value">S100 集群</span><svg class="dg-select__arrow" width="14" height="14"><use href="#i-chevron"/></svg></button>
+              <ul class="dg-select__menu" role="listbox"><li class="dg-select__option" role="option" aria-selected="true">S100 集群</li><li class="dg-select__option" role="option" aria-selected="false">X5 集群</li><li class="dg-select__option" role="option" aria-selected="false">X3 集群</li></ul>
+            </div>
+            <div class="dg-select" id="cascNode">
+              <button class="dg-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span class="dg-select__value">node-a01</span><svg class="dg-select__arrow" width="14" height="14"><use href="#i-chevron"/></svg></button>
+              <ul class="dg-select__menu" role="listbox" id="cascNodeMenu"><li class="dg-select__option" role="option" aria-selected="true">node-a01</li><li class="dg-select__option" role="option" aria-selected="false">node-a02</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DatePicker / Upload / Rate -->
+    <div class="demo-grid demo-grid--3">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">DatePicker 日期选择</h3></div>
+        <div class="component-block__body">
+          <div class="dg-date" id="demoDate">
+            <input class="dg-input" id="dateInput" placeholder="选择训练日期" readonly value="2026-12-18" style="cursor:pointer">
+            <div class="dg-date__panel">
+              <div class="dg-date__head"><span>2026 年 12 月</span><span class="dg-field__hint">今天已选</span></div>
+              <div class="dg-date__grid" id="dateGrid"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Upload 上传</h3><span class="component-block__api">拖拽高亮</span></div>
+        <div class="component-block__body">
+          <label class="dg-upload" id="demoUpload">
+            <svg class="dg-upload__icon" width="28" height="28"><use href="#i-inbox"/></svg>
+            <span><strong>点击或拖拽</strong>上传数据集压缩包</span>
+            <span class="dg-field__hint">支持 .zip / .tar.gz，单文件 ≤ 2 GB</span>
+            <input type="file" id="uploadInput">
+          </label>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="2">
+        <div class="component-block__head"><h3 class="component-block__title">Rate 评分</h3><span class="component-block__api">点击打分</span></div>
+        <div class="component-block__body">
+          <div class="dg-rate" id="demoRate"></div>
+          <p class="dg-field__hint" style="margin-top:10px">模型效果评分：<span class="dg-slider-value" id="rateValue">4 / 5</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 导航布局 ============ -->
+  <section class="section" id="layout" data-cat="layout">
+    <div class="section__head reveal">
+      <span class="section__index">05</span>
+      <h2 class="section__title">导航布局</h2>
+      <p class="section__desc">侧边栏 / 页头 / 24 栅格 / 选项卡 / 面包屑 / 分页 / 步骤条 / 时间轴。</p>
+    </div>
+
+    <!-- Sidebar 侧边栏 -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Sidebar 侧边栏</h3><span class="component-block__api">分组菜单 · 可折叠 · 当前高亮</span></div>
+      <div class="dg-layout-demo">
+        <aside class="dg-sidebar" id="demoSidebar">
+          <div class="dg-sidebar__brand"><svg width="18" height="18" viewBox="0 0 32 32"><path d="M10 4h5a11 11 0 0 1 0 22h-5z" fill="#FF5125"/><rect x="3" y="4" width="6" height="24" rx="3" fill="#FF5125"/><circle cx="26" cy="9" r="4" fill="#FE7D03"/></svg><span>Digua</span></div>
+          <div class="dg-sidebar__group">训练</div>
+          <button class="dg-sidebar__item" aria-current="page"><svg width="15" height="15"><use href="#i-arrow"/></svg><span class="dg-sidebar__text">任务管理</span></button>
+          <button class="dg-sidebar__item"><svg width="15" height="15"><use href="#i-inbox"/></svg><span class="dg-sidebar__text">数据集</span></button>
+          <button class="dg-sidebar__item"><svg width="15" height="15"><use href="#i-check-c"/></svg><span class="dg-sidebar__text">评估中心</span></button>
+          <div class="dg-sidebar__group">集群</div>
+          <button class="dg-sidebar__item"><svg width="15" height="15"><use href="#i-search"/></svg><span class="dg-sidebar__text">节点监控</span></button>
+          <button class="dg-sidebar__item"><svg width="15" height="15"><use href="#i-warn"/></svg><span class="dg-sidebar__text">告警</span></button>
+          <div class="dg-sidebar__foot"><button class="dg-btn dg-btn--default dg-btn--sm" id="sidebarToggle">折叠</button></div>
+        </aside>
+        <div class="dg-layout-main">
+          <div class="dg-pageheader" style="padding-top:0"><div><div class="dg-pageheader__title">任务管理</div><div class="dg-pageheader__sub">共 128 个在训任务 · 集群利用率 87.4%</div></div><div class="dg-pageheader__actions"><button class="dg-btn dg-btn--default dg-btn--sm">导出</button><button class="dg-btn dg-btn--primary dg-btn--sm">新建任务</button></div></div>
+          <div class="dg-progress" style="margin-top:var(--dg-space-4)"><div class="dg-progress__meta"><span>今日训练资源消耗</span><span>72%</span></div><div class="dg-progress__track"><div class="dg-progress__bar" style="width:72%"></div></div></div>
+          <p style="margin-top:var(--dg-space-5);font-size:var(--dg-text-sm);color:var(--dg-color-muted)">左侧为可折叠分组侧边栏，点击「折叠」查看 56px 图标态；上方为 PageHeader 页头组件（标题 + 副标题 + 操作区）。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid 栅格 -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Grid 24 栅格</h3><span class="component-block__api">24 / 12 / 8 / 6 分栏</span></div>
+      <div class="component-block__body">
+        <div class="dg-grid"><i style="grid-column:span 24"></i></div>
+        <div class="dg-grid" style="margin-top:8px"><i style="grid-column:span 12"></i><i style="grid-column:span 12"></i></div>
+        <div class="dg-grid" style="margin-top:8px"><i style="grid-column:span 8"></i><i style="grid-column:span 8"></i><i style="grid-column:span 8"></i></div>
+        <div class="dg-grid" style="margin-top:8px"><i style="grid-column:span 6"></i><i style="grid-column:span 6"></i><i style="grid-column:span 6"></i><i style="grid-column:span 6"></i></div>
+      </div>
+    </div>
+
+    <!-- Steps / Timeline -->
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Steps 步骤条</h3><span class="component-block__api">点击推进</span></div>
+        <div class="component-block__body">
+          <div class="dg-steps" id="demoSteps">
+            <button class="dg-steps__item" data-state="done"><span class="dg-steps__num">✓</span>数据准备</button><span class="dg-steps__line"></span>
+            <button class="dg-steps__item" data-state="current"><span class="dg-steps__num">2</span>训练中</button><span class="dg-steps__line"></span>
+            <button class="dg-steps__item" data-state="wait"><span class="dg-steps__num">3</span>评估</button><span class="dg-steps__line"></span>
+            <button class="dg-steps__item" data-state="wait"><span class="dg-steps__num">4</span>发布</button>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Timeline 时间轴</h3></div>
+        <div class="component-block__body">
+          <div class="dg-timeline">
+            <div class="dg-timeline__item dg-timeline__item--brand">任务提交，进入调度队列<div class="dg-timeline__time">2026-12-18 14:02</div></div>
+            <div class="dg-timeline__item">数据校验通过，开始训练<div class="dg-timeline__time">2026-12-18 14:09</div></div>
+            <div class="dg-timeline__item">epoch 64/100 · mAP 0.872<div class="dg-timeline__time">2026-12-18 20:31</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs / Breadcrumb / Pagination -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">导航组件</h3><span class="component-block__api">.dg-tabs · .dg-pagination</span></div>
+      <div class="component-block__body">
+        <div class="demo-row"><span class="demo-label">breadcrumb</span>
+          <nav class="dg-breadcrumb" aria-label="面包屑"><a href="#data">训练平台</a><span>/</span><a href="#data">任务管理</a><span>/</span><span aria-current="page">yolo-world-finetune</span></nav>
+        </div>
+        <div class="demo-row" style="align-items:flex-start"><span class="demo-label">tabs</span>
+          <div style="flex:1">
+            <div class="dg-tabs" role="tablist" id="demoTabs">
+              <button class="dg-tabs__item" role="tab" aria-selected="true" data-tab="0">训练概览</button>
+              <button class="dg-tabs__item" role="tab" aria-selected="false" data-tab="1">超参配置</button>
+              <button class="dg-tabs__item" role="tab" aria-selected="false" data-tab="2">评估指标</button>
+            </div>
+            <p id="tabPanel" style="margin-top:var(--dg-space-3);font-size:var(--dg-text-sm);color:var(--dg-color-muted)">128 个在训任务，集群利用率 87.4%，今日新增数据集 46 个。</p>
+          </div>
+        </div>
+        <div class="demo-row"><span class="demo-label">pagination</span>
+          <div class="dg-pagination" id="demoPagination">
+            <button class="dg-pagination__item" data-page="prev" aria-label="上一页">‹</button>
+            <button class="dg-pagination__item" data-page="1" aria-current="page">1</button>
+            <button class="dg-pagination__item" data-page="2">2</button>
+            <button class="dg-pagination__item" data-page="3">3</button>
+            <button class="dg-pagination__item" data-page="4">4</button>
+            <button class="dg-pagination__item" data-page="5">5</button>
+            <button class="dg-pagination__item" data-page="next" aria-label="下一页">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 空间交互 ============ -->
+  <section class="section" id="spatial" data-cat="spatial">
+    <div class="section__head reveal">
+      <span class="section__index">06</span>
+      <h2 class="section__title">空间交互</h2>
+      <p class="section__desc">不用旋转模型制造噱头。通过共享元素、连续形变与场景镜头，让界面状态变化始终可理解。</p>
+    </div>
+
+    <div class="dg-subhead reveal"><h3>Continuity · 连续性交互</h3><span>同一元素完成状态过渡 · 无 WebGL 依赖</span></div>
+    <div class="demo-grid dg-spatial-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Shared Element 共享元素</h3><span class="component-block__api">卡片连续展开为详情</span></div>
+        <div class="dg-shared" id="sharedDemo">
+          <button class="dg-shared__card" id="sharedTrigger" aria-expanded="false" aria-controls="sharedDetail">
+            <span class="dg-shared__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#dg-brand-mark"/></svg></span>
+            <span class="dg-shared__summary"><small>TRAINING JOB · 064</small><strong>yolo-world-finetune</strong><span><i></i>训练中 · epoch 64 / 100</span></span>
+            <svg class="dg-shared__arrow" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </button>
+          <div class="dg-shared__detail" id="sharedDetail" hidden>
+            <div class="dg-shared__detail-head"><span class="dg-shared__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#dg-brand-mark"/></svg></span><div><small>TRAINING JOB · 064</small><h4>yolo-world-finetune</h4></div><button id="sharedClose" aria-label="收起任务详情"><svg width="18" height="18"><use href="#i-x"/></svg></button></div>
+            <div class="dg-shared__metrics"><div><span>当前轮次</span><strong>64<small> / 100</small></strong></div><div><span>验证 mAP</span><strong>0.872</strong></div><div><span>集群节点</span><strong>32</strong></div></div>
+            <div class="dg-progress__track"><div class="dg-progress__bar" style="width:64%"></div></div>
+            <p>node-a01 · RDK S100 · FP16<br><span>共享标题、品牌图标和表面，从原位置平滑进入详情。</span></p>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Dynamic Island 灵动岛</h3><span class="component-block__api">Spring Morph · 克制回弹</span></div>
+        <div class="dg-island-stage">
+          <div class="dg-island" id="dynamicIsland">
+            <button class="dg-island__trigger" id="islandTrigger" aria-expanded="false" aria-controls="islandDetail">
+              <span class="dg-island__pulse"><i></i></span><span class="dg-island__label"><small>TRAINER</small><strong id="islandStatus">训练进行中</strong></span><span class="dg-island__value">64%</span>
+            </button>
+            <div class="dg-island__detail" id="islandDetail" hidden>
+              <div class="dg-island__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="dg-island__detail-row"><span>yolo-world-finetune</span><strong>epoch 64 / 100</strong></div>
+              <div class="dg-island__detail-row"><span>预计剩余</span><strong>18 min</strong></div>
+              <button class="dg-btn dg-btn--default dg-btn--sm" id="islandComplete">查看实验详情 <svg width="14" height="14"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+          <p>点击胶囊查看任务状态。展开 320ms，回弹克制，不遮挡主要工作流。</p>
+        </div>
+      </div>
+    </div>
+    <!-- Scene Lens 场景镜头滑块 -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Scene Lens 场景镜头</h3><span class="component-block__api">圆形取景 · 局部放大 · 场景数值联动</span></div>
+      <div class="dg-lens-lab" id="sceneLens">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+          <defs>
+            <linearGradient id="dg-lab-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17130f"/><stop offset=".52" stop-color="#0d0b09"/><stop offset="1" stop-color="#15100d"/></linearGradient>
+            <linearGradient id="dg-lab-core" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7857"/><stop offset=".48" stop-color="#ff5125"/><stop offset="1" stop-color="#d93812"/></linearGradient>
+            <radialGradient id="dg-lab-halo"><stop stop-color="#ff5125" stop-opacity=".2"/><stop offset="1" stop-color="#ff5125" stop-opacity="0"/></radialGradient>
+            <symbol id="dg-compute-lab" viewBox="0 0 1200 280">
+              <rect width="1200" height="280" fill="url(#dg-lab-bg)"/>
+              <ellipse cx="600" cy="140" rx="310" ry="180" fill="url(#dg-lab-halo)"/>
+              <!-- 杂志编辑式分区：以排版和细线建立秩序，不使用拟人形象或假透视。 -->
+              <g fill="none" stroke="#ffdfc9" stroke-opacity=".075"><path d="M400 24V256M800 24V256M32 56H1168M32 226H1168"/><path d="M32 92H368M832 92H1168" stroke-dasharray="2 7"/></g>
+              <g font-family="monospace" font-size="9" letter-spacing="2" fill="#9d8f84"><text x="48" y="39">01 / DATA FABRIC</text><text x="448" y="39" fill="#ffa184">02 / COMPUTE CORE</text><text x="848" y="39">03 / EDGE NETWORK</text></g>
+              <!-- 左：数据流与训练指标，所有内容均为正面矢量排版。 -->
+              <g>
+                <text x="48" y="82" fill="#8d8078" font-family="monospace" font-size="9" letter-spacing="1.5">RUNNING JOBS</text>
+                <text x="44" y="150" fill="#f3ebe4" font-family="Archivo, sans-serif" font-weight="700" font-size="68" letter-spacing="-4">128</text>
+                <text x="52" y="172" fill="#ff7857" font-family="monospace" font-size="10">+12.5% / TODAY</text>
+                <rect x="206" y="72" width="150" height="102" rx="14" fill="#ffffff" fill-opacity=".025" stroke="#ffdfc9" stroke-opacity=".12"/>
+                <text x="222" y="94" fill="#8d8078" font-family="monospace" font-size="8">BPU UTILIZATION</text>
+                <text x="222" y="124" fill="#ede5dd" font-family="Archivo, sans-serif" font-weight="600" font-size="25">87.4%</text>
+                <path d="M222 153L239 145L254 149L272 132L289 138L308 117L324 124L340 108" fill="none" stroke="#ff7857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <g font-family="monospace" font-size="8" fill="#a89a8f"><text x="48" y="205">THROUGHPUT</text><text x="174" y="205">DATASETS</text><text x="286" y="205">UPTIME</text></g>
+                <g font-family="Archivo, sans-serif" font-size="16" fill="#e8ded6"><text x="48" y="221">2.4 TB/s</text><text x="174" y="221">046</text><text x="286" y="221">99.98</text></g>
+              </g>
+              <!-- 中：抽象算力核心。精密线路与字符细节供镜头放大探索。 -->
+              <g>
+                <g fill="none" stroke="#ff7857" stroke-opacity=".34"><path d="M400 112H438L454 128H474M400 172H430L450 152H474M726 112H754L770 96H800M726 172H758L774 188H800"/><circle cx="438" cy="112" r="3"/><circle cx="430" cy="172" r="3"/><circle cx="770" cy="96" r="3"/><circle cx="774" cy="188" r="3"/></g>
+                <rect x="474" y="68" width="252" height="142" rx="24" fill="#ffffff" fill-opacity=".035" stroke="#ffa184" stroke-opacity=".42"/>
+                <rect x="486" y="80" width="228" height="118" rx="17" fill="#0b0908" stroke="#ffdfc9" stroke-opacity=".09"/>
+                <text x="504" y="105" fill="#ff9f37" font-family="monospace" font-size="9" letter-spacing="2.5">DIGUA / RDK</text>
+                <text x="500" y="162" fill="#f7efe8" font-family="Archivo, sans-serif" font-weight="700" font-size="49" letter-spacing="-2">S100</text>
+                <rect x="504" y="177" width="74" height="3" rx="1.5" fill="url(#dg-lab-core)"/>
+                <text x="623" y="133" fill="#a89a8f" font-family="monospace" font-size="8">AI COMPUTE</text>
+                <text x="620" y="162" fill="#ff7857" font-family="Archivo, sans-serif" font-weight="600" font-size="24">80+</text>
+                <text x="674" y="162" fill="#8d8078" font-family="monospace" font-size="8">TOPS</text>
+                <g fill="#ff5125"><circle cx="456" cy="88" r="2"/><circle cx="744" cy="88" r="2"/><circle cx="456" cy="192" r="2"/><circle cx="744" cy="192" r="2"/></g>
+              </g>
+              <!-- 右：部署拓扑与节点状态，以真实信息替代装饰性机械臂。 -->
+              <g>
+                <text x="848" y="82" fill="#8d8078" font-family="monospace" font-size="9" letter-spacing="1.5">FLEET AVAILABILITY</text>
+                <text x="844" y="137" fill="#f3ebe4" font-family="Archivo, sans-serif" font-weight="600" font-size="46" letter-spacing="-2">99.98<tspan font-size="18" fill="#ff7857">%</tspan></text>
+                <text x="850" y="158" fill="#8d8078" font-family="monospace" font-size="8">32 NODES / ALL SYSTEMS NORMAL</text>
+                <path d="M858 193H1138" fill="none" stroke="#ffdfc9" stroke-opacity=".18"/>
+                <path d="M858 193H1104" fill="none" stroke="#ff5125" stroke-opacity=".65"/>
+                <g fill="#12100d" stroke="#ff7857"><circle cx="872" cy="193" r="10"/><circle cx="960" cy="193" r="10"/><circle cx="1048" cy="193" r="10"/><circle cx="1136" cy="193" r="10"/></g>
+                <g fill="#ff9f37"><circle cx="872" cy="193" r="3"/><circle cx="960" cy="193" r="3"/><circle cx="1048" cy="193" r="3"/><circle cx="1136" cy="193" r="3"/></g>
+                <g fill="#a89a8f" font-family="monospace" font-size="7" text-anchor="middle"><text x="872" y="218">X5 / 01</text><text x="960" y="218">X5 / 02</text><text x="1048" y="218">S100</text><text x="1136" y="218">ULTRA</text></g>
+              </g>
+              <g fill="#6f6057" font-family="monospace" font-size="7" letter-spacing="1.4"><text x="48" y="254">DIGUA COMPUTING ATLAS / LIVE TELEMETRY</text><text x="1030" y="254">2026 · ONLINE</text></g>
+            </symbol>
+          </defs>
+        </svg>
+        <div class="dg-lens-lab__head"><span class="dg-lens-brand"><svg width="22" height="22" viewBox="0 0 32 32" aria-label="地瓜机器人标志"><use href="#dg-brand-mark"/></svg><span>地瓜机器人 <i>·</i> COMPUTE ATLAS</span></span><span id="lensSceneIndex">SCENE 01 / 03</span></div>
+        <div class="dg-lens" id="lensViewport">
+          <svg class="dg-lens__scene" viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice" aria-label="地瓜算力图谱：数据流、RDK S100 算力核心与边缘部署拓扑"><use href="#dg-compute-lab"/></svg>
+          <div class="dg-lens__circle" id="lensCircle" aria-hidden="true">
+            <div class="dg-lens__zoom" id="lensZoom"><svg viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice"><use href="#dg-compute-lab"/></svg></div>
+            <i class="dg-lens__reticle"></i><span class="dg-lens__scan"></span>
+          </div>
+          <input class="dg-lens__input" id="lensRange" type="range" min="0" max="100" value="20" aria-label="探索地瓜算力图谱" aria-valuetext="20%，数据集群">
+          <span class="dg-lens__edge dg-lens__edge--left">DATA</span><span class="dg-lens__edge dg-lens__edge--right">DEPLOY</span>
+        </div>
+        <div class="dg-lens-lab__readout"><output id="lensValue" for="lensRange">20</output><span>%</span><small>EXPLORED</small></div>
+        <div class="dg-lens-lab__caption"><span id="lensZone">01 · DATA CLUSTER</span><p id="lensCaption">镜头对准数据集群，查看训练任务、BPU 利用率与实时吞吐。</p></div>
+        <div class="dg-lens-lab__steps" aria-label="场景快速定位"><button class="is-active" data-lens-set="0">01 数据集群</button><button data-lens-set="50">02 算力核心</button><button data-lens-set="100">03 边缘部署</button></div>
+        <div class="dg-lens-lab__hint">DRAG TO EXPLORE <span>·</span> 键盘 ← → 微调 <span>·</span> 镜头内 1.35×</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ 07 毛玻璃 · 苹果风 ============ -->
+  <section class="section" id="glass" data-cat="glass">
+    <div class="section__head reveal">
+      <span class="section__index">07</span>
+      <h2 class="section__title">毛玻璃 · 苹果风</h2>
+      <p class="section__desc">backdrop-filter blur + saturate · 大圆角 · 细腻阴影 · 透明感悬浮</p>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Glass Metrics 流体玻璃卡</h3><span class="component-block__api">指尖划过，色彩流动</span>
+        <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-glass">复制代码</button></div>
+      </div>
+      <div class="demo-grid--4 demo-grid">
+        <div class="dg-glass" data-glass><div class="dg-glass__fluid" style="--fluid-a:#FF5125;--fluid-b:#FE7D03;--fluid-c:#F93700"></div><div class="dg-glass__body"><div class="dg-glass__tag">SIGNAL 01 · 利用率</div><div class="dg-glass__value">87<small>%</small></div><div class="dg-glass__delta">↑ 3.2pt 较上周</div></div></div>
+        <div class="dg-glass" data-glass><div class="dg-glass__fluid" style="--fluid-a:#FE7D03;--fluid-b:#FFBE6B;--fluid-c:#FF5125"></div><div class="dg-glass__body"><div class="dg-glass__tag">SIGNAL 02 · 在训</div><div class="dg-glass__value">128<small>个</small></div><div class="dg-glass__delta">↑ 12.5% 较昨日</div></div></div>
+        <div class="dg-glass" data-glass><div class="dg-glass__fluid" style="--fluid-a:#F93700;--fluid-b:#FF5125;--fluid-c:#FE9F37"></div><div class="dg-glass__body"><div class="dg-glass__tag">SIGNAL 03 · 排队</div><div class="dg-glass__value">16<small>个</small></div><div class="dg-glass__delta">↓ 25.0% 较昨日</div></div></div>
+        <div class="dg-glass" data-glass><div class="dg-glass__fluid" style="--fluid-a:#B4A79D;--fluid-b:#FE7D03;--fluid-c:#FF5125"></div><div class="dg-glass__body"><div class="dg-glass__tag">SIGNAL 04 · 数据集</div><div class="dg-glass__value">46<small>个</small></div><div class="dg-glass__delta">↑ 4 今日新增</div></div></div>
+      </div>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Glass Dock 玻璃程序坞</h3><span class="component-block__api">macOS  magnification · 悬停放大</span>
+        <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-dock">复制代码</button></div>
+      </div>
+      <div class="dg-dock-wrap">
+        <div class="dg-dock" id="demoDock">
+          <button class="dg-dock__item" data-running="true" aria-label="训练平台"><svg><use href="#i-arrow"/></svg><span class="dg-dock__tip">训练平台</span></button>
+          <button class="dg-dock__item" data-running="true" aria-label="集群监控"><svg><use href="#i-search"/></svg><span class="dg-dock__tip">集群监控</span></button>
+          <button class="dg-dock__item" aria-label="数据集"><svg><use href="#i-inbox"/></svg><span class="dg-dock__tip">数据集</span></button>
+          <button class="dg-dock__item" aria-label="评估中心"><svg><use href="#i-check-c"/></svg><span class="dg-dock__tip">评估中心</span></button>
+          <button class="dg-dock__item" data-running="true" aria-label="告警"><svg><use href="#i-warn"/></svg><span class="dg-dock__tip">告警</span></button>
+          <button class="dg-dock__item" aria-label="设置"><svg><use href="#i-info"/></svg><span class="dg-dock__tip">设置</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Glass Sheet 玻璃弹窗</h3>
+          <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-sheet">复制代码</button></div>
+        </div>
+        <div class="dg-sheet-demo" id="sheetDemo">
+          <div class="dg-sheet-demo__content"><i></i><i></i><i></i><i></i></div>
+          <div style="padding:0 var(--dg-space-5)"><button class="dg-btn dg-btn--default dg-btn--sm" id="sheetToggle">打开 Sheet</button></div>
+          <div class="dg-sheet">
+            <div class="dg-sheet__grabber"></div>
+            <div class="dg-sheet__title">发布训练任务</div>
+            <p style="font-size:var(--dg-text-sm);color:var(--dg-color-muted);margin:8px 0 14px">blur 24px · saturate 1.8 · 圆角 20px · 背景 62% 不透明</p>
+            <button class="dg-btn dg-btn--primary dg-btn--block" id="sheetConfirm">确认发布</button>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">毛玻璃配方 · Glass Token</h3><span class="component-block__api">极简苹果风四要素</span></div>
+        <div class="dg-card dg-card__body dg-glass-token">
+          <div class="type-row"><code>blur</code><span style="font-size:var(--dg-text-sm)">backdrop-filter: blur(20–24px)，背景内容必须可辨识</span></div>
+          <div class="type-row"><code>saturate</code><span style="font-size:var(--dg-text-sm)">saturate(1.6–1.8)，玻璃下的品牌橙更通透</span></div>
+          <div class="type-row"><code>surface</code><span style="font-size:var(--dg-text-sm)">背景 16%–62% 不透明 + 半透白描边（rgba 0.22–0.5）</span></div>
+          <div class="type-row"><code>radius</code><span style="font-size:var(--dg-text-sm)">大圆角 20–22px + 24px 柔和投影，拒绝生硬黑阴影</span></div>
+          <div class="type-row"><code>motion</code><span style="font-size:var(--dg-text-sm)">160–320ms 减速出场，reduced-motion 全量降级</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 08 动效组件 ============ -->
+  <section class="section" id="motion" data-cat="motion">
+    <div class="section__head reveal">
+      <span class="section__index">08</span>
+      <h2 class="section__title">动效组件</h2>
+      <p class="section__desc">每种动效只承担一个任务：建立方向、解释状态或引导注意。160–320ms 为主，全部支持 reduced-motion。</p>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Scroll Story 滚动叙事</h3><span class="component-block__api">滚动驱动 · 章节吸附 · 进度同步</span></div>
+      <div class="dg-story" id="scrollStory">
+        <div class="dg-story__nav" aria-label="机器人开发流程">
+          <span class="dg-story__eyebrow">FROM DATA TO ROBOT</span>
+          <button class="is-active" data-story-jump="0" aria-current="step"><i>01</i><span><strong>数据就绪</strong><small>统一数据集版本与质量基线</small></span></button>
+          <button data-story-jump="1"><i>02</i><span><strong>训练收敛</strong><small>观察损失曲线与资源效率</small></span></button>
+          <button data-story-jump="2"><i>03</i><span><strong>边缘部署</strong><small>把模型可靠地下发到机器人</small></span></button>
+          <div class="dg-story__progress"><i id="storyProgress"></i></div>
+        </div>
+        <div class="dg-story__scroll" id="storyScroll" tabindex="0" aria-label="滚动查看三个研发阶段">
+          <section class="dg-story__panel" data-story-panel="0" aria-label="数据就绪">
+            <div class="dg-story__screen"><div class="dg-story__screen-head"><span>DATASET / KEYPOINT-V3</span><i>READY</i></div><div class="dg-story__dataset"><div><span>标注图片</span><strong>12,480</strong></div><div><span>质量通过</span><strong>98.6<small>%</small></strong></div></div><div class="dg-story__samples"><i></i><i></i><i></i><i></i></div><p>版本、标注与数据分布已经锁定，可复现每一次训练。</p></div>
+          </section>
+          <section class="dg-story__panel" data-story-panel="1" aria-label="训练收敛">
+            <div class="dg-story__screen"><div class="dg-story__screen-head"><span>TRAINING / YOLO-WORLD</span><i>EPOCH 64</i></div><svg class="dg-story__chart" viewBox="0 0 480 150" role="img" aria-label="训练损失从 1.8 降至 0.24"><defs><linearGradient id="storyArea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FF5125" stop-opacity=".26"/><stop offset="1" stop-color="#FF5125" stop-opacity="0"/></linearGradient></defs><path d="M12 22C60 30 76 72 120 78S184 104 228 108S302 122 348 124S420 128 468 130V144H12Z" fill="url(#storyArea)"/><path d="M12 22C60 30 76 72 120 78S184 104 228 108S302 122 348 124S420 128 468 130" fill="none" stroke="#FF6A3D" stroke-width="3" stroke-linecap="round"/></svg><div class="dg-story__dataset"><div><span>训练损失</span><strong>0.24</strong></div><div><span>BPU 利用率</span><strong>87.4<small>%</small></strong></div></div></div>
+          </section>
+          <section class="dg-story__panel" data-story-panel="2" aria-label="边缘部署">
+            <div class="dg-story__screen dg-story__screen--deploy"><div class="dg-story__screen-head"><span>DEPLOY / RDK S100</span><i>ONLINE</i></div><div class="dg-story__deploy-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#dg-brand-mark"/></svg><span><svg width="28" height="28"><use href="#i-check"/></svg></span></div><strong class="dg-story__deploy-title">模型已抵达机器人</strong><p>32 个节点完成签名校验，推理时延 18ms，灰度运行正常。</p><div class="dg-story__deploy-meta"><span>mAP 0.872</span><span>INT8</span><span>99.8% SUCCESS</span></div></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Expandable Search 展开式搜索</h3><span class="component-block__api">图标连续展开 · 自动聚焦 · Escape 收回</span></div>
+      <div class="dg-search-stage">
+        <div class="dg-expand-search" id="expandSearch">
+          <button id="searchExpand" aria-label="展开全局搜索" aria-expanded="false" aria-controls="searchInput"><svg width="20" height="20"><use href="#i-search"/></svg></button>
+          <input id="searchInput" type="search" placeholder="搜索训练任务、节点或算法…" autocomplete="off" aria-label="搜索资源" tabindex="-1">
+          <kbd>ESC</kbd>
+        </div>
+        <div class="dg-search-results" id="searchResults" hidden>
+          <button data-search-item="yolo-world-finetune"><span class="dg-search-results__icon">Tr</span><span><strong>yolo-world-finetune</strong><small>训练任务 · node-a01</small></span><em>64%</em></button>
+          <button data-search-item="RDK S100 计算平台"><span class="dg-search-results__icon">RDK</span><span><strong>RDK S100</strong><small>计算平台 · 80+ TOPS</small></span><em>32 节点</em></button>
+          <button data-search-item="3D Occupancy 算法"><span class="dg-search-results__icon">Nh</span><span><strong>3D Occupancy</strong><small>NodeHub · 机器人算法</small></span><em>v2.4</em></button>
+          <p id="searchEmpty" hidden>没有匹配结果。试试「训练」或「RDK」。</p>
+        </div>
+        <p>搜索不是突然出现的一块面板：放大镜、输入框与结果始终属于同一个连续表面。</p>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Spotlight 聚光卡</h3><span class="component-block__api">鼠标追踪边框光</span>
+          <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-spotlight">复制代码</button></div>
+        </div>
+        <div class="dg-spotlight" data-spotlight>
+          <div class="dg-spotlight__inner">
+            <span class="dg-tag dg-tag--orange">NodeHub</span>
+            <h4 style="margin:12px 0 6px;font-size:var(--dg-text-xl)">算法中心</h4>
+            <p style="font-size:var(--dg-text-sm);color:var(--dg-color-muted)">Yolo World · 3D Occupancy · VSLAM · 多模态大模型，开箱即用的机器人算法。</p>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Border Beam 光束边框</h3><span class="component-block__api">7s 旋转一周 · 单一边框提示</span>
+          <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-beam">复制代码</button></div>
+        </div>
+        <div class="dg-beam">
+          <div class="dg-beam__inner">
+            <span class="dg-tag dg-tag--amber">RDK S100</span>
+            <h4 style="margin:12px 0 6px;font-size:var(--dg-text-xl)">80+ TOPS 算力旗舰</h4>
+            <p style="font-size:var(--dg-text-sm);color:var(--dg-color-muted)">面向具身智能的高性能计算平台，感知、推理与实时控制一板搞定。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Magnetic 磁吸按钮</h3><span class="component-block__api">18% 距离映射 · 弹簧归位</span>
+        <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-magnetic">复制代码</button></div>
+      </div>
+      <div class="component-block__body">
+        <div class="demo-row">
+          <button class="dg-magnetic" data-magnetic>开始训练 <svg width="16" height="16"><use href="#i-arrow"/></svg></button>
+          <span style="font-size:var(--dg-text-sm);color:var(--dg-color-muted)">只跟随指针距离的 18%，离开后平滑归位；触屏与 reduced-motion 下保持静止。</span>
+        </div>
+      </div>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Marquee 无限跑马灯</h3><span class="component-block__api">两侧渐隐 · 悬停暂停</span>
+        <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-marquee">复制代码</button></div>
+      </div>
+      <div class="dg-marquee">
+        <div class="dg-marquee__track">
+          <span class="dg-marquee__item"><i></i>RDK X3</span><span class="dg-marquee__item"><i></i><strong>RDK X5</strong></span><span class="dg-marquee__item"><i></i>RDK Ultra</span><span class="dg-marquee__item"><i></i><strong>RDK S100</strong></span><span class="dg-marquee__item"><i></i>NodeHub</span><span class="dg-marquee__item"><i></i>TogetheROS.Bot</span><span class="dg-marquee__item"><i></i><strong>BPU</strong></span><span class="dg-marquee__item"><i></i>地瓜机器人</span>
+          <span class="dg-marquee__item"><i></i>RDK X3</span><span class="dg-marquee__item"><i></i><strong>RDK X5</strong></span><span class="dg-marquee__item"><i></i>RDK Ultra</span><span class="dg-marquee__item"><i></i><strong>RDK S100</strong></span><span class="dg-marquee__item"><i></i>NodeHub</span><span class="dg-marquee__item"><i></i>TogetheROS.Bot</span><span class="dg-marquee__item"><i></i><strong>BPU</strong></span><span class="dg-marquee__item"><i></i>地瓜机器人</span>
+        </div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Split Text 逐字入场</h3>
+          <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-split">复制代码</button></div>
+        </div>
+        <div class="component-block__body" style="text-align:center">
+          <div class="dg-split" id="splitDemo" style="font-family:var(--dg-font-display);font-size:var(--dg-text-4xl);font-weight:900;letter-spacing:-0.02em;line-height:1.2">加速机器智能进化</div>
+          <button class="dg-btn dg-btn--default dg-btn--sm" id="splitReplay" style="margin-top:var(--dg-space-4)">重新播放</button>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Number Ticker 数字滚动</h3><span class="component-block__api">进入视口触发</span>
+          <div class="component-block__actions"><button class="dg-code-toggle" data-code="tpl-ticker">复制代码</button></div>
+        </div>
+        <div class="component-block__body" style="display:flex;gap:var(--dg-space-6);justify-content:center;align-items:center;min-height:200px">
+          <div style="text-align:center"><div class="dg-ticker" data-ticker="128" style="font-size:var(--dg-text-4xl);color:var(--dg-color-primary)">0</div><div style="font-size:var(--dg-text-xs);color:var(--dg-color-muted)">在训任务</div></div>
+          <div style="text-align:center"><div class="dg-ticker" data-ticker="87.4" data-decimals="1" style="font-size:var(--dg-text-4xl)">0</div><div style="font-size:var(--dg-text-xs);color:var(--dg-color-muted)">利用率 %</div></div>
+          <div style="text-align:center"><div class="dg-ticker" data-ticker="12480" style="font-size:var(--dg-text-4xl)">0</div><div style="font-size:var(--dg-text-xs);color:var(--dg-color-muted)">标注图片</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Text Scramble 文字解密</h3><span class="component-block__api">短标题专用 · 逐字收敛</span></div>
+        <div class="dg-type-lab">
+          <span class="dg-type-lab__eyebrow">DIGUA INTELLIGENCE</span>
+          <div class="dg-scramble" id="scrambleText" aria-label="机器智能，有序进化。">机器智能，有序进化。</div>
+          <p>随机字符只停留在标题层，正文不参与动画，避免阅读干扰。</p>
+          <button class="dg-btn dg-btn--default dg-btn--sm" id="scrambleReplay">重新播放</button>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Typewriter 打字机</h3><span class="component-block__api">固定行高 · 光标克制闪烁</span></div>
+        <div class="dg-type-lab dg-type-lab--terminal">
+          <span class="dg-type-lab__eyebrow">AGENT / DEPLOYMENT</span>
+          <div class="dg-typewriter-wrap"><span class="dg-typewriter" id="typewriterText" aria-label="模型已部署，机器人开始理解真实世界。"></span><i class="dg-typewriter__caret" aria-hidden="true"></i></div>
+          <p>容器提前保留两行高度，输入过程中页面不会上下跳动。</p>
+          <button class="dg-btn dg-btn--default dg-btn--sm" id="typewriterReplay">重新播放</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 09 数据展示 ============ -->
+  <section class="section" id="data" data-cat="data">
+    <div class="section__head reveal">
+      <span class="section__index">09</span>
+      <h2 class="section__title">数据展示</h2>
+      <p class="section__desc">数字一律等宽 tabular-nums；涨跌遵循中文习惯：涨红跌绿。</p>
+    </div>
+
+    <div class="demo-grid--4 demo-grid reveal" style="margin-bottom:var(--dg-space-6)">
+      <div class="dg-card dg-card--hoverable dg-card__body dg-stat dg-stat--brand" style="padding-left:var(--dg-space-4)"><span class="dg-stat__label">在训任务</span><span class="dg-stat__value">128<small>个</small></span><span class="dg-stat__trend dg-stat__trend--up">↑ 12.5% 较昨日</span></div>
+      <div class="dg-card dg-card--hoverable dg-card__body dg-stat"><span class="dg-stat__label">集群利用率</span><span class="dg-stat__value">87.4<small>%</small></span><span class="dg-stat__trend dg-stat__trend--up">↑ 3.2pt 较上周</span></div>
+      <div class="dg-card dg-card--hoverable dg-card__body dg-stat"><span class="dg-stat__label">排队任务</span><span class="dg-stat__value">16<small>个</small></span><span class="dg-stat__trend dg-stat__trend--down">↓ 25.0% 较昨日</span></div>
+      <div class="dg-card dg-card--hoverable dg-card__body dg-stat"><span class="dg-stat__label">平均 BPU 温度</span><span class="dg-stat__value">62<small>°C</small></span><span class="dg-stat__trend dg-stat__trend--down">↓ 1.8°C 散热良好</span></div>
+    </div>
+
+    <!-- Table -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Table 表格</h3><span class="component-block__api">.dg-table · 点击「利用率」排序</span></div>
+      <div class="dg-table-wrap">
+        <table class="dg-table" id="demoTable">
+          <thead><tr><th>节点</th><th>套件</th><th>算力</th><th class="dg-table__sort" id="sortUsage" role="button" tabindex="0" aria-label="按利用率排序">利用率 ↕</th><th>温度</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td class="dg-table__mono">node-a01</td><td>RDK S100</td><td class="dg-table__mono">128 TOPS</td><td class="dg-table__mono" data-usage="92">92%</td><td class="dg-table__mono">68°C</td><td><span class="dg-tag dg-tag--orange"><i class="dg-tag__dot"></i>训练中</span></td></tr>
+            <tr><td class="dg-table__mono">node-a02</td><td>RDK S100</td><td class="dg-table__mono">128 TOPS</td><td class="dg-table__mono" data-usage="87">87%</td><td class="dg-table__mono">64°C</td><td><span class="dg-tag dg-tag--orange"><i class="dg-tag__dot"></i>训练中</span></td></tr>
+            <tr><td class="dg-table__mono">node-b03</td><td>RDK X5</td><td class="dg-table__mono">10 TOPS</td><td class="dg-table__mono" data-usage="0">0%</td><td class="dg-table__mono">41°C</td><td><span class="dg-tag dg-tag--neutral">空闲</span></td></tr>
+            <tr><td class="dg-table__mono">node-b04</td><td>RDK X5</td><td class="dg-table__mono">10 TOPS</td><td class="dg-table__mono" data-usage="45">45%</td><td class="dg-table__mono">53°C</td><td><span class="dg-tag dg-tag--blue">评估中</span></td></tr>
+            <tr><td class="dg-table__mono">node-c01</td><td>RDK X3</td><td class="dg-table__mono">5 TOPS</td><td class="dg-table__mono" data-usage="76">76%</td><td class="dg-table__mono">71°C</td><td><span class="dg-tag dg-tag--amber">排队中</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Progress 进度</h3><span class="component-block__api">.dg-progress · 与滑杆联动</span></div>
+      <div class="component-block__body">
+        <div class="demo-grid">
+          <div>
+            <div class="dg-progress" style="margin-bottom:var(--dg-space-4)">
+              <div class="dg-progress__meta"><span>模型训练 · epoch 64/100</span><span id="progressText">64%</span></div>
+              <div class="dg-progress__track"><div class="dg-progress__bar" id="progressBar" style="width:64%"></div></div>
+            </div>
+            <div class="dg-progress"><div class="dg-progress__meta"><span>数据集上传 · keypoint-v2</span><span>100%</span></div><div class="dg-progress__track"><div class="dg-progress__bar" style="width:100%"></div></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:var(--dg-space-6)">
+            <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="环形进度 64%">
+              <circle class="dg-progress-ring__bg dg-progress-ring" cx="55" cy="55" r="46" fill="none" stroke-width="10" style="transform-origin:center"/>
+              <circle class="dg-progress-ring__bar dg-progress-ring" id="progressRing" cx="55" cy="55" r="46" fill="none" stroke-width="10" stroke-dasharray="289.03" stroke-dashoffset="104.05" style="transform-origin:center"/>
+              <text x="55" y="61" text-anchor="middle" font-family="var(--dg-font-mono)" font-size="22" font-weight="700" fill="var(--dg-color-text-strong)" id="progressRingText">64%</text>
+            </svg>
+            <div><div class="dg-spin" style="margin:0 auto var(--dg-space-3)"></div><span style="font-size:var(--dg-text-xs);color:var(--dg-color-muted)">Spin 加载指示器</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skeleton / Empty -->
+    <div class="demo-grid reveal">
+      <div class="dg-card dg-card__body">
+        <div class="demo-cell-label">Skeleton · <button class="dg-btn dg-btn--link dg-btn--sm" id="skeletonToggle">切换加载态</button></div>
+        <div id="skeletonDemo">
+          <div class="dg-skeleton" style="height:18px;width:45%;margin-bottom:12px"></div>
+          <div class="dg-skeleton" style="height:12px;width:100%;margin-bottom:8px"></div>
+          <div class="dg-skeleton" style="height:12px;width:88%;margin-bottom:8px"></div>
+          <div class="dg-skeleton" style="height:12px;width:60%"></div>
+        </div>
+      </div>
+      <div class="dg-card dg-card__body">
+        <div class="demo-cell-label">Empty 空状态</div>
+        <div class="dg-empty" style="padding:var(--dg-space-4)">
+          <svg class="dg-empty__icon" width="48" height="48"><use href="#i-inbox"/></svg>
+          <span style="font-size:var(--dg-text-sm)">暂无评估报告，先运行一次评测任务</span>
+          <button class="dg-btn dg-btn--primary dg-btn--sm">新建评测</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DataGrid 高级表格 -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">DataGrid 高级表格</h3><span class="component-block__api">搜索过滤 · 批量选择 · 排序 · 空态</span></div>
+      <div class="dg-datagrid" id="demoGrid">
+        <div class="dg-datagrid__toolbar">
+          <div class="dg-input-wrap dg-datagrid__search"><svg width="15" height="15"><use href="#i-search"/></svg><input class="dg-input" id="gridSearch" placeholder="搜索节点或任务" aria-label="搜索节点或任务"></div>
+          <span class="dg-datagrid__selection" id="gridSelection" aria-live="polite">已选择 0 项</span>
+          <button class="dg-btn dg-btn--default dg-btn--sm" id="gridExport">导出所选</button>
+        </div>
+        <div class="dg-table-wrap">
+          <table class="dg-table dg-table--grid">
+            <thead><tr><th><label class="dg-check"><input type="checkbox" id="gridCheckAll" aria-label="选择全部节点"><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span></label></th><th>节点 / 任务</th><th>套件</th><th><button class="dg-table__sortbtn" id="gridSort" aria-label="按利用率排序">利用率 ↕</button></th><th>显存</th><th>状态</th></tr></thead>
+            <tbody id="gridBody">
+              <tr data-search="node-a01 yolo-world" data-usage="92"><td><label class="dg-check"><input type="checkbox" class="grid-check" aria-label="选择 node-a01"><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span></label></td><td><strong class="dg-table__mono">node-a01</strong><span class="dg-table__sub">yolo-world-finetune</span></td><td>RDK S100</td><td class="dg-table__mono">92%</td><td class="dg-table__mono">21.4 / 24 GB</td><td><span class="dg-tag dg-tag--orange">训练中</span></td></tr>
+              <tr data-search="node-a02 occupancy-v4" data-usage="87"><td><label class="dg-check"><input type="checkbox" class="grid-check" aria-label="选择 node-a02"><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span></label></td><td><strong class="dg-table__mono">node-a02</strong><span class="dg-table__sub">occupancy-v4</span></td><td>RDK S100</td><td class="dg-table__mono">87%</td><td class="dg-table__mono">18.2 / 24 GB</td><td><span class="dg-tag dg-tag--orange">训练中</span></td></tr>
+              <tr data-search="node-b03 keypoint-eval" data-usage="45"><td><label class="dg-check"><input type="checkbox" class="grid-check" aria-label="选择 node-b03"><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span></label></td><td><strong class="dg-table__mono">node-b03</strong><span class="dg-table__sub">keypoint-eval</span></td><td>RDK X5</td><td class="dg-table__mono">45%</td><td class="dg-table__mono">4.8 / 8 GB</td><td><span class="dg-tag dg-tag--blue">评估中</span></td></tr>
+              <tr data-search="node-c01 idle" data-usage="0"><td><label class="dg-check"><input type="checkbox" class="grid-check" aria-label="选择 node-c01"><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span></label></td><td><strong class="dg-table__mono">node-c01</strong><span class="dg-table__sub">等待调度</span></td><td>RDK X3</td><td class="dg-table__mono">0%</td><td class="dg-table__mono">0.2 / 4 GB</td><td><span class="dg-tag dg-tag--neutral">空闲</span></td></tr>
+            </tbody>
+          </table>
+          <div class="dg-empty dg-datagrid__empty" id="gridEmpty" hidden><svg class="dg-empty__icon" width="36" height="36"><use href="#i-search"/></svg><span>没有匹配的节点，请更换关键词。</span></div>
+        </div>
+        <div class="dg-datagrid__foot"><span>共 4 个节点</span><span>数据更新于 20:31:08</span></div>
+      </div>
+    </div>
+
+    <!-- List / Description -->
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">List 列表</h3><span class="component-block__api">元信息 · 状态 · 操作</span></div>
+        <div class="component-block__body">
+          <div class="dg-list">
+            <div class="dg-list__item"><span class="dg-avatar">YL</span><div class="dg-list__meta"><div class="dg-list__title">yolo-world-finetune</div><div class="dg-list__desc">更新于 2 分钟前 · 32 节点</div></div><span class="dg-tag dg-tag--orange">训练中</span></div>
+            <div class="dg-list__item"><span class="dg-avatar">OC</span><div class="dg-list__meta"><div class="dg-list__title">occupancy-v4</div><div class="dg-list__desc">更新于 18 分钟前 · 16 节点</div></div><span class="dg-tag dg-tag--green">已完成</span></div>
+            <div class="dg-list__item"><span class="dg-avatar">KP</span><div class="dg-list__meta"><div class="dg-list__title">keypoint-eval</div><div class="dg-list__desc">更新于 1 小时前 · 4 节点</div></div><button class="dg-btn dg-btn--link dg-btn--sm">查看报告</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Description 描述列表</h3><span class="component-block__api">训练任务元数据</span></div>
+        <div class="component-block__body">
+          <dl class="dg-desc"><dt>任务 ID</dt><dd>train-20261218-0042</dd><dt>框架</dt><dd>PyTorch 2.4 · DDP</dd><dt>代码版本</dt><dd>9f3c2a1</dd><dt>数据集</dt><dd>keypoint-v2</dd><dt>资源配额</dt><dd>32 × RDK S100</dd><dt>创建人</dt><dd>hanks</dd></dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- SVG Charts -->
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">LineChart 折线图</h3><span class="component-block__api">训练损失 · 纯 SVG</span></div>
+        <div class="component-block__body">
+          <div class="dg-chart-head"><div><strong>Loss</strong><span>最近 8 个 epoch</span></div><b>0.184 <small>↓ 62.5%</small></b></div>
+          <svg class="dg-chart" viewBox="0 0 480 210" role="img" aria-label="训练损失从 0.82 下降至 0.184 的折线图">
+            <defs><linearGradient id="dg-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5125" stop-opacity=".28"/><stop offset="1" stop-color="#FF5125" stop-opacity="0"/></linearGradient></defs>
+            <path class="dg-chart__grid" d="M36 30H460M36 80H460M36 130H460M36 180H460"/>
+            <path class="dg-chart__area" d="M36 38L96 65L156 83L216 104L276 121L336 139L396 153L460 168V180H36Z"/>
+            <path class="dg-chart__line" d="M36 38L96 65L156 83L216 104L276 121L336 139L396 153L460 168"/>
+            <g class="dg-chart__dot"><circle cx="36" cy="38" r="4"/><circle cx="156" cy="83" r="4"/><circle cx="276" cy="121" r="4"/><circle cx="460" cy="168" r="5"/></g>
+            <g class="dg-chart__label"><text x="30" y="200">01</text><text x="148" y="200">03</text><text x="268" y="200">05</text><text x="390" y="200">07</text><text x="448" y="200">08</text></g>
+          </svg>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">BarChart 柱状图</h3><span class="component-block__api">集群周负载</span></div>
+        <div class="component-block__body">
+          <div class="dg-chart-head"><div><strong>BPU Hours</strong><span>单位：千小时</span></div><b>24.8 <small>本周</small></b></div>
+          <div class="dg-bars" role="img" aria-label="周一至周日集群负载柱状图"><i style="height:52%" title="周一 52%"><span>一</span></i><i style="height:68%;animation-delay:60ms" title="周二 68%"><span>二</span></i><i style="height:61%;animation-delay:120ms" title="周三 61%"><span>三</span></i><i class="hot" style="height:92%;animation-delay:180ms" title="周四 92%"><span>四</span></i><i class="hot" style="height:84%;animation-delay:240ms" title="周五 84%"><span>五</span></i><i style="height:43%;animation-delay:300ms" title="周六 43%"><span>六</span></i><i style="height:35%;animation-delay:360ms" title="周日 35%"><span>日</span></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">DonutChart 环形图</h3><span class="component-block__api">资源分配 · 图例不依赖颜色单独传达</span></div>
+      <div class="component-block__body dg-donut-layout">
+        <div class="dg-donut-wrap"><svg class="dg-donut" width="170" height="170" viewBox="0 0 120 120" role="img" aria-label="训练占 55%，评估占 25%，空闲占 20%"><circle class="dg-donut__bg" cx="60" cy="60" r="46"/><circle class="dg-donut__seg" cx="60" cy="60" r="46" stroke="var(--dg-orange-6)" stroke-dasharray="159.1 289.03" stroke-dashoffset="0"/><circle class="dg-donut__seg" cx="60" cy="60" r="46" stroke="var(--dg-amber-6)" stroke-dasharray="72.26 289.03" stroke-dashoffset="-159.1"/><circle class="dg-donut__seg" cx="60" cy="60" r="46" stroke="var(--dg-sand-300)" stroke-dasharray="57.8 289.03" stroke-dashoffset="-231.36"/></svg><div><strong>128</strong><span>总任务</span></div></div>
+        <div class="dg-chart-legend"><div><i style="background:var(--dg-orange-6)"></i><span>训练任务</span><strong>70 · 55%</strong></div><div><i style="background:var(--dg-amber-6)"></i><span>评估任务</span><strong>32 · 25%</strong></div><div><i style="background:var(--dg-sand-300)"></i><span>空闲配额</span><strong>26 · 20%</strong></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10 反馈 ============ -->
+  <section class="section" id="feedback" data-cat="feedback">
+    <div class="section__head reveal">
+      <span class="section__index">10</span>
+      <h2 class="section__title">反馈组件</h2>
+      <p class="section__desc">Alert 内联提示、Toast 全局轻提示、Modal 对话框、Drawer 抽屉。</p>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.0.0，71 个组件统一消费同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
+        <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
+        <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
+      </div>
+    </div>
+    <div class="component-block reveal">
+      <div class="component-block__body">
+        <div class="demo-row"><span class="demo-label">toast</span>
+          <button class="dg-btn dg-btn--default" data-toast="success">成功提示</button>
+          <button class="dg-btn dg-btn--default" data-toast="warning">警告提示</button>
+          <button class="dg-btn dg-btn--default" data-toast="error">失败提示</button>
+        </div>
+        <div class="demo-row"><span class="demo-label">overlay</span>
+          <button class="dg-btn dg-btn--primary" id="openModal">打开 Modal</button>
+          <button class="dg-btn dg-btn--default" id="openDrawer">打开 Drawer</button>
+          <button class="dg-btn dg-btn--default" id="notifyDemo">发送 Notification</button>
+        </div>
+      </div>
+    </div>
+    <div class="demo-grid">
+      <div class="component-block reveal">
+        <div class="component-block__head"><h3 class="component-block__title">Popconfirm 气泡确认</h3><span class="component-block__api">危险操作二次确认</span></div>
+        <div class="component-block__body dg-popconfirm-demo">
+          <div class="dg-popconfirm" id="demoPopconfirm">
+            <button class="dg-btn dg-btn--danger" id="popTrigger">终止训练任务</button>
+            <div class="dg-popconfirm__panel" role="alertdialog" aria-label="确认终止训练任务">
+              <div class="dg-popconfirm__title"><svg width="17" height="17"><use href="#i-warn"/></svg><span>终止后未保存的 epoch 将丢失，确认继续？</span></div>
+              <div class="dg-popconfirm__actions"><button class="dg-btn dg-btn--default dg-btn--sm" id="popCancel">取消</button><button class="dg-btn dg-btn--danger dg-btn--sm" id="popConfirm">确认终止</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="component-block reveal" data-delay="1">
+        <div class="component-block__head"><h3 class="component-block__title">Result 结果页</h3><span class="component-block__api">成功 / 失败状态</span></div>
+        <div class="component-block__body" style="padding:var(--dg-space-3)">
+          <div class="dg-result"><div class="dg-result__icon"><svg width="30" height="30"><use href="#i-check"/></svg></div><div class="dg-result__title">模型发布成功</div><p style="font-size:var(--dg-text-sm);color:var(--dg-color-muted)">digua/yolo-world:v4 已同步到 NodeHub，可用于在线推理。</p><div class="demo-row" style="justify-content:center"><button class="dg-btn dg-btn--primary dg-btn--sm">查看模型</button><button class="dg-btn dg-btn--default dg-btn--sm">返回列表</button></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11 业务区块 ============ -->
+  <section class="section" id="blocks" data-cat="blocks">
+    <div class="section__head reveal">
+      <span class="section__index">11</span>
+      <h2 class="section__title">业务区块</h2>
+      <p class="section__desc">不止原子组件：看板、登录与门户页均可整段复制，再按业务替换数据。</p>
+    </div>
+
+    <!-- Dashboard 指标看板 -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Dashboard 指标看板</h3><span class="component-block__api">实时指标 · 资源趋势 · 告警队列</span></div>
+      <div class="dg-block">
+        <div class="dg-block__bar"><i></i><i></i><i></i><span>trainer / overview</span></div>
+        <div style="padding:var(--dg-space-5)">
+          <div class="dg-pageheader" style="padding-top:0"><div><div class="dg-pageheader__title">集群运行概览</div><div class="dg-pageheader__sub"><span class="dg-live-dot"></span> 每 10 秒刷新 · 32 个节点在线</div></div><div class="dg-pageheader__actions"><button class="dg-btn dg-btn--default dg-btn--sm">最近 24 小时</button><button class="dg-btn dg-btn--primary dg-btn--sm">新建任务</button></div></div>
+          <div class="dg-dashboard">
+            <div class="dg-card dg-card__body dg-stat dg-stat--brand"><span class="dg-stat__label">BPU 利用率</span><span class="dg-stat__value">87.4<small>%</small></span><span class="dg-stat__trend dg-stat__trend--up">↑ 3.2pt 较昨日</span></div>
+            <div class="dg-card dg-card__body dg-stat"><span class="dg-stat__label">在训任务</span><span class="dg-stat__value">128<small>个</small></span><span class="dg-stat__trend dg-stat__trend--up">↑ 14 今日新增</span></div>
+            <div class="dg-card dg-card__body dg-stat"><span class="dg-stat__label">显存占用</span><span class="dg-stat__value">71.8<small>%</small></span><span class="dg-stat__trend">552 / 768 GB</span></div>
+            <div class="dg-card dg-card__body dg-stat"><span class="dg-stat__label">活跃告警</span><span class="dg-stat__value">3<small>条</small></span><span class="dg-stat__trend dg-stat__trend--down">↓ 2 已恢复</span></div>
+            <div class="dg-card dg-card__body dg-dashboard__chart"><div class="dg-chart-head"><div><strong>集群吞吐趋势</strong><span>08:00–20:00 · TOPS</span></div><b>8,942 <small>当前</small></b></div><svg class="dg-chart" viewBox="0 0 600 190" role="img" aria-label="集群吞吐趋势上升"><path class="dg-chart__grid" d="M20 30H580M20 80H580M20 130H580M20 170H580"/><path class="dg-chart__area" d="M20 145L80 130L140 139L200 103L260 110L320 74L380 86L440 52L500 63L580 35V170H20Z"/><path class="dg-chart__line" d="M20 145L80 130L140 139L200 103L260 110L320 74L380 86L440 52L500 63L580 35"/></svg></div>
+            <div class="dg-card dg-card__body dg-dashboard__side"><div class="dg-chart-head"><div><strong>节点告警</strong><span>按级别排序</span></div></div><div class="dg-list"><div class="dg-list__item"><span class="dg-alert-dot dg-alert-dot--warn"></span><div class="dg-list__meta"><div class="dg-list__title">node-c01 温度偏高</div><div class="dg-list__desc">71°C · 持续 8 分钟</div></div></div><div class="dg-list__item"><span class="dg-alert-dot"></span><div class="dg-list__meta"><div class="dg-list__title">node-b04 显存不足</div><div class="dg-list__desc">剩余 12% · 建议迁移</div></div></div><div class="dg-list__item"><span class="dg-alert-dot dg-alert-dot--ok"></span><div class="dg-list__meta"><div class="dg-list__title">node-a03 已恢复</div><div class="dg-list__desc">网络延迟回到 2ms</div></div></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login 登录区块 -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Login 登录区块</h3><span class="component-block__api">品牌氛围 · 表单校验 · 加载反馈</span></div>
+      <div class="dg-login-wrap">
+        <form class="dg-login" id="demoLogin" novalidate>
+          <div class="dg-login__brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h5a11 11 0 0 1 0 22h-5z" fill="#FF5125"/><rect x="3" y="4" width="6" height="24" rx="3" fill="#FF5125"/><circle cx="26" cy="9" r="4" fill="#FE7D03"/></svg><div><strong>Digua Console</strong><span>机器人智能，从这里开始</span></div></div>
+          <div class="dg-form__item"><label class="dg-field__label" for="loginMail">工作邮箱</label><input class="dg-input" id="loginMail" type="email" value="hanks@d-robotics.cc" autocomplete="username"></div>
+          <div class="dg-form__item"><label class="dg-field__label" for="loginPwd">密码</label><input class="dg-input" id="loginPwd" type="password" value="digua2026" autocomplete="current-password"></div>
+          <div class="dg-login__options"><label class="dg-check"><input type="checkbox" checked><span class="dg-check__box"><svg width="10" height="10"><use href="#i-check"/></svg></span>保持登录</label><button class="dg-btn dg-btn--link dg-btn--sm" type="button">忘记密码</button></div>
+          <button class="dg-btn dg-btn--primary dg-btn--block dg-btn--lg" id="loginSubmit" type="submit">进入控制台</button>
+          <p class="dg-login__foot">登录即表示同意企业安全与隐私规范</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Portal 门户卡片切换 -->
+    <div class="component-block reveal">
+      <div class="component-block__head"><h3 class="component-block__title">Portal 门户卡片切换</h3><span class="component-block__api">共享元素过渡 · 方向感知 · 键盘可操作</span></div>
+      <div class="dg-portal" id="demoPortal">
+        <div class="dg-portal__top"><div><span class="dg-portal__eyebrow">DIGUA PRODUCT PORTAL</span><h4 id="portalTitle">训练，从数据到模型</h4><p id="portalDesc">统一任务编排、分布式训练与实验追踪，让每个模型迭代都有据可查。</p></div><div class="dg-portal__controls"><button id="portalPrev" aria-label="上一个产品">←</button><span id="portalIndex">01 / 03</span><button id="portalNext" aria-label="下一个产品">→</button></div></div>
+        <div class="dg-portal__stage" id="portalStage" aria-live="polite">
+          <article class="dg-portal-card is-active" data-portal="0" style="--card-accent:#FF5125"><span class="dg-portal-card__num">01</span><div class="dg-portal-card__icon">Tr</div><h5>trainer</h5><p>模型训练平台</p><div class="dg-portal-card__metric"><strong>128</strong><span>在训任务</span></div><button class="dg-portal-card__link" data-portal-jump="0" aria-label="查看 trainer">进入产品 ↗</button></article>
+          <article class="dg-portal-card" data-portal="1" style="--card-accent:#FE7D03"><span class="dg-portal-card__num">02</span><div class="dg-portal-card__icon">Dc</div><h5>d-cloud</h5><p>集群资源调度</p><div class="dg-portal-card__metric"><strong>32</strong><span>在线节点</span></div><button class="dg-portal-card__link" data-portal-jump="1" aria-label="查看 d-cloud">进入产品 ↗</button></article>
+          <article class="dg-portal-card" data-portal="2" style="--card-accent:#D93812"><span class="dg-portal-card__num">03</span><div class="dg-portal-card__icon">Nh</div><h5>NodeHub</h5><p>机器人算法中心</p><div class="dg-portal-card__metric"><strong>46</strong><span>可用算法</span></div><button class="dg-portal-card__link" data-portal-jump="2" aria-label="查看 NodeHub">进入产品 ↗</button></article>
+        </div>
+        <div class="dg-portal__dots" role="tablist" aria-label="切换门户产品"><button class="is-active" data-portal-jump="0" role="tab" aria-selected="true" aria-label="trainer"></button><button data-portal-jump="1" role="tab" aria-selected="false" aria-label="d-cloud"></button><button data-portal-jump="2" role="tab" aria-selected="false" aria-label="NodeHub"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 12 接入指南 ============ -->
+  <section class="section" id="guide">
+    <div class="section__head reveal">
+      <span class="section__index">12</span>
+      <h2 class="section__title">接入指南</h2>
+      <p class="section__desc">React 项目使用正式 npm 组件包；展示与低码场景使用单文件或完整工程，三种交付边界清晰。</p>
+    </div>
+
+    <div class="dg-quickstart reveal">
+      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">React 正式包</span><h3>digua-ui · TypeScript 完整支持</h3><p>React 18/19 + antd 5.26+/6 项目直接从 npm registry 安装。完整工程也内置 tarball，供隔离网络或私有环境使用。正式 API 提供主题、表单、DataGrid、业务反馈和复杂 antd 组件适配层；32 项行为与可访问性测试、ESM/CJS 和类型构建均纳入发布门禁。</p><span class="dg-field__hint">React 与 antd 为 peer dependencies，不重复打入业务包。</span></div>
+      <div class="code-block dg-quickstart__code">
+        <div class="code-block__bar"><span>Terminal · npm / pnpm</span><button class="copy-btn" data-copy="npm"><svg width="12" height="12"><use href="#i-copy"/></svg>复制命令</button></div>
+        <pre id="codeNpm">npm install digua-ui antd react react-dom
+<span class="tok-c"># 或：pnpm add digua-ui antd react react-dom</span>
+<span class="tok-c"># 样式：import 'digua-ui/styles.css'</span></pre>
+      </div>
+    </div>
+
+    <div class="dg-quickstart reveal">
+      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">完整源码</span><h3>一个命令，拿到整套资源</h3><p>单文件已内联展示站全部 CSS、JS 和工程 ZIP。完整工程包含正式 React 包、TypeScript、测试、组件 API 文档、设计令牌、CI 与 MIT License；不是只有效果截图的演示素材。</p><button class="dg-btn dg-btn--default" id="downloadPackage">下载完整工程 ZIP</button><a class="dg-btn dg-btn--default" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub 公共仓库</a><span class="dg-field__hint" id="packageStatus">ZIP 内不含 node_modules；正式包需安装 peer dependencies。</span></div>
+      <div class="code-block dg-quickstart__code">
+        <div class="code-block__bar"><span>Terminal · macOS / Linux</span><button class="copy-btn" data-copy="download"><svg width="12" height="12"><use href="#i-copy"/></svg>复制命令</button></div>
+        <pre id="codeDownload">curl -fsSL https://digua-ai.d-robotics.cc/p/ywold7cloc/raw -o digua-ui.html
+python3 -m http.server 8931 --bind 127.0.0.1
+<span class="tok-c"># 浏览器打开 http://127.0.0.1:8931/digua-ui.html</span></pre>
+      </div>
+    </div>
+
+    <div class="code-block reveal dg-ai-prompt">
+      <div class="code-block__bar"><span>AI 接入提示词 · 粘贴给 WorkBuddy / Codex / Claude Code</span><button class="copy-btn" data-copy="ai"><svg width="12" height="12"><use href="#i-copy"/></svg>复制提示词</button></div>
+      <pre id="codeAi">请接入 Digua UI v1.0.0，先检查当前工程再选择路径：
+
+1. React 18/19 + antd 5.26+/6 项目执行 npm install digua-ui antd react react-dom，并引入 digua-ui/styles.css；隔离网络可改用完整工程内 release/digua-ui-1.0.0.tgz。用 DiguaProvider 包裹应用，正式 API 以包内 src/index.ts 和 docs/components.md 为准。
+2. 非 React 或低码页面可下载展示站提取 tokens.css、tokens.json 和 dg- 样式：curl -fsSL https://digua-ai.d-robotics.cc/p/ywold7cloc/raw -o digua-ui.html。
+3. 优先复用现有组件与 antd 复杂能力，不重复安装功能重叠的 UI、表格或动画依赖。
+4. 品牌主色 #FF5125、辅助橙黄 #FE7D03；颜色、字阶、圆角、阴影和动效统一消费 --dg-* 变量。
+5. 保留明暗主题、键盘焦点、读屏名称、44px 触控目标和 prefers-reduced-motion 降级；数据数字使用 tabular-nums。
+6. 完成后运行类型检查、项目构建和关键交互测试，列出新增文件、修改文件、测试结果与尚未覆盖的边界。</pre>
+    </div>
+
+    <div class="steps">
+      <div class="dg-card step reveal"><div class="step__num">01</div><h3>引入令牌</h3><p>tokens.css 是全库唯一令牌源，任意技术栈直接引入；暗色仅需在根节点挂 data-theme="dark"。</p></div>
+      <div class="dg-card step reveal" data-delay="1"><div class="step__num">02</div><h3>注入 DiguaProvider</h3><p>一次配置 light / dark / system、紧凑算法与主题覆盖，同时获得 antd 上下文反馈和品牌语义变量。</p></div>
+      <div class="dg-card step reveal" data-delay="2"><div class="step__num">03</div><h3>验证再交付</h3><p>业务项目执行类型检查、组件测试与真实浏览器验收；正式包已内置 ESM/CJS、类型和 npm 文件清单检查。</p></div>
+    </div>
+    <div class="code-block reveal">
+      <div class="code-block__bar"><span>路径 A · 任意框架：CSS 令牌</span><button class="copy-btn" data-copy="css"><svg width="12" height="12"><use href="#i-copy"/></svg>复制</button></div>
+      <pre id="codeCss"><span class="tok-c">/* 1. 引入唯一令牌源 */</span>
+<span class="tok-k">@import</span> <span class="tok-s">"./digua-ui/tokens/tokens.css"</span>;
+
+<span class="tok-c">/* 2. 组件只消费变量，禁止硬编码色值 */</span>
+.my-panel {
+  <span class="tok-f">background</span>: <span class="tok-s">var(--dg-color-surface)</span>;
+  <span class="tok-f">border</span>: <span class="tok-s">1px solid var(--dg-color-border)</span>;
+  <span class="tok-f">border-radius</span>: <span class="tok-s">var(--dg-radius-lg)</span>;
+}
+
+<span class="tok-c">/* 3. 暗色：根节点切换属性即可，组件零改动 */</span>
+<span class="tok-c">/* &lt;html data-theme="dark"&gt; */</span></pre>
+    </div>
+    <div class="code-block reveal">
+      <div class="code-block__bar"><span>路径 B · React 18/19 + antd 5/6 正式包</span><button class="copy-btn" data-copy="tsx"><svg width="12" height="12"><use href="#i-copy"/></svg>复制</button></div>
+      <pre id="codeTsx"><span class="tok-k">import</span> { DiguaProvider, Button, Input, DataGrid } <span class="tok-k">from</span> <span class="tok-s">'digua-ui'</span>;
+<span class="tok-k">import</span> <span class="tok-s">'digua-ui/styles.css'</span>;
+
+<span class="tok-c">// 正式包：保留 antd 属性，同时统一标签、错误、空态与主题</span>
+<span class="tok-k">export default function</span> <span class="tok-f">Root</span>() {
+  <span class="tok-k">return</span> (
+    &lt;<span class="tok-f">DiguaProvider</span> defaultMode=<span class="tok-s">"system"</span> compact&gt;
+      &lt;<span class="tok-f">main</span>&gt;
+        &lt;<span class="tok-f">Input</span> label=<span class="tok-s">"集群名称"</span> description=<span class="tok-s">"用于控制台展示"</span> /&gt;
+        &lt;<span class="tok-f">Button</span> variant=<span class="tok-s">"solid"</span>&gt;创建集群&lt;/<span class="tok-f">Button</span>&gt;
+        &lt;<span class="tok-f">DataGrid</span> rowKey=<span class="tok-s">"id"</span> ariaLabel=<span class="tok-s">"集群列表"</span> columns={columns} dataSource={rows} /&gt;
+      &lt;/<span class="tok-f">main</span>&gt;
+    &lt;/<span class="tok-f">DiguaProvider</span>&gt;
+  );
+}</pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span class="brand__name">Digua<em>UI</em></span>
+    <span>一个橙色，统一地瓜全线产品。</span>
+    <span class="footer__right">v1.0.0 · React + TypeScript · ESM/CJS · 71 portal examples · Digua UI (MIT)</span>
+  </footer>
+</main>
+
+<!-- ============ Toast / Modal / Drawer 挂载点 ============ -->
+<div class="dg-toast-stack" id="toastStack" aria-live="polite"></div>
+<div class="dg-notify-stack" id="notifyStack" aria-live="polite"></div>
+<button class="dg-backtop" id="backTop" aria-label="回到顶部">↑</button>
+
+<div class="dg-overlay" id="modalOverlay">
+  <div class="dg-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="dg-modal__header"><span class="dg-modal__title" id="modalTitle">发布训练任务</span>
+      <button class="theme-toggle" data-close="modal" aria-label="关闭对话框"><svg width="15" height="15"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dg-modal__body">将向 RDK S100 集群提交 128 个 epoch 的训练任务，预计占用 32 个节点。确认当前数据集版本为 keypoint-v2。</div>
+    <div class="dg-modal__footer">
+      <button class="dg-btn dg-btn--default" data-close="modal">取消</button>
+      <button class="dg-btn dg-btn--primary" id="confirmModal">确认发布</button>
+    </div>
+  </div>
+</div>
+
+<div class="dg-overlay" id="drawerOverlay" style="justify-content:flex-end">
+  <div class="dg-drawer" role="dialog" aria-modal="true" aria-label="任务详情抽屉" style="position:absolute">
+    <div class="dg-modal__header"><span class="dg-modal__title">任务详情</span>
+      <button class="theme-toggle" data-close="drawer" aria-label="关闭抽屉"><svg width="15" height="15"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dg-modal__body" style="flex:1">
+      <p style="margin-bottom:var(--dg-space-4)"><span class="dg-tag dg-tag--orange"><i class="dg-tag__dot"></i>训练中</span></p>
+      <p style="margin-bottom:var(--dg-space-3)">任务：yolo-world-finetune<br>节点：node-a01 / node-a02<br>框架：PyTorch 2.4 · DDP<br>精度：FP16 混合精度</p>
+      <div class="dg-progress"><div class="dg-progress__meta"><span>epoch 64/100</span><span>64%</span></div><div class="dg-progress__track"><div class="dg-progress__bar" style="width:64%"></div></div></div>
+    </div>
+    <div class="dg-modal__footer" style="padding-bottom:var(--dg-space-5)"><button class="dg-btn dg-btn--primary dg-btn--block" data-close="drawer">知道了</button></div>
+  </div>
+</div>
+
+<!-- ============ 低码组件代码模板（复制即用，自包含） ============ -->
+<template id="tpl-glass"><div class="glass" id="g" style="position:relative;overflow:hidden;width:240px;border-radius:12px;border:1px solid #EAE3DD;isolation:isolate">
+  <div class="fluid" style="position:absolute;inset:-40%;z-index:-1;filter:blur(40px) saturate(1.2);
+    background:radial-gradient(38% 42% at var(--fx,30%) var(--fy,40%),#FF5125,transparent 70%),
+               radial-gradient(34% 38% at calc(100% - var(--fx,30%)) var(--fy,40%),#FE7D03,transparent 70%);opacity:.8"></div>
+  <div style="padding:24px;background:rgba(255,255,255,.38);backdrop-filter:blur(18px)">
+    <b style="font:700 39px monospace">87%</b><div style="font-size:12px;color:#6B5F58">集群利用率</div>
+  </div>
+</div>
+<script>
+const g = document.getElementById('g');
+g.addEventListener('mousemove', e => {
+  const r = g.getBoundingClientRect();
+  g.style.setProperty('--fx', ((e.clientX - r.left) / r.width * 100) + '%');
+  g.style.setProperty('--fy', ((e.clientY - r.top) / r.height * 100) + '%');
+});
+</script></template>
+
+<template id="tpl-dock"><div style="display:flex;justify-content:center;padding:60px;background:#2C2521;border-radius:12px">
+  <div id="dock" style="display:flex;align-items:flex-end;gap:10px;padding:10px 14px;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:22px;
+    backdrop-filter:blur(20px) saturate(1.6)"></div>
+</div>
+<script>
+const dock = document.getElementById('dock');
+for (let i = 0; i < 6; i++) {
+  const b = document.createElement('button');
+  b.style.cssText = 'width:52px;height:52px;border:none;border-radius:14px;cursor:pointer;transform-origin:bottom center;transition:transform .18s,margin .18s;background:linear-gradient(135deg,#F93700,#FE7D03)';
+  dock.appendChild(b);
+}
+dock.addEventListener('mousemove', e => {           // macOS magnification
+  dock.querySelectorAll('button').forEach(b => {
+    const r = b.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2));
+    const s = Math.max(1, 1.6 - d / 120);            // 距离越近放大越多
+    b.style.transform = `scale(${s}) translateY(${-(s - 1) * 14}px)`;
+    b.style.margin = `0 ${(s - 1) * 10}px`;
+  });
+});
+dock.addEventListener('mouseleave', () => dock.querySelectorAll('button').forEach(b => {
+  b.style.transform = ''; b.style.margin = '';
+}));
+</script></template>
+
+<template id="tpl-sheet"><div id="demo" style="position:relative;height:300px;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#FFE2D5,#FFF7E8)">
+  <button id="open" style="margin:24px">打开 Sheet</button>
+  <div class="sheet" style="position:absolute;left:16px;right:16px;bottom:16px;padding:24px;
+    background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.5);border-radius:20px;
+    backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 24px 60px rgba(60,30,15,.22);
+    transform:translateY(calc(100% + 32px));transition:transform .64s cubic-bezier(.16,1,.3,1)">
+    <b>发布训练任务</b><p style="font-size:13px;color:#6B5F58">blur 24px · saturate 1.8 · 圆角 20px</p>
+    <button id="ok">确认发布</button>
+  </div>
+</div>
+<script>
+const sheet = document.querySelector('#demo .sheet');
+document.getElementById('open').onclick = () => sheet.style.transform = 'none';
+document.getElementById('ok').onclick = () => sheet.style.transform = '';
+</script></template>
+
+<template id="tpl-spotlight"><div class="spot" id="s" style="position:relative;padding:1.5px;border-radius:12px;max-width:320px;
+  background:radial-gradient(260px circle at var(--sx,50%) var(--sy,0%),rgba(255,81,37,.65),rgba(254,125,3,.18) 55%,transparent 75%)">
+  <div style="border-radius:10.5px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);padding:24px;min-height:160px">
+    <b>Spotlight 聚光卡</b><p style="color:#6B5F58;font-size:13px">鼠标移动，边框光随指尖走。</p>
+  </div>
+</div>
+<script>
+const s = document.getElementById('s');
+s.addEventListener('mousemove', e => {
+  const r = s.getBoundingClientRect();
+  s.style.setProperty('--sx', (e.clientX - r.left) + 'px');
+  s.style.setProperty('--sy', (e.clientY - r.top) + 'px');
+});
+</script></template>
+
+<template id="tpl-beam"><div class="beam" style="position:relative;overflow:hidden;border-radius:12px;max-width:320px">
+  <div style="position:absolute;inset:-60%;background:conic-gradient(transparent 0deg 260deg,#FF5125 310deg,#FE7D03 330deg,transparent 360deg);animation:rot 7s linear infinite" id="beamFx"></div>
+  <div style="position:relative;margin:1.5px;border-radius:10.5px;background:#fff;padding:24px;min-height:160px">
+    <b>Border Beam</b><p style="color:#6B5F58;font-size:13px">旋转光束边框，7s 一周。</p>
+  </div>
+</div>
+<style>@keyframes rot { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { #beamFx { animation:none } }</style></template>
+
+<template id="tpl-magnetic"><button id="m" style="height:48px;padding:0 28px;border:none;border-radius:999px;cursor:pointer;
+  font:600 16px sans-serif;color:#fff;background:linear-gradient(100deg,#F93700,#FF5125 45%,#FE7D03);
+  box-shadow:0 6px 16px rgba(255,81,37,.28);transition:transform .32s cubic-bezier(.2,.9,.25,1.04)">开始训练</button>
+<script>
+const m = document.getElementById('m');
+m.addEventListener('mousemove', e => {
+  const r = m.getBoundingClientRect();
+  m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .18}px)`;
+});
+m.addEventListener('mouseleave', () => m.style.transform = '';
+</script></template>
+
+<template id="tpl-marquee"><div style="overflow:hidden;padding:16px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)">
+  <div class="track" style="display:flex;gap:48px;width:max-content;animation:mq 24s linear infinite">
+    <span>RDK X3</span><span>RDK X5</span><span>RDK Ultra</span><span>RDK S100</span><span>NodeHub</span><span>TogetheROS.Bot</span><span>BPU</span><span>地瓜机器人</span>
+    <span>RDK X3</span><span>RDK X5</span><span>RDK Ultra</span><span>RDK S100</span><span>NodeHub</span><span>TogetheROS.Bot</span><span>BPU</span><span>地瓜机器人</span>
+  </div>
+</div>
+<style>
+.track span { font:800 25px Archivo,sans-serif;color:#8D8078;white-space:nowrap;letter-spacing:-.02em }
+.track:hover { animation-play-state:paused }
+@keyframes mq { to { transform:translateX(-50%) } }
+@media (prefers-reduced-motion: reduce) { .track { animation:none } }
+</style></template>
+
+<template id="tpl-split"><h2 class="split" style="font:900 39px Archivo,'Noto Sans SC',sans-serif;letter-spacing:-.02em">加速机器智能进化</h2>
+<style>
+.split .char { display:inline-block;opacity:0;transform:translateY(.45em) rotate(3deg);
+  animation:ci .6s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d) }
+@keyframes ci { to { opacity:1;transform:none } }
+@media (prefers-reduced-motion: reduce) { .split .char { opacity:1;transform:none;animation:none } }
+</style>
+<script>
+document.querySelectorAll('.split').forEach(el => {
+  const text = el.textContent; el.textContent = '';
+  [...text].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.className = 'char'; s.textContent = ch;
+    s.style.setProperty('--d', (i * 45) + 'ms');
+    el.appendChild(s);
+  });
+});
+</script></template>
+
+<template id="tpl-ticker"><span id="n" style="font:700 39px monospace">0</span>
+<script>
+const n = document.getElementById('n'), target = 128, dur = 900;
+const io = new IntersectionObserver(es => {
+  if (!es[0].isIntersecting) return;
+  io.disconnect();
+  const t0 = performance.now();
+  (function tick(t) {
+    const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);  // easeOutCubic
+    n.textContent = Math.round(target * e);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}, { threshold: .4 });
+io.observe(n);
+</script></template>
+
+<script type="application/octet-stream" id="diguaPackage">__DIGUA_PACKAGE_BASE64__</script>
+<script src="./scripts/main.js"></script>
+<script src="./scripts/premium.js"></script>
+</body>
+</html>

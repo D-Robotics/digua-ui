@@ -1,0 +1,24 @@
+name: 功能建议
+description: 提议新组件或新能力
+title: '[Feature]: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景
+      description: 说明谁在什么任务中遇到什么问题，不只写希望增加哪个效果。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 给出 API 草案、键盘行为、加载/错误/空态和移动端边界。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 替代方案
+      description: 是否可以通过现有 antd 适配层或业务组合实现？
