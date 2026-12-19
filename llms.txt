@@ -4,7 +4,7 @@
 
 ## 使用边界
 
-- 正式 npm 包：digua-ui@1.1.2。
+- 正式 npm 包：digua-ui@1.2.0。
 - 运行环境：Node.js 18+、React 18/19、antd 5.10+/6；完整源码开发工具链使用 Node.js 20+。
 - 正式 API 仅以 src/index.ts、docs/components.md 和 docs/theming.md 为准。
 - 门户的 71 个交互示例不等于 71 个独立 npm 组件。
@@ -27,7 +27,7 @@ export default function App() {
 }
 ```
 
-隔离网络可安装完整工程 ZIP 内的 `release/digua-ui-1.1.2.tgz`。
+隔离网络可安装完整工程 ZIP 内的 `release/digua-ui-1.2.0.tgz`。
 
 ## 稳定 API 分组
 

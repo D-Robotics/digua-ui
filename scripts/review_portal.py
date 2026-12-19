@@ -18,7 +18,10 @@ results: list[dict[str, object]] = []
 
 def main() -> None:
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        launch_options = {"headless": True}
+        if os.environ.get("DIGUA_CHROMIUM_EXECUTABLE"):
+            launch_options["executable_path"] = os.environ["DIGUA_CHROMIUM_EXECUTABLE"]
+        browser = p.chromium.launch(**launch_options)
         context = browser.new_context(
             viewport={"width": 1440, "height": 1000},
             reduced_motion="reduce",
@@ -122,16 +125,20 @@ def main() -> None:
 
         # 41—50 组件、搜索与复制
         group = "组件与搜索"
-        check(group, "保留九个组件分类", page.locator("section[data-cat]").count() == 9)
+        check(group, "保留九个组件分类、六组精选入口与六组动态序曲", page.locator("section[data-cat]").count() == 9 and page.locator("[data-gallery-target]").count() == 6 and page.locator("#motionPrelude .micro-tile").count() == 6)
         check(group, "组件示例总数为 71", text("#catCount") == "71 个组件")
         check(group, "分类工具栏包含全部与九类", page.locator(".catbar__item").count() == 10)
         def category_filter() -> bool:
             page.evaluate("window.scrollTo({top:document.querySelector('#library').offsetTop-140,behavior:'instant'})")
             page.locator('[data-cat="form"].catbar__item').click()
-            visible = page.locator("#form").is_visible() and not page.locator("#basic").is_visible()
+            visible = page.locator("#form").is_visible() and not page.locator("#basic").is_visible() and "cat=form" in page.url
             page.locator('[data-cat="all"].catbar__item').click()
-            return visible and page.locator("#basic").is_visible()
-        check(group, "分类筛选与恢复正常", category_filter)
+            restored = visible and page.locator("#basic").is_visible() and "cat=" not in page.url
+            page.locator('[data-gallery-target="sceneLens"]').click()
+            gallery_opened = page.locator("#spatial").is_visible() and not page.locator("#motion").is_visible() and "cat=spatial" in page.url
+            page.locator('[data-cat="all"].catbar__item').click()
+            return restored and gallery_opened and page.locator("#basic").is_visible()
+        check(group, "分类筛选 / URL 分享与精选画廊定位正常", category_filter)
         page.locator("#componentSearchButton").click()
         check(group, "组件搜索对话框可打开", page.locator("#componentPalette").is_visible())
         page.locator("#componentSearchInput").fill("DataGrid")
@@ -143,37 +150,37 @@ def main() -> None:
         page.locator("#componentSearchInput").fill("个人中心")
         page.locator("#componentSearchInput").press("Enter")
         page.wait_for_timeout(100)
-        check(group, "模板可通过键盘检索定位", page.locator('[data-template-page="profile"]').is_visible())
+        check(group, "模板可通过键盘检索定位", page.locator('#templateShowcase [data-template-page="profile"]').is_visible())
         page.evaluate("window.scrollTo(0,0)")
         page.locator("#installCopy").click()
         page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
         page.locator("#heroInstallCopy").click()
         page.wait_for_function("document.querySelector('#heroInstallCopy').textContent.includes('已复制')")
-        check(group, "顶部与首屏安装命令复制均有反馈", "已复制" in text("#installCopy") and "已复制" in text("#heroInstallCopy"))
+        check(group, "顶部与首屏安装复制均有文字、图标与成功态反馈", "已复制" in text("#installCopy") and "已复制" in text("#heroInstallCopy") and page.locator("#installCopy.is-copied use[href='#i-check']").count() == 1 and page.locator("#heroInstallCopy.is-copied use[href='#i-check']").count() == 1)
         page.locator("#copyAiPrimary").click()
         page.wait_for_function("document.querySelector('#aiCopyStatus').textContent.includes('已复制')")
         check(group, "AI 指令一键复制有明确反馈", "已复制" in text("#aiCopyStatus"))
 
         # 51—60 业务模板交互
         group = "业务模板"
-        check(group, "提供四套模板选项卡", page.locator("[data-template-tab]").count() == 4)
-        check(group, "提供四个完整模板页面", page.locator("[data-template-page]").count() == 4)
-        page.locator('[data-template-tab="console"]').click()
-        check(group, "控制台模板可切换显示", page.locator('[data-template-page="console"]').is_visible())
-        page.locator('[data-console-nav="训练任务"]').click()
+        check(group, "提供四套模板选项卡与四个总览入口", page.locator("[data-template-tab]").count() == 4 and page.locator("[data-template-open]").count() == 4)
+        check(group, "四个完整模板生成无重复 ID 的只读总览", page.locator("[data-template-page]").count() == 8 and page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 4 and page.locator(".template-overview__scale [id]").count() == 0)
+        page.locator('[data-template-open="console"]').click()
+        check(group, "总览进入控制台完整作品并恢复选项卡焦点", page.locator('#templateShowcase [data-template-page="console"]').is_visible() and page.locator('[data-template-tab="console"]').evaluate("el => document.activeElement === el"))
+        page.locator('#templateShowcase [data-console-nav="训练任务"]').click()
         check(group, "控制台侧栏与页头同步", text("#consoleTemplateTitle") == "训练任务")
         page.locator('[data-template-tab="profile"]').click()
-        switch = page.locator('[data-template-page="profile"] .dg-switch').first
+        switch = page.locator('#templateShowcase [data-template-page="profile"] .dg-switch').first
         checked = switch.get_attribute("aria-checked")
         switch.click()
         check(group, "个人中心开关状态可操作", switch.get_attribute("aria-checked") != checked)
         page.locator('[data-template-tab="platform"]').click()
-        page.locator('[data-platform-filter="control"]').click()
-        check(group, "算法分类过滤结果准确", page.locator("[data-algorithm]:visible").count() == 1)
+        page.locator('#templateShowcase [data-platform-filter="control"]').click()
+        check(group, "算法分类过滤结果准确", page.locator("#templateShowcase [data-algorithm]:visible").count() == 1)
         page.locator("#platformSearch").fill("not-found")
         check(group, "算法无结果时显示空态", page.locator("#platformEmpty").is_visible())
         page.locator("#platformSearch").fill("")
-        page.locator('[data-platform-filter="all"]').click()
+        page.locator('#templateShowcase [data-platform-filter="all"]').click()
         page.locator('[data-viewport-set="mobile"]').click()
         check(group, "模板移动视口状态生效", page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile")
         def mobile_templates_fit() -> bool:
@@ -218,7 +225,7 @@ def main() -> None:
         check(group, "768px 首屏改为单栏", js("document.querySelector('.hero__copy').getBoundingClientRect().bottom < document.querySelector('.hero__preview').getBoundingClientRect().top"))
         check(group, "768px AI 助手改为单栏", js("document.querySelector('.ai-launch__intro').getBoundingClientRect().bottom <= document.querySelector('.ai-launch__console').getBoundingClientRect().top + 1"))
         page.set_viewport_size({"width": 390, "height": 844})
-        check(group, "390px 页面无横向溢出且宣言无孤字换行", js("document.documentElement.scrollWidth <= innerWidth + 1 && new Set([...document.querySelectorAll('#heroTitle .accent-char')].map(e=>Math.round(e.getBoundingClientRect().top))).size === 1"))
+        check(group, "390px 页面、画廊、模板总览与品牌 2×2 布局无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.feature-card,.template-overview-card')].every(e=>e.getBoundingClientRect().right<=innerWidth+1) && getComputedStyle(document.querySelector('.robotics-context')).gridTemplateColumns.split(' ').length===2 && Math.abs(document.querySelector('.robotics-context__mission').getBoundingClientRect().width-document.querySelector('.robotics-context').getBoundingClientRect().width)<=2.1 && new Set([...document.querySelectorAll('#heroTitle .accent-char')].map(e=>Math.round(e.getBoundingClientRect().top))).size === 1"))
         check(group, "390px 顶栏品牌与工具均不溢出", js("(() => {const r=document.querySelector('.topbar').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&document.querySelector('.topbar__right').getBoundingClientRect().right<=innerWidth})()"))
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
         check(group, "移动端首屏主按钮至少 44px 高", page.locator(".hero__actions .dg-btn--lg").evaluate("el => el.getBoundingClientRect().height >= 44"))
@@ -231,12 +238,12 @@ def main() -> None:
         check(group, "所有图片都有 alt 语义", js("[...document.images].every(img=>img.hasAttribute('alt'))"))
         page.set_viewport_size({"width": 1440, "height": 1000})
         page.evaluate("window.scrollTo(0,0)")
-        check(group, "首屏无严重或关键 axe 违规", lambda: axe_clean(".hero"))
+        check(group, "首屏、动态序曲、精选画廊与模板总览无严重或关键 axe 违规", lambda: axe_clean(".hero") and axe_clean("#motionPrelude") and axe_clean("#featured") and axe_clean("#templateOverview"))
         check(group, "快速开始与 AI 区无严重或关键 axe 违规", lambda: axe_clean("#start"))
         page.locator("#templateShowcase").scroll_into_view_if_needed()
         for index, name in enumerate(("portal", "console", "profile", "platform"), start=84):
             page.locator(f'[data-template-tab="{name}"]').click()
-            check(group, f"{name} 模板无严重或关键 axe 违规", lambda name=name: axe_clean(f'[data-template-page="{name}"]'))
+            check(group, f"{name} 模板无严重或关键 axe 违规", lambda name=name: axe_clean(f'#templateShowcase [data-template-page="{name}"]'))
         def search_escape_focus() -> bool:
             page.locator("#componentSearchButton").click()
             page.keyboard.press("Escape")
@@ -248,6 +255,7 @@ def main() -> None:
                 ".dg-split .char", ".hero__preview .preview-card", ".hero__preview .chart-line",
                 ".hero__preview .chart-area", ".workbench__live i", ".hero__scroll-track i",
                 ".ambient-scene__orb--orange", ".ambient-scene__orb--neutral", ".ambient-scene__pointer",
+                ".micro-pulse > i", ".micro-wave > i", ".micro-progress__value",
             )
             animations_off = js("selectors => selectors.every(selector => getComputedStyle(document.querySelector(selector)).animationName === 'none')", list(selectors))
             scan_off = js("getComputedStyle(document.querySelector('.workbench__chart'), '::after').animationName === 'none'")

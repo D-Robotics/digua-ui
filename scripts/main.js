@@ -300,9 +300,19 @@
   /* ---------- 代码 / 命令 / AI 提示词复制 ---------- */
   var copySources = { css: '#codeCss', tsx: '#codeTsx', npm: '#codeNpm', quickNpm: '#codeQuickNpm', quickTsx: '#codeQuickTsx', quickVerify: '#codeQuickVerify', download: '#codeDownload', ai: '#codeAi' };
   $$('.copy-btn').forEach(function (btn) {
+    btn.setAttribute('aria-live', 'polite');
     btn.addEventListener('click', function () {
       var pre = $(copySources[btn.getAttribute('data-copy')] || '#codeCss');
-      copyText(pre.innerText, function () { toast('copied', btn.getAttribute('data-copy') === 'download' ? '下载命令已复制。' : btn.getAttribute('data-copy') === 'ai' ? 'AI 接入提示词已复制。' : '代码已复制到剪贴板。'); });
+      if (!btn._diguaCopyOriginal) btn._diguaCopyOriginal = btn.innerHTML;
+      if (btn._diguaCopyTimer) window.clearTimeout(btn._diguaCopyTimer);
+      copyText(pre.innerText, function () {
+        btn.classList.add('is-copied');
+        btn.innerHTML = '<svg width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg><span>已复制</span>';
+        btn._diguaCopyTimer = window.setTimeout(function () {
+          btn.classList.remove('is-copied'); btn.innerHTML = btn._diguaCopyOriginal; btn._diguaCopyTimer = null;
+        }, 1800);
+        toast('copied', btn.getAttribute('data-copy') === 'download' ? '下载命令已复制。' : btn.getAttribute('data-copy') === 'ai' ? 'AI 接入提示词已复制。' : '代码已复制到剪贴板。');
+      });
     });
   });
 
@@ -762,26 +772,42 @@
     toast('success', '已发布：玻璃 Sheet 确认回调。');
   });
 
-  /* ---------- 组件分类切换：9 类，方向统一的入场过渡 ---------- */
+  /* ---------- 组件分类切换：9 类 + 可分享 URL 状态 ---------- */
   var catSections = $$('section[data-cat]');
   var catCounts = { all: '71 个组件', basic: '9 个组件', form: '16 个组件', layout: '8 个组件', spatial: '3 个组件', glass: '3 个组件', motion: '10 个组件', data: '12 个组件', feedback: '7 个组件', blocks: '3 个组件' };
-  $$('.catbar__item').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var cat = btn.getAttribute('data-cat');
-      $$('.catbar__item').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-      catSections.forEach(function (sec) {
-        var show = cat === 'all' || sec.getAttribute('data-cat') === cat;
-        sec.hidden = !show;
-        sec.classList.remove('dg-cat-enter');
-        if (show) {
-          $$('.reveal', sec).forEach(function (el) { el.classList.add('in'); });
-          if (!reduceMotion) { void sec.offsetWidth; sec.classList.add('dg-cat-enter'); }
-        }
-      });
-      $('#catCount').textContent = catCounts[cat] || '';
-      /* 筛选保持当前阅读位置，避免 sticky 工具栏在平滑滚动中被顶栏遮挡。 */
+  var validCategories = Object.keys(catCounts);
+  function applyCategory(rawCat, share) {
+    var cat = validCategories.indexOf(rawCat) !== -1 ? rawCat : 'all';
+    $$('.catbar__item').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === cat)); });
+    catSections.forEach(function (sec) {
+      var show = cat === 'all' || sec.getAttribute('data-cat') === cat;
+      sec.hidden = !show;
+      sec.classList.remove('dg-cat-enter');
+      if (show) {
+        $$('.reveal', sec).forEach(function (el) { el.classList.add('in'); });
+        if (!reduceMotion) { void sec.offsetWidth; sec.classList.add('dg-cat-enter'); }
+      }
     });
+    $('#catCount').textContent = catCounts[cat];
+    document.dispatchEvent(new CustomEvent('digua:categorychange', { detail: { category: cat } }));
+    if (share && window.history && window.history.replaceState) {
+      try {
+        var url = new URL(window.location.href);
+        if (cat === 'all') url.searchParams.delete('cat'); else url.searchParams.set('cat', cat);
+        window.history.replaceState({ diguaCategory: cat }, '', url.href);
+      } catch (error) { /* file:// 等受限环境仍保留页面内筛选。 */ }
+    }
+    return cat;
+  }
+  $$('.catbar__item').forEach(function (btn) {
+    btn.addEventListener('click', function () { applyCategory(btn.getAttribute('data-cat'), true); });
   });
+  function categoryFromUrl() {
+    try { return new URLSearchParams(window.location.search).get('cat') || 'all'; }
+    catch (error) { return 'all'; }
+  }
+  applyCategory(categoryFromUrl(), false);
+  window.addEventListener('popstate', function () { applyCategory(categoryFromUrl(), false); });
 
   /* ---------- Portal：共享元素过渡 + 方向感知卡片重排 ---------- */
   var portal = $('#demoPortal');

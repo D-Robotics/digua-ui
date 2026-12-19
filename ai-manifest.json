@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台和模型产品平台的企业级 React 组件库。",
   "packageManager": "npm",
@@ -47,7 +47,7 @@
   ],
   "verification": {
     "componentAndAxeTests": 33,
-    "browserChecks": 31,
+    "browserChecks": 35,
     "fullPageReviewChecks": 100,
     "compatibilityDependencyCombinations": 4,
     "compatibilityNodeVersions": [18, 20, 22]

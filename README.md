@@ -16,7 +16,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.1.2.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.2.0.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
@@ -168,7 +168,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 展示站本身无第三方 JavaScript 运行时依赖；React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
 
-门户新增四套完整业务模板：机器智能门户、算力控制台、开发者个人中心、模型产品平台。模板支持桌面/移动视口与全屏审查；按 ⌘/Ctrl+K 可检索组件和模板，方向键选择、Enter 定位。`python3 scripts/test_e2e.py` 覆盖 31 项浏览器验收，包括模板过滤、移动布局、连续过渡、下载和 reduced-motion。
+门户新增四套完整业务模板：机器智能门户、算力控制台、开发者个人中心、模型产品平台。模板支持桌面/移动视口与全屏审查；2×2 总览直接由真实模板生成只读缩略预览。首屏后提供六组动态状态组件，组件区提供六组精选交互入口，分类筛选写入 URL，刷新或分享后仍可恢复；按 ⌘/Ctrl+K 可检索组件和模板，方向键选择、Enter 定位。`python3 scripts/test_e2e.py` 覆盖 35 项浏览器验收，包括按钮按压与复制成功态、动态组件状态机、画廊定位、模板总览、模板过滤、移动布局、连续过渡、下载和 reduced-motion。
 
 首屏主按钮可直接复制完整安装命令，并通过下滑提示进入三步接入。标题逐字入场、工作台揭幕、曲线绘制、实时状态脉冲与滚动指示组成克制的连续节奏；快速开始和 AI 面板随滚动错峰呈现，所有新增动效均支持 reduced-motion 降级。
 

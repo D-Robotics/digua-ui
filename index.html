@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digua UI · 地瓜机器人的界面作品集</title>
 <meta name="description" content="让机器的复杂，落成指尖的清澈。Digua UI 是面向地瓜机器人产品的企业级组件库与界面作品集，收录品牌令牌、71 个交互示例、4 套业务模板，以及面向 AI 编程工具的一键接入指令。">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -67,7 +68,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.1.2</span>
+    <span class="version-pill">v1.2.0</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -141,7 +142,44 @@
     <a class="hero__scroll" href="#start" aria-label="向下滑动，查看三步接入"><span class="hero__scroll-index">01 — 03</span><span class="hero__scroll-track" aria-hidden="true"><i></i></span><strong>SCROLL TO BUILD</strong><small>从品牌到应用</small></a>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.1.2</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.2.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+
+  <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
+  <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
+    <header class="micro-launch__head"><div><span>MOTION PRELUDE / 06</span><h2 id="motionPreludeTitle">状态，在指尖发生。</h2></div><p>克制的动态，让每一次反馈都有去处。数据均为本地交互示意。</p></header>
+    <div class="micro-launch__grid" aria-label="六组动态小组件">
+      <article class="micro-tile" aria-label="节点脉冲：32 个节点在线，演示数据">
+        <span class="micro-tile__tag">01 / PULSE</span>
+        <div class="micro-tile__stage" aria-hidden="true"><span class="micro-pulse"><i></i><i></i><b></b></span><strong>32<small>/ 32</small></strong></div>
+        <div class="micro-tile__caption"><strong>节点在线</strong><span><i></i>全部可用</span></div>
+      </article>
+      <article class="micro-tile" aria-label="训练吞吐声波，演示数据">
+        <span class="micro-tile__tag">02 / SIGNAL</span>
+        <div class="micro-tile__stage micro-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="micro-tile__caption"><strong>训练吞吐</strong><span>96.2%</span></div>
+      </article>
+      <article class="micro-tile" aria-label="128 个在训任务，演示数据">
+        <span class="micro-tile__tag">03 / TICKER</span>
+        <div class="micro-tile__stage micro-ticker" aria-hidden="true"><strong class="dg-ticker" data-ticker="128">0</strong><svg viewBox="0 0 100 26"><path d="M2 22C16 20 20 10 31 14S48 21 57 12S74 13 81 7S92 8 98 3"/></svg></div>
+        <div class="micro-tile__caption"><strong>在训任务</strong><span>过去 24 小时</span></div>
+      </article>
+      <article class="micro-tile" aria-label="训练进度 Epoch 64 / 100，演示数据">
+        <span class="micro-tile__tag">04 / PROGRESS</span>
+        <div class="micro-tile__stage micro-progress" aria-hidden="true"><svg viewBox="0 0 90 90"><circle class="micro-progress__track" cx="45" cy="45" r="34" pathLength="100"/><circle class="micro-progress__value" cx="45" cy="45" r="34" pathLength="100"/></svg><strong>64<small>%</small></strong></div>
+        <div class="micro-tile__caption"><strong>当前 Epoch</strong><span>64 / 100</span></div>
+      </article>
+      <article class="micro-tile micro-tile--control">
+        <span class="micro-tile__tag">05 / SWITCH</span>
+        <div class="micro-tile__stage"><button class="micro-switch" id="microAutoScale" type="button" role="switch" aria-checked="true" aria-label="自动缩放演示"><span class="micro-switch__track" aria-hidden="true"><i></i></span><span class="micro-switch__copy"><strong>自动缩放</strong><small id="microAutoScaleStatus" aria-live="polite">已开启 · 32 节点</small></span></button></div>
+        <div class="micro-tile__caption"><strong>弹性算力</strong><span>点击切换状态</span></div>
+      </article>
+      <article class="micro-tile micro-tile--control">
+        <span class="micro-tile__tag">06 / FEEDBACK</span>
+        <div class="micro-tile__stage"><button class="micro-deploy" id="microDeploy" type="button" data-state="idle" aria-describedby="microDeployHint"><span class="micro-deploy__icon" aria-hidden="true"><i></i></span><span id="microDeployLabel">部署模型</span><b aria-hidden="true">↗</b></button><span class="sr-only" id="microDeployStatus" aria-live="polite">等待部署演示</span></div>
+        <div class="micro-tile__caption"><strong>连续反馈</strong><span id="microDeployHint">本地交互演示</span></div>
+      </article>
+    </div>
+  </section>
 
   <!-- ============ 快速开始：先讲清怎么用，再展示设计细节 ============ -->
   <section class="quick-launch" id="start" aria-labelledby="startTitle">
@@ -170,7 +208,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.1.2，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.2.0，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -182,7 +220,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
 
     <div class="robotics-context reveal" aria-label="地瓜机器人官方产品语境">
-      <div class="robotics-context__mission"><span>D-ROBOTICS / OFFICIAL CONTEXT</span><strong>加速机器智能进化，<br>促进人机和谐伴生。</strong><a href="https://d-robotics.cc/aboutDg" target="_blank" rel="noreferrer">品牌信息来源：地瓜机器人官网 ↗</a></div>
+      <div class="robotics-context__mission"><span>D-ROBOTICS / OFFICIAL CONTEXT</span><strong><span>加速机器智能进化，</span><span>促进人机和谐伴生。</span></strong><a href="https://d-robotics.cc/aboutDg" target="_blank" rel="noreferrer">品牌信息来源：地瓜机器人官网 ↗</a></div>
       <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer"><span>01 / COMPUTE</span><strong>旭日®智能计算芯片</strong><small>面向机器人的多层级智能计算</small></a>
       <a href="https://d-robotics.cc/rdk" target="_blank" rel="noreferrer"><span>02 / HARDWARE</span><strong>RDK®开发者套件</strong><small>X3 / X5 / Ultra / S100 / S600</small></a>
       <a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer"><span>03 / SOFTWARE</span><strong>RDK OS · NodeHub</strong><small>操作系统与机器人应用中心</small></a>
@@ -254,6 +292,57 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ 精选交互：从现有示例进入，不增加虚构组件计数 ============ -->
+  <section class="featured-gallery" id="featured" aria-labelledby="featuredTitle">
+    <header class="featured-gallery__head reveal">
+      <div><span class="featured-gallery__eyebrow">CURATED INTERACTIONS / 06</span><h2 id="featuredTitle">先看见交互，<br>再进入细节。</h2></div>
+      <p>从 71 个真实示例中精选 6 组。每张卡片都是入口，点击后进入下方对应的完整实时示例；不复制逻辑，也不把精选数量冒充新增组件。</p>
+    </header>
+    <div class="featured-grid">
+      <article class="feature-card feature-card--lens reveal">
+        <div class="feature-card__visual feature-visual--lens" aria-hidden="true">
+          <svg viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice"><use href="#dg-compute-lab"/></svg>
+          <span class="feature-lens__glass"><i></i></span><span class="feature-lens__readout">20<small>%</small></span>
+        </div>
+        <div class="feature-card__body"><span class="feature-card__index">01 / SPATIAL</span><h3>Scene Lens 场景镜头</h3><p>拖动取景器，在数据、算力与部署之间连续探索。</p><button type="button" class="feature-card__open" data-gallery-target="sceneLens" data-gallery-cat="spatial">打开实时示例 <span aria-hidden="true">↗</span></button></div>
+      </article>
+      <article class="feature-card feature-card--shared reveal" data-delay="1">
+        <div class="feature-card__visual feature-visual--shared" aria-hidden="true">
+          <div class="feature-shared__card"><i>D</i><span><small>TRAINING JOB · 064</small><strong>yolo-world-finetune</strong><em>训练中 · epoch 64 / 100</em></span><b>→</b></div>
+          <div class="feature-shared__detail"><span>64<small> / 100</small></span><span>0.872<small> mAP</small></span><i></i></div>
+        </div>
+        <div class="feature-card__body"><span class="feature-card__index">02 / CONTINUITY</span><h3>Shared Element 共享元素</h3><p>同一任务表面，从摘要连续展开为详情。</p><button type="button" class="feature-card__open" data-gallery-target="sharedDemo" data-gallery-cat="spatial">打开实时示例 <span aria-hidden="true">↗</span></button></div>
+      </article>
+      <article class="feature-card feature-card--island reveal">
+        <div class="feature-card__visual feature-visual--island" aria-hidden="true">
+          <div class="feature-island"><span><i></i></span><div><small>TRAINER</small><strong>训练进行中</strong></div><b>64%</b></div>
+          <div class="feature-island__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="feature-card__body"><span class="feature-card__index">03 / MORPH</span><h3>Dynamic Island 灵动岛</h3><p>紧凑状态与完整信息之间，保持空间连续。</p><button type="button" class="feature-card__open" data-gallery-target="dynamicIsland" data-gallery-cat="spatial">打开实时示例 <span aria-hidden="true">↗</span></button></div>
+      </article>
+      <article class="feature-card feature-card--story reveal" data-delay="1">
+        <div class="feature-card__visual feature-visual--story" aria-hidden="true">
+          <div class="feature-story__steps"><span class="is-active">01<small>数据就绪</small></span><span>02<small>训练收敛</small></span><span>03<small>边缘部署</small></span></div>
+          <div class="feature-story__screen"><span>TRAINING / YOLO-WORLD</span><svg viewBox="0 0 480 120"><path d="M8 18C62 24 82 60 126 66S196 83 242 87S330 99 472 105" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><strong>0.24<small>训练损失</small></strong></div>
+        </div>
+        <div class="feature-card__body"><span class="feature-card__index">04 / SCROLL</span><h3>Scroll Story 滚动叙事</h3><p>研发阶段、画面和进度，在一次滚动里保持同步。</p><button type="button" class="feature-card__open" data-gallery-target="scrollStory" data-gallery-cat="motion">打开实时示例 <span aria-hidden="true">↗</span></button></div>
+      </article>
+      <article class="feature-card feature-card--dock reveal">
+        <div class="feature-card__visual feature-visual--dock" aria-hidden="true">
+          <div class="feature-dock"><i>Tr</i><i>Dc</i><i>Nh</i><i>Kp</i><i>Vs</i></div>
+        </div>
+        <div class="feature-card__body"><span class="feature-card__index">05 / GLASS</span><h3>Glass Dock 玻璃程序坞</h3><p>指针经过时放大，离开后精确归位。</p><button type="button" class="feature-card__open" data-gallery-target="demoDock" data-gallery-cat="glass">打开实时示例 <span aria-hidden="true">↗</span></button></div>
+      </article>
+      <article class="feature-card feature-card--search reveal" data-delay="1">
+        <div class="feature-card__visual feature-visual--search" aria-hidden="true">
+          <div class="feature-search"><svg width="18" height="18"><use href="#i-search"/></svg><span>搜索训练任务、节点或算法…</span><kbd>ESC</kbd></div>
+          <div class="feature-search__result"><i>Tr</i><span><strong>yolo-world-finetune</strong><small>训练任务 · node-a01</small></span><em>64%</em></div>
+        </div>
+        <div class="feature-card__body"><span class="feature-card__index">06 / COMMAND</span><h3>Expandable Search 展开式搜索</h3><p>放大镜、输入框和结果始终属于同一表面。</p><button type="button" class="feature-card__open" data-gallery-target="expandSearch" data-gallery-cat="motion">打开实时示例 <span aria-hidden="true">↗</span></button></div>
+      </article>
     </div>
   </section>
 
@@ -1093,7 +1182,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.1.2，71 个组件统一消费同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.2.0，71 个组件统一消费同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1200,6 +1289,33 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       <p class="section__desc">不只检查单个组件，而是把它们放进真实信息架构。四套模板共享令牌与交互语言，可直接切换桌面、移动视口并全屏审查。</p>
     </div>
 
+    <div class="template-overview reveal" id="templateOverview" aria-label="四套业务模板总览">
+      <div class="template-overview__intro"><span>APPLICATION COLLECTION / 04</span><p>先同时看见四种信息架构，再进入完整作品。缩略预览由下方真实模板生成，内部控件已禁用。</p></div>
+      <div class="template-overview__grid">
+        <article class="template-overview-card" data-template-card="portal" aria-labelledby="overviewPortalTitle">
+          <div class="template-overview__preview" data-template-preview="portal" aria-hidden="true"><span class="template-overview__loading">正在生成真实模板预览…</span></div>
+          <div class="template-overview-card__body"><span>01 / DISCOVER</span><h3 id="overviewPortalTitle">机器智能门户</h3><p>品牌叙事、产品生态与开发套件关系图。</p><strong>查看完整门户 <i aria-hidden="true">↗</i></strong></div>
+          <button class="template-overview__open" type="button" data-template-open="portal" aria-label="打开机器智能门户完整模板"></button>
+        </article>
+        <article class="template-overview-card" data-template-card="console" aria-labelledby="overviewConsoleTitle">
+          <div class="template-overview__preview" data-template-preview="console" aria-hidden="true"><span class="template-overview__loading">正在生成真实模板预览…</span></div>
+          <div class="template-overview-card__body"><span>02 / OPERATE</span><h3 id="overviewConsoleTitle">算力控制台</h3><p>高密度指标、资源趋势与训练任务队列。</p><strong>查看完整控制台 <i aria-hidden="true">↗</i></strong></div>
+          <button class="template-overview__open" type="button" data-template-open="console" aria-label="打开算力控制台完整模板"></button>
+        </article>
+        <article class="template-overview-card" data-template-card="profile" aria-labelledby="overviewProfileTitle">
+          <div class="template-overview__preview" data-template-preview="profile" aria-hidden="true"><span class="template-overview__loading">正在生成真实模板预览…</span></div>
+          <div class="template-overview-card__body"><span>03 / PERSONAL</span><h3 id="overviewProfileTitle">开发者个人中心</h3><p>身份信息、账号偏好与安全设置。</p><strong>查看完整个人中心 <i aria-hidden="true">↗</i></strong></div>
+          <button class="template-overview__open" type="button" data-template-open="profile" aria-label="打开开发者个人中心完整模板"></button>
+        </article>
+        <article class="template-overview-card" data-template-card="platform" aria-labelledby="overviewPlatformTitle">
+          <div class="template-overview__preview" data-template-preview="platform" aria-hidden="true"><span class="template-overview__loading">正在生成真实模板预览…</span></div>
+          <div class="template-overview-card__body"><span>04 / EXPLORE</span><h3 id="overviewPlatformTitle">模型产品平台</h3><p>算法检索、场景分类与真实产品信息。</p><strong>查看完整产品平台 <i aria-hidden="true">↗</i></strong></div>
+          <button class="template-overview__open" type="button" data-template-open="platform" aria-label="打开模型产品平台完整模板"></button>
+        </article>
+      </div>
+      <p class="sr-only" id="templateOverviewStatus" aria-live="polite"></p>
+    </div>
+
     <div class="template-showcase reveal" id="templateShowcase" data-viewport="desktop">
       <div class="template-toolbar">
         <div class="template-tabs" role="tablist" aria-label="业务模板">
@@ -1261,7 +1377,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
 
     <div class="dg-quickstart reveal">
-      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">React 正式包</span><h3>digua-ui · TypeScript 完整支持</h3><p>React 18/19 + antd 5.10+/6 项目直接从 npm registry 安装。完整工程也内置 tarball，供隔离网络或私有环境使用。正式 API 提供主题、表单、DataGrid、业务反馈和复杂 antd 组件适配层；32 项行为与可访问性测试、ESM/CJS 和类型构建均纳入发布门禁。</p><span class="dg-field__hint">React 与 antd 为 peer dependencies，不重复打入业务包。</span></div>
+      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">React 正式包</span><h3>digua-ui · TypeScript 完整支持</h3><p>React 18/19 + antd 5.10+/6 项目直接从 npm registry 安装。完整工程也内置 tarball，供隔离网络或私有环境使用。正式 API 提供主题、表单、DataGrid、业务反馈和复杂 antd 组件适配层；33 项行为与可访问性测试、ESM/CJS 和类型构建均纳入发布门禁。</p><span class="dg-field__hint">React 与 antd 为 peer dependencies，不重复打入业务包。</span></div>
       <div class="code-block dg-quickstart__code">
         <div class="code-block__bar"><span>Terminal · npm / pnpm</span><button class="copy-btn" data-copy="npm"><svg width="12" height="12"><use href="#i-copy"/></svg>复制命令</button></div>
         <pre id="codeNpm">npm install digua-ui antd react react-dom
@@ -1327,7 +1443,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
     <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.1.2 · React + TypeScript · ESM/CJS</span><span>71 个交互示例 · 4 套业务模板 · AI-ready</span></div>
+    <div class="footer__bottom"><span>digua-ui / v1.2.0 · React + TypeScript · ESM/CJS</span><span>71 个交互示例 · 4 套业务模板 · AI-ready</span></div>
   </footer>
 </main>
 

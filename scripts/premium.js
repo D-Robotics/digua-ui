@@ -24,15 +24,17 @@
   progress.id = 'scrollProgress'; progress.className = 'dg-scroll-progress'; progress.setAttribute('aria-hidden', 'true');
   document.body.appendChild(progress);
   var scrollRaf = null;
-  var categoryBar = $('.catbar-wrap'), lastComponentSection = $('#blocks');
+  var categoryBar = $('.catbar-wrap');
   function updateProgress() {
     var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) + ')';
     if (!reduceMotion.matches) {
       document.documentElement.style.setProperty('--dg-ambient-scroll', (-Math.min(160, window.scrollY * 0.035)).toFixed(1) + 'px');
     }
-    if (categoryBar && lastComponentSection) {
-      var beyondComponents = window.scrollY > lastComponentSection.offsetTop + lastComponentSection.offsetHeight - 180;
+    if (categoryBar) {
+      var visibleComponentSections = $$('section[data-cat]').filter(function (section) { return !section.hidden; });
+      var lastVisibleSection = visibleComponentSections[visibleComponentSections.length - 1];
+      var beyondComponents = !!lastVisibleSection && window.scrollY > lastVisibleSection.offsetTop + lastVisibleSection.offsetHeight - 180;
       categoryBar.classList.toggle('is-context-hidden', beyondComponents);
     }
     scrollRaf = null;
@@ -40,6 +42,7 @@
   function requestProgress() { if (scrollRaf === null) scrollRaf = requestAnimationFrame(updateProgress); }
   window.addEventListener('scroll', requestProgress, { passive: true });
   window.addEventListener('resize', requestProgress, { passive: true });
+  document.addEventListener('digua:categorychange', requestProgress);
   updateProgress();
 
   /* ---------- 苹果风背景：指针柔光与滚动景深，每帧最多写一次 ---------- */
@@ -67,23 +70,26 @@
     renderAmbientPointer();
   }
 
-  /* ---------- 顶部安装命令：复制结果直接反馈在控件上 ---------- */
+  function showCopySuccess(button, label, duration) {
+    if (!button._diguaCopyOriginal) button._diguaCopyOriginal = button.innerHTML;
+    if (button._diguaCopyTimer) window.clearTimeout(button._diguaCopyTimer);
+    button.classList.add('is-copied');
+    button.innerHTML = '<span>' + label + '</span><svg width="14" height="14" aria-hidden="true"><use href="#i-check"/></svg>';
+    button._diguaCopyTimer = window.setTimeout(function () {
+      button.innerHTML = button._diguaCopyOriginal;
+      button.classList.remove('is-copied'); button._diguaCopyTimer = null;
+    }, duration);
+  }
+
+  /* ---------- 顶部安装命令：图标与文字同时进入成功态 ---------- */
   var installButton = $('#installCopy');
   if (installButton) installButton.addEventListener('click', function () {
-    copyText('npm install digua-ui antd react react-dom', function () {
-      var label = $('span', installButton), original = label.textContent;
-      label.textContent = '已复制安装命令'; installButton.classList.add('is-copied');
-      window.setTimeout(function () { label.textContent = original; installButton.classList.remove('is-copied'); }, 1800);
-    });
+    copyText('npm install digua-ui antd react react-dom', function () { showCopySuccess(installButton, '已复制安装命令', 1800); });
   });
 
   var heroInstallButton = $('#heroInstallCopy');
   if (heroInstallButton) heroInstallButton.addEventListener('click', function () {
-    copyText('npm install digua-ui antd react react-dom', function () {
-      var label = $('span', heroInstallButton), original = label.textContent;
-      label.textContent = '已复制，粘贴到终端'; heroInstallButton.classList.add('is-copied');
-      window.setTimeout(function () { label.textContent = original; heroInstallButton.classList.remove('is-copied'); }, 2200);
-    });
+    copyText('npm install digua-ui antd react react-dom', function () { showCopySuccess(heroInstallButton, '已复制，粘贴到终端', 2200); });
   });
 
   /* ---------- AI 任务预设：同一份指令可直接复制到编程工具 ---------- */
@@ -174,6 +180,61 @@
     });
   });
 
+  /* ---------- 动态序曲：可操作的开关与部署状态机 ---------- */
+  var microAutoScale = $('#microAutoScale');
+  if (microAutoScale) microAutoScale.addEventListener('click', function () {
+    var enabled = microAutoScale.getAttribute('aria-checked') !== 'true';
+    microAutoScale.setAttribute('aria-checked', String(enabled));
+    $('#microAutoScaleStatus').textContent = enabled ? '已开启 · 32 节点' : '已暂停 · 固定 32 节点';
+  });
+  var microDeploy = $('#microDeploy'), microDeployTimer = null;
+  if (microDeploy) microDeploy.addEventListener('click', function () {
+    if (microDeploy.getAttribute('data-state') === 'loading') return;
+    if (microDeployTimer) window.clearTimeout(microDeployTimer);
+    if (microDeploy.getAttribute('data-state') === 'success') {
+      microDeploy.setAttribute('data-state', 'idle');
+      $('#microDeployLabel').textContent = '部署模型';
+      $('#microDeployStatus').textContent = '已重置，等待部署演示';
+      return;
+    }
+    microDeploy.setAttribute('data-state', 'loading');
+    microDeploy.setAttribute('aria-busy', 'true');
+    microDeploy.setAttribute('aria-disabled', 'true');
+    $('#microDeployLabel').textContent = '部署中';
+    $('#microDeployStatus').textContent = '正在运行本地部署状态演示';
+    microDeployTimer = window.setTimeout(function () {
+      microDeploy.setAttribute('data-state', 'success');
+      microDeploy.removeAttribute('aria-busy');
+      microDeploy.removeAttribute('aria-disabled');
+      $('#microDeployLabel').textContent = '部署完成';
+      $('#microDeployStatus').textContent = '本地部署状态演示已完成，再次点击可重置';
+      microDeployTimer = null;
+    }, reduceMotion.matches ? 0 : 760);
+  });
+
+  /* ---------- 精选交互画廊：只负责定位，真实交互仍由原示例执行 ---------- */
+  var commandHighlightTimer = null;
+  function highlightCommandTarget(target) {
+    if (commandHighlightTimer) window.clearTimeout(commandHighlightTimer);
+    $$('.is-command-target').forEach(function (element) { element.classList.remove('is-command-target'); });
+    target.classList.add('is-command-target');
+    commandHighlightTimer = window.setTimeout(function () {
+      target.classList.remove('is-command-target'); commandHighlightTimer = null;
+    }, 1500);
+  }
+  $$('[data-gallery-target]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var category = button.getAttribute('data-gallery-cat');
+      var categoryButton = $('.catbar__item[data-cat="' + category + '"]');
+      if (categoryButton) categoryButton.click();
+      var target = document.getElementById(button.getAttribute('data-gallery-target'));
+      if (!target) return;
+      var block = target.closest('.component-block') || target;
+      block.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      highlightCommandTarget(block);
+    });
+  });
+
   /* ---------- 业务模板：模板 / 视口 / 全屏 ---------- */
   var showcase = $('#templateShowcase');
   var templateMeta = {
@@ -221,19 +282,67 @@
     showcase.addEventListener('keydown', function (event) { if (event.key === 'Escape' && showcase.classList.contains('is-fullscreen')) { event.stopPropagation(); setTemplateFullscreen(false); } });
   }
 
+  /* ---------- 四套模板总览：克隆真实 DOM，只读、去 ID、按容器缩放 ---------- */
+  var templateOverview = $('#templateOverview');
+  if (templateOverview && showcase) {
+    var overviewStatus = $('#templateOverviewStatus');
+    function scaleTemplatePreview(preview) {
+      var scale = preview.clientWidth / 1200;
+      preview.style.setProperty('--overview-scale', String(scale));
+    }
+    $$('[data-template-preview]', templateOverview).forEach(function (preview) {
+      var name = preview.getAttribute('data-template-preview');
+      var source = $('[data-template-page="' + name + '"]', showcase);
+      if (!source) {
+        var fallback = $('.template-overview__loading', preview);
+        if (fallback) fallback.textContent = '预览暂不可用，请使用下方完整模板。';
+        return;
+      }
+      var scaleSurface = document.createElement('div');
+      scaleSurface.className = 'template-overview__scale';
+      scaleSurface.setAttribute('aria-hidden', 'true');
+      scaleSurface.setAttribute('inert', '');
+      var clone = source.cloneNode(true);
+      clone.hidden = false;
+      clone.removeAttribute('id');
+      clone.removeAttribute('role');
+      clone.removeAttribute('aria-label');
+      [clone].concat($$('[id]', clone)).forEach(function (element) { element.removeAttribute('id'); });
+      $$('[tabindex]', clone).forEach(function (element) { element.removeAttribute('tabindex'); });
+      scaleSurface.appendChild(clone);
+      preview.textContent = '';
+      preview.appendChild(scaleSurface);
+      scaleTemplatePreview(preview);
+      if (window.ResizeObserver) new ResizeObserver(function () { scaleTemplatePreview(preview); }).observe(preview);
+    });
+    window.addEventListener('resize', function () {
+      $$('[data-template-preview]', templateOverview).forEach(scaleTemplatePreview);
+    }, { passive: true });
+    $$('[data-template-open]', templateOverview).forEach(function (button) {
+      button.addEventListener('click', function () {
+        var name = button.getAttribute('data-template-open');
+        selectTemplate(name);
+        if (overviewStatus) overviewStatus.textContent = '已打开' + button.getAttribute('aria-label').replace('打开', '') + '。';
+        showcase.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        var selectedTab = $('[data-template-tab="' + name + '"]', showcase);
+        if (selectedTab) selectedTab.focus({ preventScroll: true });
+      });
+    });
+  }
+
   /* 控制台侧栏：当前项与页头同步，保留真实导航反馈。 */
-  $$('[data-console-nav]').forEach(function (button) {
+  $$('[data-console-nav]', showcase).forEach(function (button) {
     button.addEventListener('click', function () {
-      $$('[data-console-nav]').forEach(function (item) { item.classList.toggle('is-active', item === button); });
+      $$('[data-console-nav]', showcase).forEach(function (item) { item.classList.toggle('is-active', item === button); });
       $('#consoleTemplateTitle').textContent = button.getAttribute('data-console-nav');
     });
   });
 
   /* 个人中心选项卡：状态语义完整，键盘可聚焦。 */
-  $$('.profile-settings__tabs button').forEach(function (button) {
+  $$('.profile-settings__tabs button', showcase).forEach(function (button) {
     button.setAttribute('role', 'tab');
     button.addEventListener('click', function () {
-      $$('.profile-settings__tabs button').forEach(function (item) { item.setAttribute('aria-selected', String(item === button)); });
+      $$('.profile-settings__tabs button', showcase).forEach(function (item) { item.setAttribute('aria-selected', String(item === button)); });
     });
   });
 
@@ -248,10 +357,10 @@
     });
     $('#platformEmpty').hidden = visible !== 0;
   }
-  $$('[data-platform-filter]').forEach(function (button) {
+  $$('[data-platform-filter]', showcase).forEach(function (button) {
     button.addEventListener('click', function () {
       platformFilter = button.getAttribute('data-platform-filter');
-      $$('[data-platform-filter]').forEach(function (item) { item.classList.toggle('is-active', item === button); });
+      $$('[data-platform-filter]', showcase).forEach(function (item) { item.classList.toggle('is-active', item === button); });
       filterAlgorithms();
     });
   });
@@ -319,9 +428,7 @@
       if (section && section.hidden) $('.catbar__item[data-cat="all"]').click();
       window.setTimeout(function () {
         target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-        if (target.classList.contains('component-block')) {
-          target.classList.add('is-command-target'); window.setTimeout(function () { target.classList.remove('is-command-target'); }, 1500);
-        }
+        if (target.classList.contains('component-block')) highlightCommandTarget(target);
       }, 60);
     }
     searchButton.addEventListener('click', openSearch);

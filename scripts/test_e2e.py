@@ -32,7 +32,10 @@ def run(name: str, action) -> None:
 
 def main() -> None:
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        launch_options = {"headless": True}
+        if os.environ.get("DIGUA_CHROMIUM_EXECUTABLE"):
+            launch_options["executable_path"] = os.environ["DIGUA_CHROMIUM_EXECUTABLE"]
+        browser = p.chromium.launch(**launch_options)
         context = browser.new_context(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
         page = context.new_page()
         console_errors: list[str] = []
@@ -48,9 +51,9 @@ def main() -> None:
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(1800)
 
-        run("页面标题与 v1.1.2 版本", lambda: (
+        run("页面标题与 v1.2.0 版本", lambda: (
             page.locator("head > title").evaluate("el => el.textContent.includes('Digua UI')") and
-            page.locator(".version-pill").inner_text() == "v1.1.2"
+            page.locator(".version-pill").inner_text() == "v1.2.0"
         ) or (_ for _ in ()).throw(AssertionError("标题或版本不符")))
         run("正式 React 包安装命令与 Provider 示例", lambda: (
             "npm install digua-ui antd react react-dom" in page.locator("#codeNpm").inner_text() and
@@ -70,9 +73,27 @@ def main() -> None:
             page.locator('.catbar__item[data-cat="form"]').click()
             assert page.locator("#form").is_visible() and not page.locator("#basic").is_visible()
             assert page.locator("#catCount").inner_text() == "16 个组件"
+            assert "cat=form" in page.url
+            page.reload(wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_timeout(300)
+            assert page.locator("#form").is_visible() and not page.locator("#basic").is_visible()
+            assert page.locator('.catbar__item[data-cat="form"]').get_attribute("aria-pressed") == "true"
             page.locator('.catbar__item[data-cat="all"]').click()
             assert page.locator("#basic").is_visible() and page.locator("#blocks").is_visible()
-        run("分类切换与恢复全部", category_test)
+            assert "cat=" not in page.url
+        run("分类切换 / URL 分享 / 刷新恢复", category_test)
+
+        def featured_gallery_test() -> None:
+            assert page.locator("[data-gallery-target]").count() == 6
+            page.locator('[data-gallery-target="sceneLens"]').click()
+            assert page.locator("#spatial").is_visible() and not page.locator("#motion").is_visible()
+            assert "cat=spatial" in page.url
+            assert page.locator("#sceneLens").evaluate("el => (el.closest('.component-block') || el).classList.contains('is-command-target')")
+            page.locator('[data-gallery-target="expandSearch"]').click()
+            assert page.locator("#motion").is_visible() and not page.locator("#spatial").is_visible()
+            assert "cat=motion" in page.url
+            page.locator('.catbar__item[data-cat="all"]').click()
+        run("六组精选画廊跳转真实示例", featured_gallery_test)
 
         def theme_test() -> None:
             before = page.locator("html").get_attribute("data-theme")
@@ -108,24 +129,72 @@ def main() -> None:
             page.locator('[data-hero-view="overview"]').click()
         run("阅读进度 / 安装复制 / 首屏实时视图", premium_interaction_test)
 
+        def tactile_copy_test() -> None:
+            button = page.locator('[data-copy="quickNpm"]')
+            button.scroll_into_view_if_needed()
+            box = button.bounding_box()
+            assert box
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.down()
+            assert button.evaluate("el => getComputedStyle(el).transform") != "none"
+            page.mouse.up()
+            page.wait_for_function("document.querySelector('[data-copy=quickNpm]').classList.contains('is-copied')")
+            assert button.locator("use").get_attribute("href") == "#i-check"
+            assert "已复制" in button.inner_text()
+            page.wait_for_function("!document.querySelector('[data-copy=quickNpm]').classList.contains('is-copied')", timeout=4000)
+            assert "复制安装命令" in button.inner_text()
+        run("按钮按压位移 / 复制成功图标 / 状态恢复", tactile_copy_test)
+
+        def motion_prelude_test() -> None:
+            assert page.locator("#motionPrelude .micro-tile").count() == 6
+            page.locator("#motionPrelude").scroll_into_view_if_needed()
+            page.wait_for_function("document.querySelector('#motionPrelude [data-ticker]').textContent === '128'")
+            assert page.locator(".micro-pulse > i").first.evaluate("el => getComputedStyle(el).animationName") != "none"
+            switch = page.locator("#microAutoScale")
+            switch.click()
+            assert switch.get_attribute("aria-checked") == "false"
+            assert "已暂停" in page.locator("#microAutoScaleStatus").inner_text()
+            switch.click()
+            assert switch.get_attribute("aria-checked") == "true"
+            page.locator("#microDeploy").click()
+            assert page.locator("#microDeploy").get_attribute("data-state") == "loading"
+            page.wait_for_function("document.querySelector('#microDeploy').getAttribute('data-state') === 'success'")
+            assert "部署完成" in page.locator("#microDeployLabel").inner_text()
+            assert page.locator("#microDeploy").get_attribute("aria-disabled") is None
+            page.locator("#microDeploy").click()
+            assert page.locator("#microDeploy").get_attribute("data-state") == "idle"
+        run("六组动态组件 / Ticker / 开关 / 部署状态机", motion_prelude_test)
+
+        def template_overview_test() -> None:
+            assert page.locator("[data-template-card]").count() == 4
+            assert page.locator(".template-overview__scale").count() == 4
+            assert page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 4
+            assert page.locator(".template-overview__scale [id]").count() == 0
+            assert page.locator("#templateOverview [data-template-page='console']").count() == 1
+            page.locator('[data-template-open="console"]').click()
+            assert page.locator('#templateShowcase [data-template-page="console"]').is_visible()
+            assert page.locator('[data-template-tab="console"]').get_attribute("aria-selected") == "true"
+            assert page.locator('[data-template-tab="console"]').evaluate("el => document.activeElement === el")
+        run("四套真实模板总览 / 去 ID / 只读 / 进入完整作品", template_overview_test)
+
         def template_showcase_test() -> None:
             page.locator('[data-template-tab="console"]').click()
-            assert page.locator('[data-template-page="console"]').is_visible()
-            page.locator('[data-console-nav="训练任务"]').click()
+            assert page.locator('#templateShowcase [data-template-page="console"]').is_visible()
+            page.locator('#templateShowcase [data-console-nav="训练任务"]').click()
             assert page.locator("#consoleTemplateTitle").inner_text() == "训练任务"
             page.locator('[data-template-tab="profile"]').click()
-            assert page.locator('[data-template-page="profile"]').is_visible()
-            profile_switch = page.locator('[data-template-page="profile"] .dg-switch').first
+            assert page.locator('#templateShowcase [data-template-page="profile"]').is_visible()
+            profile_switch = page.locator('#templateShowcase [data-template-page="profile"] .dg-switch').first
             checked = profile_switch.get_attribute("aria-checked")
             profile_switch.click()
             assert profile_switch.get_attribute("aria-checked") != checked
             page.locator('[data-template-tab="platform"]').click()
-            page.locator('[data-platform-filter="control"]').click()
-            assert page.locator("[data-algorithm]:visible").count() == 1
+            page.locator('#templateShowcase [data-platform-filter="control"]').click()
+            assert page.locator("#templateShowcase [data-algorithm]:visible").count() == 1
             page.locator("#platformSearch").fill("not-found")
             assert page.locator("#platformEmpty").is_visible()
             page.locator("#platformSearch").fill("")
-            page.locator('[data-platform-filter="all"]').click()
+            page.locator('#templateShowcase [data-platform-filter="all"]').click()
             page.locator('[data-viewport-set="mobile"]').click()
             assert page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile"
             for name in ("portal", "console", "profile", "platform"):
@@ -154,7 +223,7 @@ def main() -> None:
             page.locator("#componentSearchInput").fill("个人中心")
             page.locator("#componentSearchInput").press("Enter")
             page.wait_for_timeout(120)
-            assert page.locator('[data-template-page="profile"]').is_visible()
+            assert page.locator('#templateShowcase [data-template-page="profile"]').is_visible()
         run("组件搜索 / 键盘定位 / 模板检索", command_palette_test)
 
         def template_accessibility_test() -> None:
@@ -407,8 +476,8 @@ def main() -> None:
                 assert "digua-ui/tests/accessibility.test.tsx" in bundle.namelist()
                 assert "digua-ui/docs/components.md" in bundle.namelist()
                 assert "digua-ui/.github/workflows/ci.yml" in bundle.namelist()
-                assert "digua-ui/release/digua-ui-1.1.2.tgz" in bundle.namelist()
-                with bundle.open("digua-ui/release/digua-ui-1.1.2.tgz") as tarball:
+                assert "digua-ui/release/digua-ui-1.2.0.tgz" in bundle.namelist()
+                with bundle.open("digua-ui/release/digua-ui-1.2.0.tgz") as tarball:
                     with tarfile.open(fileobj=tarball, mode="r:gz") as npm_bundle:
                         npm_files = npm_bundle.getnames()
                         assert "package/lib/index.js" in npm_files
@@ -426,7 +495,7 @@ def main() -> None:
         page.locator("#islandTrigger").click()
         page.locator("#searchExpand").click()
         page.wait_for_timeout(400)
-        for selector, name in (("#basic", "qa-basic"), ("#demoTable", "qa-table"), ("#demoGrid", "qa-data"), ("#sharedDemo", "qa-shared"), (".dg-island-stage", "qa-island"), ("#scrollStory", "qa-story"), (".dg-search-stage", "qa-search"), ("#sceneLens", "qa-lens"), (".dg-quickstart >> nth=0", "qa-guide")):
+        for selector, name in (("#basic", "qa-basic"), ("#demoTable", "qa-table"), ("#demoGrid", "qa-data"), ("#sharedDemo", "qa-shared"), (".dg-island-stage", "qa-island"), ("#scrollStory", "qa-story"), (".dg-search-stage", "qa-search"), ("#sceneLens", "qa-lens"), (".quick-launch__steps", "qa-copy-buttons"), ("#motionPrelude", "qa-motion-prelude"), ("#featured", "qa-featured-gallery"), ("#templateOverview", "qa-template-overview"), (".dg-quickstart >> nth=0", "qa-guide")):
             page.locator(selector).scroll_into_view_if_needed()
             page.wait_for_timeout(400)
             page.locator(selector).screenshot(path=str(ARTIFACTS / f"{name}.png"))
@@ -448,14 +517,31 @@ def main() -> None:
         page.locator("#themeToggle").click()
 
         def responsive_test() -> None:
-            for width in (768, 375):
+            for width in (768, 390, 375):
                 page.set_viewport_size({"width": width, "height": 900})
                 page.evaluate("window.scrollTo(0,0)")
                 page.wait_for_timeout(250)
                 overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
                 assert not overflow, f"{width}px 横向溢出"
-        run("768 / 375px 无页面横向溢出", responsive_test)
+                if width == 390:
+                    context = page.locator(".robotics-context")
+                    assert context.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2")
+                    fits = context.evaluate("el => { const outer=el.getBoundingClientRect(), mission=el.querySelector('.robotics-context__mission').getBoundingClientRect(); return Math.abs(mission.width-outer.width)<=2.1 && [...el.querySelectorAll(':scope > a')].every(a=>a.getBoundingClientRect().right<=outer.right+1); }")
+                    assert fits, "390px 品牌使命或产品入口溢出"
+        run("768 / 390 / 375px 无页面横向溢出", responsive_test)
         page.screenshot(path=str(ARTIFACTS / "qa-mobile.png"), full_page=False)
+        page.locator(".robotics-context").scroll_into_view_if_needed()
+        page.wait_for_timeout(250)
+        page.locator(".robotics-context").screenshot(path=str(ARTIFACTS / "qa-robotics-mobile.png"))
+        page.locator("#motionPrelude").scroll_into_view_if_needed()
+        page.wait_for_timeout(250)
+        page.locator("#motionPrelude").screenshot(path=str(ARTIFACTS / "qa-motion-prelude-mobile.png"))
+        page.locator(".feature-card--lens").scroll_into_view_if_needed()
+        page.wait_for_timeout(250)
+        page.locator(".feature-card--lens").screenshot(path=str(ARTIFACTS / "qa-featured-mobile.png"))
+        page.locator("#templateOverview").scroll_into_view_if_needed()
+        page.wait_for_timeout(250)
+        page.locator('[data-template-card="console"]').screenshot(path=str(ARTIFACTS / "qa-overview-mobile.png"))
         page.locator("#sceneLens").scroll_into_view_if_needed()
         page.wait_for_timeout(300)
         page.locator("#sceneLens").screenshot(path=str(ARTIFACTS / "qa-lens-mobile.png"))
@@ -474,7 +560,12 @@ def main() -> None:
             page.wait_for_timeout(500)
             assert page.locator(".dg-island__pulse i").evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".dg-lens__circle").evaluate("el => getComputedStyle(el,'::before').animationName") == "none"
+            assert page.locator(".micro-pulse > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
+            assert page.locator(".micro-wave > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
+            assert page.locator(".micro-progress__value").evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".reveal").first.evaluate("el => getComputedStyle(el).opacity") == "1"
+            page.locator("#microDeploy").click()
+            page.wait_for_function("document.querySelector('#microDeploy').getAttribute('data-state') === 'success'")
             page.locator("#scrambleReplay").click()
             assert page.locator("#scrambleText").inner_text() == "机器智能，有序进化。"
             page.locator("#typewriterReplay").click()
