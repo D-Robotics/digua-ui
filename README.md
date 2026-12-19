@@ -149,7 +149,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
 # 打开 http://127.0.0.1:8931/dist/digua-ui.html
 ```
 
-线上地址：https://digua-ai.d-robotics.cc/p/ywold7cloc
+线上地址：https://digua-ai.d-robotics.cc/p/6prg4uhznd
 
 展示站本身无第三方 JavaScript 运行时依赖；React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
 

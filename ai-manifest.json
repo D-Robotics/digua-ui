@@ -24,7 +24,7 @@
     "components": "https://github.com/D-Robotics/digua-ui/blob/main/docs/components.md",
     "theming": "https://github.com/D-Robotics/digua-ui/blob/main/docs/theming.md",
     "aiContext": "https://raw.githubusercontent.com/D-Robotics/digua-ui/main/llms.txt",
-    "portal": "https://digua-ai.d-robotics.cc/p/ywold7cloc"
+    "portal": "https://digua-ai.d-robotics.cc/p/6prg4uhznd"
   },
   "capabilities": [
     "React 18/19",
