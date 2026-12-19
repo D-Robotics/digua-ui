@@ -165,15 +165,19 @@ def main() -> None:
                 })""", context)
                 blocking = [v for v in result["violations"] if v["impact"] in ("serious", "critical")]
                 assert not blocking, f"{context} axe 违规：{[(v['id'], len(v['nodes'])) for v in blocking]}"
-            page.evaluate("window.scrollTo(0,0)")
-            page.wait_for_timeout(700)
-            assert_axe(".hero")
-            page.locator("#templateShowcase").scroll_into_view_if_needed()
-            page.wait_for_timeout(700)
-            for template_name in ("portal", "console", "profile", "platform"):
-                page.locator(f'[data-template-tab="{template_name}"]').click()
-                page.wait_for_timeout(500)
-                assert_axe("#templateShowcase")
+            page.emulate_media(reduced_motion="reduce")
+            try:
+                page.evaluate("window.scrollTo(0,0)")
+                page.wait_for_timeout(700)
+                assert_axe(".hero")
+                page.locator("#templateShowcase").scroll_into_view_if_needed()
+                page.wait_for_timeout(700)
+                for template_name in ("portal", "console", "profile", "platform"):
+                    page.locator(f'[data-template-tab="{template_name}"]').click()
+                    page.wait_for_timeout(500)
+                    assert_axe("#templateShowcase")
+            finally:
+                page.emulate_media(reduced_motion="no-preference")
         run("首屏与四套模板稳定帧 axe 审计", template_accessibility_test)
 
         def table_flip_test() -> None:
@@ -284,23 +288,19 @@ def main() -> None:
 
         def shared_test() -> None:
             page.locator("#sharedTrigger").click()
-            page.wait_for_timeout(380)
-            assert page.locator("#sharedDetail").is_visible()
-            assert not page.locator("#sharedTrigger").is_visible()
+            page.locator("#sharedDetail").wait_for(state="visible", timeout=3000)
+            page.locator("#sharedTrigger").wait_for(state="hidden", timeout=3000)
             assert page.locator("#sharedTrigger").get_attribute("aria-expanded") == "true"
             page.keyboard.press("Escape")
-            page.wait_for_timeout(380)
-            assert page.locator("#sharedTrigger").is_visible()
+            page.locator("#sharedTrigger").wait_for(state="visible", timeout=3000)
         run("Shared Element 展开与 Escape 返回", shared_test)
 
         def island_test() -> None:
             page.locator("#islandTrigger").click()
-            page.wait_for_timeout(380)
-            assert page.locator("#dynamicIsland").evaluate("el => el.classList.contains('is-open')")
-            assert page.locator("#islandDetail").is_visible()
+            page.wait_for_function("document.querySelector('#dynamicIsland').classList.contains('is-open')", timeout=3000)
+            page.locator("#islandDetail").wait_for(state="visible", timeout=3000)
             page.keyboard.press("Escape")
-            page.wait_for_timeout(380)
-            assert not page.locator("#islandDetail").is_visible()
+            page.locator("#islandDetail").wait_for(state="hidden", timeout=3000)
         run("Dynamic Island 形变与状态切换", island_test)
 
         def story_test() -> None:
