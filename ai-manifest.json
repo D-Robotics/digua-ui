@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台和模型产品平台的企业级 React 组件库。",
   "packageManager": "npm",
@@ -41,7 +41,7 @@
   ],
   "portalHero": {
     "type": "canvas-2d",
-    "visual": "borderless high-density orange point-cloud planet with day-night lighting",
+    "visual": "borderless orange-apricot-ivory ceramic planet with a continuous procedural surface and soft lighting",
     "geographicData": false,
     "externalRuntimeDependencies": false,
     "interactions": ["auto-rotate", "drag", "keyboard", "pause", "reduced-motion"]

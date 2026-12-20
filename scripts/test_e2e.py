@@ -17,7 +17,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 CATALOG_ITEMS = 77
 results: list[tuple[str, bool, str]] = []
 
@@ -267,7 +267,24 @@ def main() -> None:
             assert "已复制" in page.locator("#installCopy").inner_text()
             page.wait_for_function("document.querySelector('#terraGlobeCanvas')?.dataset.ready === 'true'")
             initial = page.evaluate("window.DiguaTerra.getState()")
-            assert initial["landPoints"] > 20000 and initial["visibleLandPoints"] > 10000 and initial["oceanPoints"] > 0
+            assert initial["renderer"] == "continuous-surface" and initial["textureSamples"] >= 500000
+            assert initial["ivoryTexels"] > 100000 and initial["surfacePixels"] > 50000
+            palette = page.evaluate("""() => {
+                const c = document.querySelector('#terraGlobeCanvas');
+                const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                let opaque = 0, ivory = 0, orange = 0, dark = 0;
+                for (let p = 0; p < data.length; p += 4) {
+                    const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
+                    if (a <= 200) continue;
+                    opaque += 1;
+                    if (r > 235 && g > 175 && b > 125) ivory += 1;
+                    if (r > 180 && g > 45 && g < 190 && b < 125 && r > g * 1.15) orange += 1;
+                    if (r < 70 && g < 45 && b < 35) dark += 1;
+                }
+                return {opaque, ivory, orange, dark};
+            }""")
+            assert palette["ivory"] > 5000 and palette["orange"] > 10000, f"橙白连续色面不足：{palette}"
+            assert palette["dark"] == 0, f"星球暗部退回近黑材质：{palette}"
             page.wait_for_timeout(350)
             rotating = page.evaluate("window.DiguaTerra.getState()")
             assert rotating["rotation"] != initial["rotation"], "星球未自动旋转"
@@ -300,7 +317,7 @@ def main() -> None:
             assert keyboard["rotation"] > home["rotation"] and keyboard["tilt"] < home["tilt"]
             page.keyboard.press("Space")
             assert page.evaluate("window.DiguaTerra.getState()")["paused"] is False
-        run("阅读进度 / 安装复制 / 橙色星球自转、暂停、拖拽与键盘", premium_interaction_test)
+        run("阅读进度 / 安装复制 / 橙白连续星球材质、自转、暂停、拖拽与键盘", premium_interaction_test)
 
         def tactile_copy_test() -> None:
             button = page.locator('[data-copy="quickNpm"]')
