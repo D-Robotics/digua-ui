@@ -331,7 +331,7 @@
         for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         var url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
         var link = document.createElement('a');
-        link.href = url; link.download = 'digua-ui-v1.7.0.zip';
+        link.href = url; link.download = 'digua-ui-v1.8.0.zip';
         document.body.appendChild(link); link.click(); link.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         $('#packageStatus').textContent = '完整工程 ZIP 已开始下载。';

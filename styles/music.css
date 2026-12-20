@@ -1,0 +1,244 @@
+/* ==========================================================================
+   Digua UI · 背景音乐控制
+   左侧悬浮，与右侧返回顶部错位；第三方播放器仅在用户主动打开后加载。
+   ========================================================================== */
+
+.music-dock {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: calc(100vw - 48px);
+  font-family: var(--dg-font-body);
+}
+
+.music-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 148px;
+  min-height: 52px;
+  padding: 6px 15px 6px 7px;
+  border: 1px solid color-mix(in srgb, var(--dg-color-border) 76%, transparent);
+  border-radius: var(--dg-radius-full);
+  color: var(--dg-color-text-strong);
+  background: color-mix(in srgb, var(--dg-color-elevated) 78%, transparent);
+  box-shadow: var(--dg-shadow-2);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  cursor: pointer;
+  transition: transform var(--dg-dur-fast) var(--dg-ease-out), border-color var(--dg-dur-fast), box-shadow var(--dg-dur-fast);
+}
+.music-toggle:hover {
+  transform: translateY(-2px);
+  border-color: var(--dg-color-primary-border);
+  box-shadow: var(--dg-shadow-3);
+}
+.music-toggle:active { transform: translateY(0) scale(.98); }
+.music-toggle:focus-visible,
+.music-panel__close:focus-visible,
+.music-panel__retry:focus-visible,
+.music-panel__source:focus-visible {
+  outline: none;
+  box-shadow: var(--dg-focus-ring);
+}
+.music-toggle__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--dg-color-on-primary);
+  background: var(--dg-gradient-brand);
+  box-shadow: var(--dg-shadow-primary);
+}
+.music-toggle__copy { display: grid; gap: 0; text-align: left; line-height: 1.35; }
+.music-toggle__copy strong { font-family: var(--dg-font-display); font-size: 13px; letter-spacing: .02em; }
+.music-toggle__copy small { color: var(--dg-color-muted); font-size: 10px; white-space: nowrap; }
+.music-toggle__wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  margin-left: 2px;
+}
+.music-toggle__wave i {
+  width: 2px;
+  height: 5px;
+  border-radius: var(--dg-radius-full);
+  background: var(--dg-color-primary);
+  transform-origin: center;
+}
+.music-toggle__wave i:nth-child(2) { height: 11px; }
+.music-toggle__wave i:nth-child(3) { height: 16px; }
+.music-toggle__wave i:nth-child(4) { height: 8px; }
+.music-dock[data-state="loading"] .music-toggle__wave i,
+.music-dock[data-state="ready"] .music-toggle__wave i {
+  animation: dg-music-signal 880ms var(--dg-ease-in-out) infinite alternate;
+}
+.music-dock[data-state="loading"] .music-toggle__wave i:nth-child(2),
+.music-dock[data-state="ready"] .music-toggle__wave i:nth-child(2) { animation-delay: -440ms; }
+.music-dock[data-state="loading"] .music-toggle__wave i:nth-child(3),
+.music-dock[data-state="ready"] .music-toggle__wave i:nth-child(3) { animation-delay: -220ms; }
+.music-dock[data-state="loading"] .music-toggle__wave i:nth-child(4),
+.music-dock[data-state="ready"] .music-toggle__wave i:nth-child(4) { animation-delay: -660ms; }
+@keyframes dg-music-signal { to { transform: scaleY(.35); opacity: .48; } }
+
+.music-panel {
+  width: 322px;
+  max-width: calc(100vw - 48px);
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--dg-color-border) 78%, transparent);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--dg-color-elevated) 88%, transparent);
+  box-shadow: var(--dg-shadow-3);
+  backdrop-filter: blur(28px) saturate(1.7);
+  -webkit-backdrop-filter: blur(28px) saturate(1.7);
+  transform-origin: left bottom;
+}
+.music-dock[data-open="true"] .music-panel { animation: dg-music-panel-in var(--dg-dur-base) var(--dg-ease-out); }
+@keyframes dg-music-panel-in {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+.music-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.music-panel__head > div { display: grid; line-height: 1.45; }
+.music-panel__eyebrow { color: var(--dg-color-primary); font: 500 9px var(--dg-font-mono); letter-spacing: .13em; }
+.music-panel__head strong { margin-top: 3px; font: 800 24px var(--dg-font-display); letter-spacing: -.02em; }
+.music-panel__head small { color: var(--dg-color-muted); font-size: 11px; }
+.music-panel__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--dg-color-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--dg-dur-fast), background var(--dg-dur-fast);
+}
+.music-panel__close:hover { color: var(--dg-color-primary); background: var(--dg-color-primary-bg); }
+.music-panel__body {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 86px;
+  margin-top: 13px;
+  overflow: hidden;
+  border: 1px solid var(--dg-color-border);
+  border-radius: 12px;
+  background: var(--dg-color-surface);
+}
+.music-panel__frame {
+  display: block;
+  width: 100%;
+  height: 86px;
+  border: 0;
+  opacity: 0;
+  transition: opacity var(--dg-dur-fast);
+}
+.music-dock[data-state="ready"] .music-panel__frame { opacity: 1; }
+.music-panel__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--dg-color-muted);
+  background: var(--dg-color-surface);
+  font-size: 12px;
+  pointer-events: none;
+}
+.music-panel__loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--dg-color-border-strong);
+  border-top-color: var(--dg-color-primary);
+  border-radius: 50%;
+  animation: dg-music-spin 800ms linear infinite;
+}
+@keyframes dg-music-spin { to { transform: rotate(360deg); } }
+.music-dock[data-state="ready"] .music-panel__loading,
+.music-dock[data-state="error"] .music-panel__loading { display: none; }
+.music-dock[data-state="error"] .music-panel__frame { visibility: hidden; }
+.music-panel__error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  color: var(--dg-color-muted);
+  background: var(--dg-color-surface);
+  font-size: 11px;
+  text-align: center;
+}
+.music-panel__retry {
+  min-width: 64px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--dg-radius-md);
+  color: var(--dg-color-primary);
+  background: var(--dg-color-primary-bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+.music-panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 11px;
+  color: var(--dg-color-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.music-panel__source {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  margin: -10px -6px -10px 0;
+  padding: 0 6px;
+  border-radius: var(--dg-radius-md);
+  color: var(--dg-color-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.music-panel__source:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .music-dock { left: 12px; bottom: 12px; max-width: calc(100vw - 24px); }
+  .music-toggle { min-width: 52px; min-height: 52px; padding-right: 7px; }
+  .music-toggle__copy, .music-toggle__wave { display: none; }
+  .music-panel { width: min(322px, calc(100vw - 24px)); max-width: calc(100vw - 24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-toggle, .music-panel__close, .music-panel__frame { transition: none; }
+  .music-toggle:hover, .music-toggle:active { transform: none; }
+  .music-dock[data-open="true"] .music-panel,
+  .music-toggle__wave i,
+  .music-panel__loading::before { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .music-toggle, .music-panel { background: var(--dg-color-elevated); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+@media (forced-colors: active) {
+  .music-toggle, .music-panel, .music-panel__body { border-color: CanvasText; background: Canvas; }
+  .music-toggle__icon { color: HighlightText; background: Highlight; }
+  .music-toggle__wave i { background: CanvasText; }
+  .music-toggle:focus-visible, .music-panel__close:focus-visible, .music-panel__retry:focus-visible, .music-panel__source:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}

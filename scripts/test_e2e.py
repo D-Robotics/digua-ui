@@ -17,7 +17,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.7.0"
+VERSION = "1.8.0"
 CATALOG_ITEMS = 107
 KINETIC_ITEMS = 30
 results: list[tuple[str, bool, str]] = []
@@ -109,6 +109,67 @@ def main() -> None:
             nav = page.locator(".topbar__nav a").evaluate_all("els => els.map(el => el.getAttribute('href'))")
             assert nav == ["#start", "#templates", "#library", "#palette", "#guide"], nav
         run("三层阅读顺序与导航：快速开始 → 完整作品 → 组件库", order_test)
+
+        def music_test() -> None:
+            music_requests: list[str] = []
+            def serve_music(route) -> None:
+                music_requests.append(route.request.url)
+                route.fulfill(
+                    status=200,
+                    content_type="text/html",
+                    body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'></head><body>知我 - 国风堂/哦漏<button>播放</button></body></html>",
+                )
+            page.route("https://music.163.com/outchain/player**", serve_music)
+            dock = page.locator("#musicDock")
+            toggle = page.locator("#musicToggle")
+            panel = page.locator("#musicPanel")
+            frame = page.locator("#musicFrame")
+            assert panel.is_hidden() and frame.get_attribute("src") is None
+            assert music_requests == [], "页面加载时不得请求第三方音乐资源"
+            assert toggle.get_attribute("aria-expanded") == "false"
+            toggle.click()
+            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
+            assert panel.is_visible() and toggle.get_attribute("aria-expanded") == "true"
+            assert len(music_requests) == 1 and "id=1394167216" in music_requests[0] and "auto=0" in music_requests[0]
+            assert "知我" in page.frame_locator("#musicFrame").locator("body").inner_text()
+            assert "播放器已就绪" in page.locator("#musicStatus").inner_text()
+            assert page.evaluate("document.activeElement.id") == "musicClose"
+            page.keyboard.press("Escape")
+            assert panel.is_hidden() and frame.get_attribute("src") is None
+            assert page.evaluate("document.activeElement.id") == "musicToggle"
+            toggle.click()
+            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
+            frame.dispatch_event("error")
+            assert page.locator("#musicError").is_visible() and dock.get_attribute("data-state") == "error"
+            page.locator("#musicRetry").click()
+            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
+            assert page.locator("#musicError").is_hidden() and len(music_requests) == 3
+            toggle.click()
+            assert panel.is_hidden() and frame.get_attribute("src") is None
+            page.set_viewport_size({"width": 390, "height": 844})
+            toggle.click()
+            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
+            page.wait_for_timeout(400)
+            mobile = page.evaluate("""() => {
+                const panel = document.querySelector('#musicPanel').getBoundingClientRect();
+                const toggle = document.querySelector('#musicToggle').getBoundingClientRect();
+                const close = document.querySelector('#musicClose').getBoundingClientRect();
+                return {left: panel.left, right: panel.right, viewport: innerWidth,
+                    toggleSize: [toggle.width, toggle.height], closeSize: [close.width, close.height],
+                    copyHidden: getComputedStyle(document.querySelector('.music-toggle__copy')).display === 'none'};
+            }""")
+            assert mobile["left"] >= 0 and mobile["right"] <= mobile["viewport"], mobile
+            assert min(mobile["toggleSize"] + mobile["closeSize"]) >= 44 and mobile["copyHidden"], mobile
+            page.locator("#musicDock").screenshot(path=str(ARTIFACTS / "qa-music-mobile.png"))
+            page.locator("#musicClose").click()
+            page.set_viewport_size({"width": 1440, "height": 1000})
+            toggle.click()
+            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
+            page.wait_for_timeout(400)
+            page.locator("#musicDock").screenshot(path=str(ARTIFACTS / "qa-music-desktop.png"))
+            page.locator("#musicClose").click()
+            page.unroute("https://music.163.com/outchain/player**", serve_music)
+        run("《知我》背景音乐：按需加载 / 关闭停止 / 重试 / 键盘 / 移动触控", music_test)
 
         def catalog_test() -> None:
             assert page.locator("section[data-cat]").count() == 9
@@ -1362,6 +1423,8 @@ def main() -> None:
             })"""), "减少动态偏好下首屏字符未直接稳定显示"
             assert page.locator(".dg-island__pulse i").evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".dg-lens__circle").evaluate("el => getComputedStyle(el,'::before').animationName") == "none"
+            assert page.locator(".music-toggle__wave i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
+            assert page.locator(".music-toggle").evaluate("el => getComputedStyle(el).transitionDuration") == "0s"
             assert page.locator(".micro-pulse > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".micro-wave > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".micro-progress__value").evaluate("el => getComputedStyle(el).animationName") == "none"

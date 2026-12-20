@@ -44,7 +44,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.7.0.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.8.0.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
@@ -125,6 +125,12 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 目录当前项与作品模板选项卡各自共享一枚液态玻璃透镜。选中变化时，同一枚透镜连续移动并短暂产生方向性形变；SVG 折射、背景模糊、边缘高光和低透明地瓜橙反射共同构成材质，不为每个按钮复制静态背景。透镜不参与读屏、焦点顺序或点击，保留原有键盘与 ARIA 语义，并支持减少动态、减少透明度和强制颜色模式降级。
 
 <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/liquid-selection.png" alt="Digua UI 组件目录的液态玻璃选中透镜" width="100%">
+
+### 主动开启的背景音乐
+
+门户左下角提供《知我》（国风堂 / 哦漏）音乐入口。只有在用户主动打开后，页面才加载网易云音乐官方播放器；不会自动播放，也不会在首屏请求第三方音乐资源。关闭面板会卸载播放器并停止声音，加载失败时可重试或打开官方歌曲页。控制支持键盘、读屏状态、390px 触控和减少动态偏好。
+
+歌曲、录音、官方播放器及歌曲页的权利归原权利方或对应服务方所有，不纳入 Digua UI 的 MIT 许可；门户不托管音频文件，第三方服务可用性以其实际状态为准。
 
 ### 五套完整作品与四组玻璃特效
 
@@ -250,9 +256,9 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 线上地址：https://digua-ai.d-robotics.cc/p/6prg4uhznd
 
-展示站本身无第三方 JavaScript 运行时依赖；React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
+展示站核心功能无第三方 JavaScript 运行时依赖；仅背景音乐在用户主动打开后加载网易云音乐官方播放器，关闭即卸载。React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
 
-门户按“快速开始 → 完整作品 → 组件目录”组织。五套完整作品只保留模板选项卡、桌面/移动视口和全屏；方向键、Home、End 可直接切换，没有自动巡览或组件回链。玻璃资产平台激活时，下方同步展开四组可操作玻璃特效；切走模板后特效区自动收起。组件目录按用途分成八组，共 107 个条目，一次只展示一个真实组件；混合示例拆成独立条目，预览、代码与说明面板支持键盘切换。目录选择写入 URL 并支持刷新、分享及浏览器前进/后退；手机端目录默认收起，选择后自动回到详情。按 ⌘/Ctrl+K 可检索 107 个目录条目和五套完整作品，共 112 个可检索示例，Enter 直达并聚焦详情。`python3 scripts/test_e2e.py` 覆盖 48 项浏览器验收，包括三层顺序、目录与作品区、历史导航、全部 30 个新增组件的真实行为与移动触控、玻璃平台与特效、移动布局、可访问性、完整工程下载、reduced-motion 和 reduced-transparency。
+门户按“快速开始 → 完整作品 → 组件目录”组织。五套完整作品只保留模板选项卡、桌面/移动视口和全屏；方向键、Home、End 可直接切换，没有自动巡览或组件回链。玻璃资产平台激活时，下方同步展开四组可操作玻璃特效；切走模板后特效区自动收起。组件目录按用途分成八组，共 107 个条目，一次只展示一个真实组件；混合示例拆成独立条目，预览、代码与说明面板支持键盘切换。目录选择写入 URL 并支持刷新、分享及浏览器前进/后退；手机端目录默认收起，选择后自动回到详情。按 ⌘/Ctrl+K 可检索 107 个目录条目和五套完整作品，共 112 个可检索示例，Enter 直达并聚焦详情。`python3 scripts/test_e2e.py` 覆盖 49 项浏览器验收，包括三层顺序、目录与作品区、历史导航、全部 30 个新增组件的真实行为与移动触控、玻璃平台与特效、移动布局、可访问性、完整工程下载、reduced-motion 和 reduced-transparency。
 
 首屏只保留全宽单行品牌主张，13 个字符以 42ms 错峰跳入并轻微回弹；快速开始和 AI 面板随滚动错峰呈现，玻璃平台环境光、材质实验台、折光卡片和通知进入均有明确降级，减少动态偏好下保留稳定内容与可操作状态。
 
@@ -260,7 +266,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 官方 Logo 使用透明 PNG：浅色界面显示黑色字标，深色界面显示白色字标，固定深色工作台始终使用白色紧凑图形，橙色圆点保持原色。字标与图形均内嵌到单文件发行版，原始官网 JPG 仅作为来源记录保留。
 
-`python3 scripts/review_portal.py` 另执行 100 项全页确定性审查，覆盖官方品牌内容、三层阅读顺序、人工与 AI 接入、107 个目录条目、完整作品、桌面/移动布局、全部目录条目的 axe、动效降级、单文件资源和知识产权声明，报告输出到 `dist/portal-review-100.json`。
+`python3 scripts/review_portal.py` 另执行 100 项全页确定性审查，覆盖官方品牌内容、三层阅读顺序、人工与 AI 接入、107 个目录条目、完整作品、背景音乐控制、桌面/移动布局、全部目录条目的 axe、动效降级、单文件资源和知识产权声明，报告输出到 `dist/portal-review-100.json`。
 
 ## 文档与项目治理
 

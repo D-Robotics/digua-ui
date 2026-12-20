@@ -29,6 +29,11 @@ def main() -> None:
         )
         page = context.new_page()
         page.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
+        page.route("https://music.163.com/outchain/player**", lambda route: route.fulfill(
+            status=200,
+            content_type="text/html",
+            body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><title>知我</title></head><body>知我 - 国风堂/哦漏<button>播放</button></body></html>",
+        ))
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(700)
         page.add_script_tag(path=str(ROOT / "node_modules/axe-core/axe.min.js"))
@@ -399,7 +404,7 @@ def main() -> None:
         check(group, "390px 目录收起、关闭与液态透镜重定位", mobile_catalog_controls)
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
         check(group, "移动端首屏仅含可见单行文字且保留充足留白", js("(() => {const hero=document.querySelector('.hero'),title=document.querySelector('#heroTitle'),r=title.getBoundingClientRect();return hero.children.length===1&&parseFloat(getComputedStyle(title).fontSize)>=18&&r.left>=0&&r.right<=innerWidth+1&&hero.getBoundingClientRect().height>r.height*4})()"))
-        check(group, "移动端 AI 预设按钮易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40"))
+        check(group, "移动端 AI 预设与音乐开关易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40") and page.locator("#musicToggle").evaluate("el => { const r=el.getBoundingClientRect(); return r.width>=44 && r.height>=44 && getComputedStyle(document.querySelector('.music-toggle__copy')).display==='none'; }"))
         check(group, "移动端代码与指令不撑破页面", js("[...document.querySelectorAll('#start pre,#start code')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
         check(group, "移动端页尾改为单列", js("getComputedStyle(document.querySelector('.footer')).gridTemplateColumns.split(' ').length === 1"))
 
@@ -427,8 +432,20 @@ def main() -> None:
             page.keyboard.press("Escape")
             focus_restored = not page.locator("#componentPalette").is_visible() and js("document.activeElement.id === 'componentSearchButton'")
             tabs_valid = js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))")
-            return focus_restored and tabs_valid
-        check(group, "搜索 Escape 恢复焦点且模板选项卡语义完整", search_escape_focus)
+            page.locator("#musicToggle").click()
+            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
+            music_visible = (page.locator("#musicPanel").is_visible()
+                             and page.locator("#musicPanel").get_attribute("role") == "dialog"
+                             and page.locator("#musicToggle").get_attribute("aria-expanded") == "true"
+                             and axe_clean("#musicDock"))
+            page.keyboard.press("Escape")
+            music_valid = (music_visible and page.locator("#musicPanel").is_hidden()
+                           and page.locator("#musicToggle").get_attribute("aria-expanded") == "false"
+                           and page.locator("#musicFrame").get_attribute("src") is None
+                           and js("document.activeElement.id === 'musicToggle'")
+                           and "1394167216" in page.locator(".music-panel__source").get_attribute("href"))
+            return focus_restored and tabs_valid and music_valid
+        check(group, "搜索 Escape 恢复焦点、模板语义与音乐控制可访问性", search_escape_focus)
         def reduced_motion_hero() -> bool:
             page.evaluate("window.scrollTo(0,0)")
             page.wait_for_timeout(250)
@@ -450,8 +467,9 @@ def main() -> None:
             no_planet = page.locator(".hero canvas, .terra-globe").count() == 0 and js("typeof window.DiguaTerra === 'undefined'")
             glass_static = js("getComputedStyle(document.querySelector('.glass-toast-item')).animationName === 'none' && getComputedStyle(document.querySelector('#glassTiltCard')).transform === 'none' && getComputedStyle(document.querySelector('#glassTiltCard .glass-tilt-card__inner')).transitionDuration === '0s'")
             liquid_static = js("[...document.querySelectorAll('.dg-liquid-selection')].length === 2 && [...document.querySelectorAll('.dg-liquid-selection')].every(el => getComputedStyle(el).transitionDuration === '0s' && getComputedStyle(el).animationName === 'none' && getComputedStyle(el).getPropertyValue('--dg-liquid-scale-x').trim() === '1' && getComputedStyle(el).getPropertyValue('--dg-liquid-scale-y').trim() === '1')")
-            return animations_off and hero_static and no_planet and content_visible and ambient_static and glass_static and liquid_static
-        check(group, "减少动态下首屏、全站、玻璃特效与液态透镜降级", reduced_motion_hero)
+            music_static = js("getComputedStyle(document.querySelector('.music-toggle__wave i')).animationName === 'none' && getComputedStyle(document.querySelector('.music-toggle')).transitionDuration === '0s'")
+            return animations_off and hero_static and no_planet and content_visible and ambient_static and glass_static and liquid_static and music_static
+        check(group, "减少动态下首屏、全站、玻璃特效、液态透镜与音乐控制降级", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规
         group = "发布与合规"
@@ -482,7 +500,7 @@ def main() -> None:
             return topbar_light_hidden and topbar_white_visible and title_visible and hero_surface and color_changed and white_ink
         check(group, "深色主题切换白色透明字标且单行标题保持清晰可见", dark_logo_variants)
         check(group, "声明禁止未经授权修改与再分发", "不得修改、再分发" in text(".footer__legal"))
-        check(group, "明确 MIT 不覆盖品牌资产", "品牌资产保留全部权利" in text(".footer__legal"))
+        check(group, "明确 MIT 不覆盖品牌资产与第三方音乐", "品牌资产保留全部权利" in text(".footer__legal") and "不托管音频" in text(".footer__legal"))
         def machine_files() -> bool:
             manifest = json.loads((ROOT / "ai-manifest.json").read_text(encoding="utf-8"))
             llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
@@ -494,9 +512,12 @@ def main() -> None:
                     and manifest["showcase"]["automaticTour"] is False and manifest["showcase"]["templateTabs"] == 5
                     and manifest["liquidSelection"]["sharedLenses"] == 2
                     and manifest["liquidSelection"]["runtimeDependencies"] == []
-                    and manifest["verification"]["browserChecks"] == 48
+                    and manifest["backgroundMusic"]["songId"] == "1394167216"
+                    and manifest["backgroundMusic"]["autoPlay"] is False
+                    and manifest["backgroundMusic"]["audioHostedByPortal"] is False
+                    and manifest["verification"]["browserChecks"] == 49
                     and "DiguaProvider" in llms and "107 个目录条目" in llms and "112 个可检索示例" in llms
-                    and "液态玻璃" in llms and "不连接任何金融服务" in llms and "品牌与知识产权" in llms)
+                    and "液态玻璃" in llms and "不连接任何金融服务" in llms and "不托管音频" in llms and "品牌与知识产权" in llms)
         check(group, "AI 清单与上下文文件真实有效", machine_files)
         def versions_match() -> bool:
             package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))

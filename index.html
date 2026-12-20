@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="./styles/premium.css">
 <link rel="stylesheet" href="./styles/catalog.css">
 <link rel="stylesheet" href="./styles/kinetic.css">
+<link rel="stylesheet" href="./styles/music.css">
 </head>
 <body class="atmosphere grain">
 
@@ -49,6 +50,7 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13 5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 13h6a3 3 0 0 0 6 0h6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
 
 <!-- ============ 顶栏 ============ -->
@@ -70,7 +72,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.7.0</span>
+    <span class="version-pill">v1.8.0</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -85,7 +87,7 @@
     <h1 class="hero__title dg-split" id="heroTitle" aria-label="一套组件，从安装到完整作品">一套组件，<span class="hero__connector">从安装到</span><span class="accent">完整作品</span></h1>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.7.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.8.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
 
   <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
   <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
@@ -247,7 +249,7 @@ import 'digua-ui/styles.css';</code></article>
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.7.0，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.8.0，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -1221,7 +1223,7 @@ import 'digua-ui/styles.css';</code></article>
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI v1.7.0，八组分类、107 个真实交互条目，共享同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI v1.8.0，八组分类、107 个真实交互条目，共享同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1607,8 +1609,8 @@ python3 -m http.server 8931 --bind 127.0.0.1
     <div class="footer__brand"><img class="brand__official-logo logo-variant--light" src="./assets/d-robotics-official-transparent.png" alt="地瓜机器人"><img class="brand__official-logo logo-variant--dark" src="./assets/d-robotics-official-transparent-white.png" alt="" aria-hidden="true"><span class="brand__name">Digua<em>UI</em></span><p>让机器的复杂，落成指尖的清澈。</p></div>
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
-    <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.7.0 · React + TypeScript · ESM/CJS</span><span>107 个交互条目 · 5 套完整作品 · 4 组玻璃特效 · AI-ready</span></div>
+    <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>《知我》的歌曲、录音与相关权利归原权利方所有，网易云音乐播放器及歌曲页由对应服务方提供；门户仅在用户主动打开后嵌入官方播放器，不托管音频，相关内容不在 MIT 许可范围内。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
+    <div class="footer__bottom"><span>digua-ui / v1.8.0 · React + TypeScript · ESM/CJS</span><span>107 个交互条目 · 5 套完整作品 · 4 组玻璃特效 · AI-ready</span></div>
   </footer>
 </main>
 
@@ -1616,6 +1618,28 @@ python3 -m http.server 8931 --bind 127.0.0.1
 <div class="dg-toast-stack" id="toastStack" aria-live="polite"></div>
 <div class="dg-notify-stack" id="notifyStack" aria-live="polite"></div>
 <button class="dg-backtop" id="backTop" aria-label="回到顶部">↑</button>
+
+<!-- ============ 背景音乐：网易云官方嵌入播放器，主动打开后才加载 ============ -->
+<aside class="music-dock" id="musicDock" data-open="false" data-state="idle" aria-label="背景音乐">
+  <div class="music-panel" id="musicPanel" role="dialog" aria-modal="false" aria-labelledby="musicTitle" hidden>
+    <div class="music-panel__head">
+      <div><span class="music-panel__eyebrow">BACKGROUND MUSIC</span><strong id="musicTitle">知我</strong><small>国风堂 / 哦漏 · 动画《剑来》片尾曲</small></div>
+      <button class="music-panel__close" id="musicClose" type="button" aria-label="关闭并停止背景音乐"><svg width="17" height="17" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="music-panel__body">
+      <iframe class="music-panel__frame" id="musicFrame" data-src="https://music.163.com/outchain/player?type=2&amp;id=1394167216&amp;auto=0&amp;height=66" title="网易云音乐播放器：知我，国风堂 / 哦漏" allow="autoplay" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      <span class="music-panel__loading" aria-hidden="true">正在接入网易云音乐</span>
+      <div class="music-panel__error" id="musicError" role="alert" hidden><span>官方播放器暂未加载完成</span><button class="music-panel__retry" id="musicRetry" type="button">重试</button></div>
+    </div>
+    <div class="music-panel__foot"><span>在播放器内点击播放</span><a class="music-panel__source" href="https://music.163.com/song?id=1394167216" target="_blank" rel="noreferrer">网易云音乐 ↗</a></div>
+  </div>
+  <button class="music-toggle" id="musicToggle" type="button" aria-expanded="false" aria-controls="musicPanel" aria-label="打开背景音乐《知我》">
+    <span class="music-toggle__icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-music"/></svg></span>
+    <span class="music-toggle__copy"><strong>知我</strong><small id="musicToggleState">点击开启</small></span>
+    <span class="music-toggle__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
+  <span class="sr-only" id="musicStatus" aria-live="polite">背景音乐播放器已关闭</span>
+</aside>
 
 <div class="command-palette" id="componentPalette" hidden>
   <div class="command-palette__backdrop" data-command-close></div>
@@ -1802,5 +1826,6 @@ io.observe(n);
 <script src="./scripts/premium.js"></script>
 <script src="./scripts/kinetic.js"></script>
 <script src="./scripts/catalog.js"></script>
+<script src="./scripts/music.js"></script>
 </body>
 </html>
