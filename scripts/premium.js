@@ -355,7 +355,7 @@
     console: { url: 'd-cloud / workspace / overview', caption: '02 / OPERATE — 高密度算力控制台' },
     profile: { url: 'developers / account / settings', caption: '03 / PERSONAL — 开发者账号与偏好' },
     platform: { url: 'nodehub / algorithms', caption: '04 / EXPLORE — 机器人算法产品平台' },
-    glass: { url: 'lumina.demo / wealth / overview', caption: '05 / REFRACT — 深铜金玻璃资产平台与透明特效' }
+    glass: { url: 'lumina.demo / wealth / overview', caption: '05 / REFRACT — 地瓜橙主题玻璃资产平台与透明特效' }
   };
   function updateTemplate(name) {
     if (!showcase || !templateMeta[name]) return;
@@ -589,7 +589,7 @@
     });
 
     /* 玻璃材质实验台：所有滑块直接改变真实 CSS 渲染参数。 */
-    var materialLab = $('#glassMaterialLab'), materialSample = $('#glassMaterialSample'), materialTone = '铜金';
+    var materialLab = $('#glassMaterialLab'), materialSample = $('#glassMaterialSample'), materialTone = '地瓜橙';
     function renderGlassMaterial() {
       if (!materialLab) return;
       var blur = Number($('#glassBlurRange').value), opacity = Number($('#glassOpacityRange').value), light = Number($('#glassLightRange').value);
@@ -602,7 +602,7 @@
     }
     if (materialLab) {
       ['glassBlurRange', 'glassOpacityRange', 'glassLightRange'].forEach(function (id) { document.getElementById(id).addEventListener('input', renderGlassMaterial); });
-      var toneNames = { copper: '铜金', champagne: '香槟', smoke: '烟灰' };
+      var toneNames = { copper: '地瓜橙', champagne: '香槟', smoke: '烟灰' };
       $$('[data-glass-tone]', materialLab).forEach(function (button) {
         button.addEventListener('click', function () {
           var tone = button.getAttribute('data-glass-tone'); materialTone = toneNames[tone]; materialLab.setAttribute('data-tone', tone);

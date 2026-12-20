@@ -44,7 +44,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.6.0.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.6.1.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
@@ -116,9 +116,9 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 
 ### 五套真实业务模板与四组玻璃特效
 
-机器智能门户、算力控制台、开发者个人中心、模型产品平台和玻璃资产平台，在同一 DEMO 巡览中展示，可切换桌面或移动视口并进入全屏。控制台导航、个人偏好、算法筛选和玻璃平台均可直接操作；次要入口与占位按钮已移除。玻璃平台包含 11 个资产与支付管理模块，支持当前模块搜索、金额隐私和趋势切换；所有账户、金额和交易均为虚构数据，不连接任何金融服务。
+机器智能门户、算力控制台、开发者个人中心、模型产品平台和玻璃资产平台，在同一 DEMO 巡览中展示，可切换桌面或移动视口并进入全屏。控制台导航、个人偏好、算法筛选和玻璃平台均可直接操作；次要入口与占位按钮已移除。玻璃平台包含 11 个资产与支付管理模块，支持当前模块搜索、金额隐私和趋势切换；平台与四组特效统一遵循全站明暗主题和地瓜橙主色，不再使用独立深铜金配色。所有账户、金额和交易均为虚构数据，不连接任何金融服务。
 
-<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/templates.png" alt="Digua UI 五套真实业务模板与深铜金玻璃资产平台" width="100%">
+<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/templates.png" alt="Digua UI 五套真实业务模板与遵循明暗主题的地瓜橙玻璃资产平台" width="100%">
 
 平台下方提供玻璃材质实验台、专注计时、折光卡片和通知堆栈。滑块直接改变渲染参数，计时器可开始、暂停、继续与重置，卡片支持指针和键盘翻面，通知最多保留三条并可逐条关闭。
 

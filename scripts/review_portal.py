@@ -237,8 +237,57 @@ def main() -> None:
             trend = text("#glassChartChange") == "近 7 天 +¥6,420.18" and page.locator('#templateShowcase [data-glass-range="7D"]').get_attribute("aria-pressed") == "true"
             glass = page.locator('#templateShowcase [data-template-page="glass"]')
             minimal = glass.locator("button").count() == 15 and glass.locator("#glassNoticeButton, #glassNotice, #glassTransferToggle, #glassTransferForm, [data-glass-open]").count() == 0
-            return private and trend and minimal and glass.locator(".glass-heading__actions > button").count() == 1
-        check(group, "玻璃金额隐私与趋势有效，次要操作已精简", glass_overview_controls)
+
+            def theme_snapshot(theme: str) -> dict:
+                if page.locator("html").get_attribute("data-theme") != theme:
+                    page.locator("#themeToggle").click()
+                    page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=theme)
+                return js("""theme => {
+                    const glass = document.querySelector('#templateShowcase [data-template-page="glass"]');
+                    const effects = document.querySelector('#glassEffects');
+                    const resolve = value => {
+                        const probe = document.createElement('span');
+                        probe.style.color = value;
+                        probe.style.position = 'absolute';
+                        probe.style.visibility = 'hidden';
+                        document.body.appendChild(probe);
+                        const resolved = getComputedStyle(probe).color;
+                        probe.remove();
+                        return resolved;
+                    };
+                    return {
+                        theme,
+                        scheme: getComputedStyle(glass).colorScheme,
+                        effectsScheme: getComputedStyle(effects).colorScheme,
+                        background: getComputedStyle(glass).backgroundColor,
+                        expectedBackground: resolve('var(--dg-color-bg)'),
+                        text: getComputedStyle(glass.querySelector('.glass-heading h3')).color,
+                        expectedText: resolve('var(--dg-color-text-strong)'),
+                        accent: getComputedStyle(glass.querySelector('.glass-chart__line')).stroke,
+                        expectedPrimary: resolve('var(--dg-color-primary)'),
+                        panel: getComputedStyle(glass.querySelector('.glass-panel')).backgroundImage,
+                    };
+                }""", theme)
+
+            original = page.locator("html").get_attribute("data-theme")
+            try:
+                light = theme_snapshot("light")
+                dark = theme_snapshot("dark")
+                semantic = all(
+                    item["theme"] == scheme
+                    and item["scheme"] == item["effectsScheme"] == scheme
+                    and item["background"] == item["expectedBackground"]
+                    and item["text"] == item["expectedText"]
+                    and item["accent"] == item["expectedPrimary"]
+                    for item, scheme in ((light, "light"), (dark, "dark"))
+                )
+                changed = light["background"] != dark["background"] and light["text"] != dark["text"] and light["panel"] != dark["panel"]
+            finally:
+                if page.locator("html").get_attribute("data-theme") != original:
+                    page.locator("#themeToggle").click()
+                    page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=original)
+            return private and trend and minimal and semantic and changed and glass.locator(".glass-heading__actions > button").count() == 1
+        check(group, "玻璃金额隐私、趋势、明暗主题语义与精简操作完整", glass_overview_controls)
         page.locator('[data-viewport-set="mobile"]').click()
         def mobile_templates_fit() -> bool:
             assert page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile"

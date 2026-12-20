@@ -17,7 +17,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 CATALOG_ITEMS = 77
 results: list[tuple[str, bool, str]] = []
 
@@ -502,7 +502,69 @@ def main() -> None:
             assert glass.locator(".glass-topbar__actions > *").count() == 1
             assert glass.locator(".glass-heading__actions > button").count() == 1
             assert "资产趋势已切换为30D" in page.locator("#glassLiveStatus").inner_text()
-        run("玻璃总览：金额隐私 / 趋势 / 精简操作层级", glass_overview_interaction_test)
+
+            def themed_glass(theme: str) -> dict:
+                if page.locator("html").get_attribute("data-theme") != theme:
+                    page.locator("#themeToggle").click()
+                    page.wait_for_function(
+                        "theme => document.documentElement.getAttribute('data-theme') === theme", arg=theme
+                    )
+                return page.evaluate("""theme => {
+                    const glass = document.querySelector('#templateShowcase [data-template-page="glass"]');
+                    const effects = document.querySelector('#glassEffects');
+                    const panel = glass.querySelector('.glass-panel');
+                    const sample = document.querySelector('#glassMaterialSample');
+                    const resolve = value => {
+                        const probe = document.createElement('span');
+                        probe.style.color = value;
+                        probe.style.position = 'absolute';
+                        probe.style.visibility = 'hidden';
+                        document.body.appendChild(probe);
+                        const resolved = getComputedStyle(probe).color;
+                        probe.remove();
+                        return resolved;
+                    };
+                    return {
+                        theme,
+                        scheme: getComputedStyle(glass).colorScheme,
+                        effectsScheme: getComputedStyle(effects).colorScheme,
+                        background: getComputedStyle(glass).backgroundColor,
+                        effectsBackground: getComputedStyle(effects).backgroundColor,
+                        expectedBackground: resolve('var(--dg-color-bg)'),
+                        text: getComputedStyle(glass.querySelector('.glass-heading h3')).color,
+                        effectsText: getComputedStyle(effects.querySelector('h3')).color,
+                        expectedText: resolve('var(--dg-color-text-strong)'),
+                        accent: getComputedStyle(glass.querySelector('.glass-chart__line')).stroke,
+                        chartFill: getComputedStyle(glass.querySelector('.glass-chart__fill-start')).stopColor,
+                        expectedPrimary: resolve('var(--dg-color-primary)'),
+                        panelBackground: getComputedStyle(panel).backgroundImage,
+                        panelFilter: getComputedStyle(panel).backdropFilter,
+                        material: getComputedStyle(sample).getPropertyValue('--glass-material-rgb').trim().replace(/\\s+/g, ' '),
+                    };
+                }""", theme)
+
+            original_theme = page.locator("html").get_attribute("data-theme")
+            try:
+                light = themed_glass("light")
+                dark = themed_glass("dark")
+                for snapshot, scheme, material in ((light, "light", "255 255 255"), (dark, "dark", "28 28 30")):
+                    assert snapshot["theme"] == scheme
+                    assert snapshot["scheme"] == snapshot["effectsScheme"] == scheme
+                    assert snapshot["background"] == snapshot["effectsBackground"] == snapshot["expectedBackground"]
+                    assert snapshot["text"] == snapshot["effectsText"] == snapshot["expectedText"]
+                    assert snapshot["accent"] == snapshot["chartFill"] == snapshot["expectedPrimary"]
+                    assert "blur" in snapshot["panelFilter"]
+                    assert snapshot["material"] == material
+                assert light["background"] != dark["background"], "玻璃背景未随明暗主题变化"
+                assert light["text"] != dark["text"], "玻璃文字未随明暗主题变化"
+                assert light["panelBackground"] != dark["panelBackground"], "玻璃面板未随明暗主题变化"
+            finally:
+                if page.locator("html").get_attribute("data-theme") != original_theme:
+                    page.locator("#themeToggle").click()
+                    page.wait_for_function(
+                        "theme => document.documentElement.getAttribute('data-theme') === theme", arg=original_theme
+                    )
+        run("玻璃总览：金额隐私 / 趋势 / 明暗主题 / 精简操作层级", glass_overview_interaction_test)
 
         def glass_material_timer_test() -> None:
             page.locator('[data-template-tab="glass"]').click()
@@ -538,7 +600,16 @@ def main() -> None:
             cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "reduce"}]})
             page.wait_for_timeout(100)
             assert page.locator('#templateShowcase .glass-panel').first.evaluate("el => getComputedStyle(el).backdropFilter") == "none"
-            assert sample.evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(42, 28, 20)"
+            assert sample.evaluate("""el => {
+                const probe = document.createElement('span');
+                probe.style.backgroundColor = 'var(--dg-color-elevated)';
+                probe.style.position = 'absolute';
+                probe.style.visibility = 'hidden';
+                document.body.appendChild(probe);
+                const matches = getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor;
+                probe.remove();
+                return matches;
+            }"""), "减少透明度降级未使用当前主题的 elevated 表面"
             cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "no-preference"}]})
         run("玻璃材质实时渲染 / 三种色调 / 专注计时 / 减少透明度降级", glass_material_timer_test)
 
