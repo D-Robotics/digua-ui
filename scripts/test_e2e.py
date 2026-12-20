@@ -17,7 +17,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.5.4"
+VERSION = "1.6.0"
 CATALOG_ITEMS = 77
 results: list[tuple[str, bool, str]] = []
 
@@ -217,18 +217,18 @@ def main() -> None:
             portal.pause_tour()
             assert page.locator("#demoTourPlay").get_attribute("aria-pressed") == "false"
             assert page.locator("#demoTourPlay").inner_text() == "播放巡览"
-            assert page.locator("[data-template-tab]").count() == 4
+            assert page.locator("[data-template-tab]").count() == 5
             assert page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0
             page.locator('[data-template-tab="portal"]').click()
-            assert page.locator("#demoTourStatus").inner_text() == "机器智能门户 · 01 / 04"
+            assert page.locator("#demoTourStatus").inner_text() == "机器智能门户 · 01 / 05"
             page.locator("#demoTourNext").click()
-            assert page.locator("#demoTourStatus").inner_text() == "算力控制台 · 02 / 04"
+            assert page.locator("#demoTourStatus").inner_text() == "算力控制台 · 02 / 05"
             assert page.locator('#templateShowcase [data-template-page="console"]').is_visible()
             page.locator("#demoTourPrevious").click()
             page.locator("#demoTourPrevious").click()
-            assert page.locator("#demoTourStatus").inner_text() == "模型产品平台 · 04 / 04"
+            assert page.locator("#demoTourStatus").inner_text() == "玻璃资产平台 · 05 / 05"
             page.locator("#demoTourNext").click()
-            assert page.locator("#demoTourStatus").inner_text() == "机器智能门户 · 01 / 04"
+            assert page.locator("#demoTourStatus").inner_text() == "机器智能门户 · 01 / 05"
             assert page.locator("#demoTourTags button").count() == 3
             page.locator("#demoTourTags button").first.click()
             page.wait_for_timeout(500)
@@ -382,13 +382,17 @@ def main() -> None:
 
         def template_integrity_test() -> None:
             portal.pause_tour()
-            assert page.locator(".template-overview__scale").count() == 4
-            assert page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 4
+            assert page.locator(".template-overview__scale").count() == 5
+            assert page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 5
             assert page.locator(".template-overview__scale [id]").count() == 0
             assert page.locator("#templateOverview [data-template-page='console']").count() == 1
             ids = page.evaluate("[...document.querySelectorAll('[id]')].map(e => e.id)")
             assert len(ids) == len(set(ids)), "页面存在重复 ID"
-        run("模板只读克隆去 ID / 全页无重复 ID", template_integrity_test)
+            expected_controls = {"portal": 0, "console": 6, "profile": 5, "platform": 4, "glass": 15}
+            for name, count in expected_controls.items():
+                template = page.locator(f'#templateShowcase [data-template-page="{name}"]')
+                assert template.locator("button").count() == count, f"{name} 模板仍含占位操作"
+        run("模板只读克隆去 ID / 全页无重复 ID / 占位按钮已移除", template_integrity_test)
 
         def template_showcase_test() -> None:
             page.locator('[data-template-tab="console"]').click()
@@ -416,23 +420,162 @@ def main() -> None:
             page.locator('#templateShowcase [data-platform-filter="all"]').click()
             page.locator('[data-viewport-set="mobile"]').click()
             assert page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile"
-            for name in ("portal", "console", "profile", "platform"):
+            for name in ("portal", "console", "profile", "platform", "glass"):
                 page.locator(f'[data-template-tab="{name}"]').click()
                 page.wait_for_timeout(120)
                 metrics = page.locator("#templateCanvas").evaluate("el => ({client: el.clientWidth, scroll: el.scrollWidth})")
                 assert metrics["scroll"] <= metrics["client"] + 1, f"{name} 移动模板横向溢出：{metrics}"
+                if name == "glass":
+                    assert page.locator("#glassEffects").is_visible()
+                    effects_metrics = page.locator("#glassEffects").evaluate("el => ({client: el.clientWidth, scroll: el.scrollWidth})")
+                    assert effects_metrics["scroll"] <= effects_metrics["client"] + 1, f"玻璃特效区横向溢出：{effects_metrics}"
             page.locator("#templateFullscreen").click()
             assert page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
             page.keyboard.press("Escape")
             assert not page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
             page.locator('[data-viewport-set="desktop"]').click()
             page.locator('[data-template-tab="portal"]').click()
-        run("四套模板 / 移动视口 / 全屏 / 过滤", template_showcase_test)
+            assert page.locator("#glassEffects").is_hidden()
+        run("五套模板 / 移动视口 / 全屏 / 过滤 / 玻璃特效联动", template_showcase_test)
+
+        def glass_platform_test() -> None:
+            portal.pause_tour()
+            page.locator('[data-template-tab="glass"]').click()
+            glass = page.locator('#templateShowcase [data-template-page="glass"]')
+            assert glass.is_visible() and page.locator("#glassEffects").is_visible()
+            assert page.locator("#templateShowcase").get_attribute("data-active-template") == "glass"
+            nav = glass.locator("[data-glass-nav]")
+            assert nav.count() == 11
+            expected = {
+                "accounts": "资产账户", "transactions": "交易记录", "payments": "付款管理",
+                "direct-debits": "自动扣款", "recurring": "周期付款", "requests": "付款申请",
+                "splits": "账单分账", "recipients": "收款人", "insights": "数据洞察", "settings": "平台设置",
+            }
+            for name, title in expected.items():
+                glass.locator(f'[data-glass-nav="{name}"]').click()
+                assert page.locator("#glassPageTitle").inner_text() == title
+                assert glass.locator(f'[data-glass-nav="{name}"]').get_attribute("aria-current") == "page"
+                assert glass.locator("[data-glass-nav][aria-current='page']").count() == 1
+                assert page.locator("#glassDashboard").is_hidden() and page.locator("#glassModuleView").is_visible()
+                assert page.locator("#glassModuleMetrics > div").count() == 3
+                assert page.locator("#glassModuleRows [data-glass-module-row]").count() == 3
+                assert page.locator("#templateUrl").inner_text().endswith(name)
+            glass.locator('[data-glass-nav="recipients"]').click()
+            page.locator("#glassSearch").fill("林一")
+            assert page.locator("#glassModuleRows [data-glass-module-row]:visible").count() == 1
+            page.locator("#glassSearch").fill("not-found")
+            assert page.locator("#glassModuleRows [data-glass-module-row]:visible").count() == 0
+            assert page.locator("#glassModuleEmpty").is_visible()
+            glass.locator('[data-glass-nav="overview"]').click()
+            assert page.locator("#glassDashboard").is_visible() and page.locator("#glassModuleView").is_hidden()
+            page.locator("#glassSearch").fill("山屿")
+            assert page.locator("#glassTransactionBody [data-glass-transaction]:visible").count() == 1
+            page.locator("#glassSearch").fill("not-found")
+            assert page.locator("#glassTransactionBody [data-glass-transaction]:visible").count() == 0
+            assert page.locator("#glassSearchEmpty").is_visible()
+            page.locator("#glassSearch").fill("")
+            assert page.locator("#glassTransactionBody [data-glass-transaction]:visible").count() == 4
+        run("玻璃资产平台：11 个模块 / 导航状态 / 双视图搜索与空态", glass_platform_test)
+
+        def glass_overview_interaction_test() -> None:
+            page.locator('[data-template-tab="glass"]').click()
+            glass = page.locator('#templateShowcase [data-template-page="glass"]')
+            privacy = page.locator("#glassPrivacy")
+            privacy.click()
+            assert privacy.get_attribute("aria-pressed") == "true" and privacy.inner_text() == "显示金额"
+            assert glass.locator("[data-glass-money]").evaluate_all("els => els.every(el => el.textContent === '••••••')")
+            privacy.click()
+            assert privacy.get_attribute("aria-pressed") == "false"
+            assert "¥248,680.42" in glass.locator(".glass-metric--primary [data-glass-money]").inner_text()
+            original_path = page.locator("#glassChartLine").get_attribute("d")
+            page.locator('#templateShowcase [data-glass-range="7D"]').click()
+            assert page.locator('#templateShowcase [data-glass-range="7D"]').get_attribute("aria-pressed") == "true"
+            assert page.locator("#glassChartChange").inner_text() == "近 7 天 +¥6,420.18"
+            assert page.locator("#glassChartLine").get_attribute("d") != original_path
+            assert page.locator("#glassChartAxis").inner_text().split() == ["12/14", "12/16", "12/18", "12/20"]
+            page.locator('#templateShowcase [data-glass-range="1Y"]').click()
+            assert "2026 Q4" in page.locator("#glassChartAxis").inner_text()
+            assert "近 1 年" in page.locator("#templateShowcase .glass-chart").get_attribute("aria-label")
+            page.locator('#templateShowcase [data-glass-range="30D"]').click()
+            assert glass.locator("button").count() == 15
+            assert glass.locator("#glassNoticeButton, #glassNotice, #glassNoticeRead, #glassTransferToggle, #glassTransferForm, [data-glass-open]").count() == 0
+            assert glass.locator(".glass-topbar__actions > *").count() == 1
+            assert glass.locator(".glass-heading__actions > button").count() == 1
+            assert "资产趋势已切换为30D" in page.locator("#glassLiveStatus").inner_text()
+        run("玻璃总览：金额隐私 / 趋势 / 精简操作层级", glass_overview_interaction_test)
+
+        def glass_material_timer_test() -> None:
+            page.locator('[data-template-tab="glass"]').click()
+            page.locator("#glassEffects").scroll_into_view_if_needed()
+            for selector, value in (("#glassBlurRange", "30"), ("#glassOpacityRange", "72"), ("#glassLightRange", "81")):
+                page.locator(selector).evaluate("(el, value) => { el.value = value; el.dispatchEvent(new Event('input', {bubbles:true})); }", value)
+            assert page.locator("#glassBlurValue").inner_text() == "30 px"
+            assert page.locator("#glassOpacityValue").inner_text() == "72%"
+            assert page.locator("#glassLightValue").inner_text() == "81%"
+            sample = page.locator("#glassMaterialSample")
+            assert sample.evaluate("el => el.style.getPropertyValue('--glass-lab-blur')") == "30px"
+            assert sample.evaluate("el => el.style.getPropertyValue('--glass-lab-alpha')") == "0.72"
+            assert "30px" in sample.evaluate("el => getComputedStyle(el).backdropFilter")
+            page.locator('[data-glass-tone="smoke"]').click()
+            assert page.locator("#glassMaterialLab").get_attribute("data-tone") == "smoke"
+            assert page.locator('[data-glass-tone="smoke"]').get_attribute("aria-pressed") == "true"
+            assert "烟灰玻璃" in page.locator("#glassMaterialStatus").inner_text()
+            timer_toggle = page.locator("#glassTimerToggle")
+            timer_toggle.click()
+            page.wait_for_timeout(1150)
+            assert page.locator("#glassTimerValue").inner_text() != "05:00"
+            assert float(page.locator("#glassTimerRing").evaluate("el => el.style.strokeDashoffset")) > 0
+            timer_toggle.click()
+            paused = page.locator("#glassTimerValue").inner_text()
+            page.wait_for_timeout(1100)
+            assert page.locator("#glassTimerValue").inner_text() == paused
+            assert timer_toggle.inner_text() == "继续专注" and timer_toggle.get_attribute("aria-pressed") == "false"
+            page.locator("#glassTimerReset").click()
+            assert page.locator("#glassTimerValue").inner_text() == "05:00"
+            assert page.locator("#glassTimerRing").evaluate("el => el.style.strokeDashoffset") == "0"
+            assert "已重置" in page.locator("#glassTimerStatus").inner_text()
+            cdp = context.new_cdp_session(page)
+            cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "reduce"}]})
+            page.wait_for_timeout(100)
+            assert page.locator('#templateShowcase .glass-panel').first.evaluate("el => getComputedStyle(el).backdropFilter") == "none"
+            assert sample.evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(42, 28, 20)"
+            cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "no-preference"}]})
+        run("玻璃材质实时渲染 / 三种色调 / 专注计时 / 减少透明度降级", glass_material_timer_test)
+
+        def glass_tilt_toast_test() -> None:
+            page.locator('[data-template-tab="glass"]').click()
+            card = page.locator("#glassTiltCard")
+            card.scroll_into_view_if_needed()
+            card.focus()
+            page.keyboard.press("Enter")
+            assert card.get_attribute("aria-pressed") == "true" and "is-revealed" in card.get_attribute("class")
+            assert "卡片背面" in page.locator("#glassTiltStatus").inner_text()
+            page.keyboard.press("Enter")
+            assert card.get_attribute("aria-pressed") == "false"
+            box = card.bounding_box()
+            assert box
+            page.mouse.move(box["x"] + box["width"] * .78, box["y"] + box["height"] * .28)
+            page.wait_for_timeout(100)
+            assert card.evaluate("el => el.style.getPropertyValue('--tilt-y')") not in ("", "0.00deg", "0deg")
+            page.mouse.move(5, 5)
+            push = page.locator("#glassToastPush")
+            for _ in range(4):
+                push.click()
+            items = page.locator("#glassToastStage .glass-toast-item")
+            assert items.count() == 3 and page.locator("#glassToastEmpty").is_hidden()
+            assert "当前有 3 条通知" in page.locator("#glassToastStatus").inner_text()
+            items.first.locator("button").click()
+            assert page.locator("#glassToastStage .glass-toast-item").count() == 2
+            while page.locator("#glassToastStage .glass-toast-item").count():
+                page.locator("#glassToastStage .glass-toast-item button").first.click()
+            assert page.locator("#glassToastEmpty").is_visible()
+            assert "当前没有通知" in page.locator("#glassToastStatus").inner_text()
+        run("折光卡片指针与 Enter 翻面 / 通知三条上限与逐条关闭", glass_tilt_toast_test)
 
         def command_palette_test() -> None:
             page.locator("#componentSearchButton").click()
             assert page.locator("#componentPalette").is_visible()
-            assert f"{CATALOG_ITEMS + 4} 个可检索示例" in page.locator("#commandResultCount").inner_text()
+            assert f"{CATALOG_ITEMS + 5} 个可检索示例" in page.locator("#commandResultCount").inner_text()
             page.locator("#componentSearchInput").fill("DataGrid")
             assert page.locator("#componentResults .command-result").count() > 0
             page.locator("#componentSearchInput").press("Enter")
@@ -446,6 +589,12 @@ def main() -> None:
             page.locator("#componentSearchInput").press("Enter")
             page.wait_for_timeout(120)
             assert page.locator('#templateShowcase [data-template-page="profile"]').is_visible()
+            page.keyboard.press("Control+k")
+            page.locator("#componentSearchInput").fill("玻璃资产平台")
+            page.locator("#componentSearchInput").press("Enter")
+            page.wait_for_timeout(150)
+            assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
+            assert page.locator("#glassEffects").is_visible()
             page.locator("#componentSearchButton").click()
             page.locator("#componentSearchInput").fill("节点步进器")
             page.locator("#componentSearchInput").press("Enter")
@@ -494,14 +643,16 @@ def main() -> None:
                     assert_axe("#library")
                 page.locator("#templateShowcase").scroll_into_view_if_needed()
                 page.wait_for_timeout(700)
-                for template_name in ("portal", "console", "profile", "platform"):
+                for template_name in ("portal", "console", "profile", "platform", "glass"):
                     page.locator(f'[data-template-tab="{template_name}"]').click()
                     page.wait_for_timeout(500)
                     assert_axe("#templateShowcase")
+                    if template_name == "glass":
+                        assert_axe("#glassEffects")
             finally:
                 page.emulate_media(reduced_motion="no-preference")
             page.mouse.move(5, 5)
-        run("首屏 / 快速开始 / DEMO 巡览 / 目录工作台（8 个条目）与四套模板 axe 审计", accessibility_test)
+        run("首屏 / 快速开始 / DEMO 巡览 / 目录工作台（8 个条目）与五套模板 axe 审计", accessibility_test)
 
         def table_flip_test() -> None:
             portal.open_item("table")
@@ -782,11 +933,15 @@ def main() -> None:
             portal.open_item(slug)
             page.wait_for_timeout(250)
             page.locator("#library").screenshot(path=str(ARTIFACTS / f"qa-catalog-{name}.png"))
-        for template_name in ("portal", "console", "profile", "platform"):
+        for template_name in ("portal", "console", "profile", "platform", "glass"):
             page.locator(f'[data-template-tab="{template_name}"]').click()
             page.locator("#templateShowcase").scroll_into_view_if_needed()
             page.wait_for_timeout(350)
             page.locator("#templateShowcase").screenshot(path=str(ARTIFACTS / f"qa-template-{template_name}.png"))
+            if template_name == "glass":
+                page.locator("#glassEffects").scroll_into_view_if_needed()
+                page.wait_for_timeout(250)
+                page.locator("#glassEffects").screenshot(path=str(ARTIFACTS / "qa-glass-effects.png"))
         page.locator("#themeToggle").click()
         page.evaluate("window.scrollTo(0,0)")
         page.wait_for_timeout(350)
@@ -812,8 +967,19 @@ def main() -> None:
                     assert context_block.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length === 2")
                     fits = context_block.evaluate("el => { const outer=el.getBoundingClientRect(), mission=el.querySelector('.robotics-context__mission').getBoundingClientRect(); return Math.abs(mission.width-outer.width)<=2.1 && [...el.querySelectorAll(':scope > a')].every(a=>a.getBoundingClientRect().right<=outer.right+1); }")
                     assert fits, "390px 品牌使命或产品入口溢出"
+                    page.locator('[data-template-tab="glass"]').click()
+                    page.locator("#templateShowcase").scroll_into_view_if_needed()
+                    page.wait_for_timeout(250)
+                    assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
+                    assert page.locator("#glassEffects .glass-effects__grid").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length === 1")
+                    assert page.locator("#glassEffects").evaluate("el => { const outer=el.getBoundingClientRect(); return [...el.querySelectorAll('.glass-effect-card')].every(card => { const r=card.getBoundingClientRect(); return r.left>=outer.left-1 && r.right<=outer.right+1; }); }")
+                    mobile_buttons = page.locator('#templateShowcase [data-template-page="glass"] button:visible, #glassEffects button:visible')
+                    assert mobile_buttons.evaluate_all("els => els.every(el => { const r=el.getBoundingClientRect(); return r.width>=43.5 && r.height>=43.5; })"), "390px 玻璃平台存在小于 44px 的触控目标"
+                    page.locator("#templateShowcase").screenshot(path=str(ARTIFACTS / "qa-glass-mobile.png"))
+                    page.locator("#glassEffects").scroll_into_view_if_needed()
+                    page.locator("#glassEffects").screenshot(path=str(ARTIFACTS / "qa-glass-mobile-effects.png"))
             page.set_viewport_size({"width": 1440, "height": 1000})
-        run("1024 / 768 / 390 / 375px 无页面横向溢出且首屏标题单行", responsive_test)
+        run("1024 / 768 / 390 / 375px 无页面横向溢出、首屏单行与玻璃移动触控", responsive_test)
 
         def mobile_catalog_test() -> None:
             page.set_viewport_size({"width": 390, "height": 844})
@@ -875,8 +1041,15 @@ def main() -> None:
             portal.open_item("typewriter")
             page.locator("#typewriterReplay").click()
             assert page.locator("#typewriterText").inner_text() == "模型已部署，机器人开始理解真实世界。"
+            page.locator('[data-template-tab="glass"]').click()
+            page.locator("#glassToastPush").click()
+            assert page.locator("#glassEffects").is_visible()
+            assert page.locator("#glassToastStage .glass-toast-item").first.evaluate("el => getComputedStyle(el).animationName") == "none"
+            assert page.locator("#glassTiltCard").evaluate("el => getComputedStyle(el).transform") == "none"
+            assert page.locator("#glassTiltCard .glass-tilt-card__inner").evaluate("el => getComputedStyle(el).transitionDuration") == "0s"
+            assert page.locator(".glass-material-stage").evaluate("el => getComputedStyle(el, '::before').animationName") == "none"
             page.emulate_media(reduced_motion="no-preference")
-        run("reduced-motion 动效降级（含巡览与首屏静态文字）", reduced_motion_test)
+        run("reduced-motion 动效降级（含巡览、首屏与玻璃特效）", reduced_motion_test)
 
         run("无未捕获 JavaScript 异常", lambda: not page_errors or (_ for _ in ()).throw(AssertionError("; ".join(page_errors[:3]))))
         # 外部字体/CDN 网络错误单独列出，不与代码异常混淆。

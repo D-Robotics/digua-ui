@@ -354,12 +354,16 @@
     portal: { url: 'digua.robotics / discover', caption: '01 / DISCOVER — 品牌门户与产品生态' },
     console: { url: 'd-cloud / workspace / overview', caption: '02 / OPERATE — 高密度算力控制台' },
     profile: { url: 'developers / account / settings', caption: '03 / PERSONAL — 开发者账号与偏好' },
-    platform: { url: 'nodehub / algorithms', caption: '04 / EXPLORE — 机器人算法产品平台' }
+    platform: { url: 'nodehub / algorithms', caption: '04 / EXPLORE — 机器人算法产品平台' },
+    glass: { url: 'lumina.demo / wealth / overview', caption: '05 / REFRACT — 深铜金玻璃资产平台与透明特效' }
   };
   function updateTemplate(name) {
     if (!showcase || !templateMeta[name]) return;
     $$('[data-template-page]', showcase).forEach(function (page) { page.hidden = page.getAttribute('data-template-page') !== name; });
     $$('[data-template-tab]', showcase).forEach(function (tab) { tab.setAttribute('aria-selected', String(tab.getAttribute('data-template-tab') === name)); });
+    showcase.setAttribute('data-active-template', name);
+    var glassEffects = $('#glassEffects');
+    if (glassEffects) glassEffects.hidden = name !== 'glass';
     $('#templateUrl').textContent = templateMeta[name].url; $('#templateCaption').textContent = templateMeta[name].caption;
     $('#templateCanvas').scrollTop = 0;
   }
@@ -395,7 +399,7 @@
     showcase.addEventListener('keydown', function (event) { if (event.key === 'Escape' && showcase.classList.contains('is-fullscreen')) { event.stopPropagation(); setTemplateFullscreen(false); } });
   }
 
-  /* ---------- 四套模板总览：克隆真实 DOM，只读、去 ID、按容器缩放 ---------- */
+  /* ---------- 五套模板总览：克隆真实 DOM，只读、去 ID、按容器缩放 ---------- */
   var templateOverview = $('#templateOverview');
   if (templateOverview && showcase) {
     var overviewStatus = $('#templateOverviewStatus');
@@ -479,6 +483,201 @@
   });
   if (platformSearch) platformSearch.addEventListener('input', filterAlgorithms);
 
+  /* ---------- 玻璃资产平台：完整模块、隐私与本地反馈 ---------- */
+  var glassPage = $('[data-template-page="glass"]', showcase);
+  if (glassPage) {
+    var glassModules = {
+      overview: { title: '资产总览', kicker: 'OVERVIEW / 演示数据', description: '资产、趋势与近期记录，一屏尽览。', metrics: [], rows: [] },
+      accounts: { title: '资产账户', kicker: 'ACCOUNTS / 演示数据', description: '现金、对公与长期资产，余额与额度分开呈现。', metrics: [['账户数量', '4'], ['可用余额', '¥86,420'], ['状态', '全部正常']], rows: [['日常现金账户', '尾号 6428 · 今日更新', '¥42,680'], ['对公结算账户', '尾号 0916 · 3 笔待入账', '¥28,400'], ['长期资产账户', '稳健组合 · 演示数据', '¥177,600']] },
+      transactions: { title: '交易记录', kicker: 'TRANSACTIONS / 演示数据', description: '按对象、分类与状态检索，每笔记录清晰可查。', metrics: [['本月交易', '128 笔'], ['待确认', '3 笔'], ['已导出', '12 月账单']], rows: [['云栖设计工作室', '经营收入 · 12 月 20 日', '+¥8,800'], ['山屿咖啡', '餐饮消费 · 12 月 19 日', '-¥86'], ['稳健理财', '收益结转 · 12 月 17 日', '+¥326.48']] },
+      payments: { title: '付款管理', kicker: 'PAYMENTS / 演示数据', description: '付款、审批与执行结果，沿同一流程呈现。', metrics: [['待审批', '3 笔'], ['今日已付', '¥6,280'], ['失败', '0 笔']], rows: [['云服务年度结算', '等待财务复核 · 对公账户', '¥12,800'], ['办公设备采购', '审批通过 · 明日执行', '¥4,680'], ['团队空间订阅', '已完成 · 企业账户', '¥399']] },
+      'direct-debits': { title: '自动扣款', kicker: 'DIRECT DEBITS / 演示数据', description: '授权额度、扣款日期与服务商，集中查看。', metrics: [['生效授权', '6 项'], ['本月扣款', '¥2,460'], ['即将执行', '2 项']], rows: [['云服务结算', '每月 23 日 · 上限 ¥2,000', '¥1,280'], ['数据备份服务', '每月 28 日 · 上限 ¥600', '¥328'], ['软件许可证', '每年 1 月 8 日 · 企业账户', '¥3,600']] },
+      recurring: { title: '周期付款', kicker: 'RECURRING / 演示数据', description: '周期、金额与账户一目了然，执行节奏清楚。', metrics: [['周期计划', '8 项'], ['每月计划', '¥4,280'], ['暂停', '1 项']], rows: [['工作空间订阅', '每月 21 日 · 企业账户', '¥399'], ['团队云存储', '每月 24 日 · 对公账户', '¥680'], ['设备维护计划', '每季度 6 日 · 对公账户', '¥1,200']] },
+      requests: { title: '付款申请', kicker: 'REQUESTS / 演示数据', description: '申请原因、附件与审批人，归入同一记录。', metrics: [['等待我审批', '3 笔'], ['本周新增', '12 笔'], ['平均处理', '2.4 小时']], rows: [['设计素材采购', '林一提交 · 等待复核', '¥1,280'], ['差旅费用报销', '周宁提交 · 等待复核', '¥2,460'], ['测试设备租用', '陈川提交 · 补充附件', '¥3,200']] },
+      splits: { title: '账单分账', kicker: 'BILL SPLITS / 演示数据', description: '按人数或份额拆分账单，金额确认更清楚。', metrics: [['进行中', '4 组'], ['待确认成员', '7 人'], ['本月已分账', '¥8,620']], rows: [['年度团队聚餐', '4 人均分 · 2 人已确认', '¥860'], ['联合项目云费用', '按项目份额 · 3 个团队', '¥2,400'], ['共享设备采购', '2 人均分 · 待对方确认', '¥1,680']] },
+      recipients: { title: '收款人', kicker: 'RECIPIENTS / 演示数据', description: '常用对象、校验状态与最近交易，集中管理。', metrics: [['常用收款人', '18 位'], ['企业账户', '6 个'], ['待校验', '1 个']], rows: [['林一', '个人收款人 · 最近交易 12 月 18 日', '已校验'], ['云栖设计工作室', '企业收款人 · 最近交易 12 月 20 日', '已校验'], ['山屿咖啡', '商户收款人 · 最近交易 12 月 19 日', '已校验']] },
+      insights: { title: '数据洞察', kicker: 'INSIGHTS / 演示数据', description: '从现金流、预算与储蓄中，提取可执行的提示。', metrics: [['储蓄率', '49.8%'], ['预算剩余', '¥17,539'], ['月度变化', '+8.4%']], rows: [['储蓄目标提前完成', '本月储蓄率较上月提升 4.6%', '积极'], ['订阅支出可优化', '两项服务使用频率连续下降', '查看'], ['现金储备充足', '可覆盖 6.8 个月演示支出', '稳定']] },
+      settings: { title: '平台设置', kicker: 'SETTINGS / 演示数据', description: '通知、隐私与安全偏好，统一维护。', metrics: [['安全会话', '本地'], ['通知规则', '6 项'], ['数据同步', '未连接']], rows: [['金额默认隐藏', '每次进入平台时保护资产隐私', '已关闭'], ['付款前二次确认', '所有演示付款均需主动确认', '已开启'], ['减少动态效果', '跟随系统辅助功能偏好', '跟随系统']] }
+    };
+    var glassCurrentModule = 'overview';
+    var glassDashboard = $('#glassDashboard'), glassModuleView = $('#glassModuleView');
+    var glassSearch = $('#glassSearch'), glassLive = $('#glassLiveStatus');
+
+    function renderGlassModule(config) {
+      var metrics = $('#glassModuleMetrics'), rows = $('#glassModuleRows');
+      metrics.innerHTML = ''; rows.innerHTML = '';
+      config.metrics.forEach(function (metric) {
+        var card = document.createElement('div'), label = document.createElement('span'), value = document.createElement('strong');
+        label.textContent = metric[0]; value.textContent = metric[1]; card.appendChild(label); card.appendChild(value); metrics.appendChild(card);
+      });
+      config.rows.forEach(function (record, index) {
+        var row = document.createElement('div'), icon = document.createElement('i'), copy = document.createElement('div');
+        var title = document.createElement('strong'), meta = document.createElement('small'), value = document.createElement('b');
+        row.className = 'glass-module-row'; row.setAttribute('data-glass-module-row', '');
+        icon.setAttribute('aria-hidden', 'true'); icon.textContent = String(index + 1).padStart(2, '0');
+        title.textContent = record[0]; meta.textContent = record[1]; value.textContent = record[2];
+        copy.appendChild(title); copy.appendChild(meta); row.appendChild(icon); row.appendChild(copy); row.appendChild(value); rows.appendChild(row);
+      });
+    }
+
+    function filterGlassRecords() {
+      var query = glassSearch.value.trim().toLowerCase(), visible = 0;
+      if (glassCurrentModule === 'overview') {
+        $$('[data-glass-transaction]', glassPage).forEach(function (row) {
+          var match = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
+          row.hidden = !match; if (match) visible += 1;
+        });
+        $('#glassSearchEmpty').hidden = visible !== 0;
+      } else {
+        $$('[data-glass-module-row]', glassPage).forEach(function (row) {
+          var match = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
+          row.hidden = !match; if (match) visible += 1;
+        });
+        $('#glassModuleEmpty').hidden = visible !== 0;
+      }
+    }
+
+    function selectGlassModule(name) {
+      var config = glassModules[name]; if (!config) return;
+      glassCurrentModule = name;
+      $$('[data-glass-nav]', glassPage).forEach(function (button) {
+        var active = button.getAttribute('data-glass-nav') === name;
+        button.classList.toggle('is-active', active);
+        if (active) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+      });
+      $('#glassPageTitle').textContent = config.title;
+      $('#glassPageKicker').textContent = config.kicker;
+      $('#glassPageDescription').textContent = config.description;
+      glassDashboard.hidden = name !== 'overview'; glassModuleView.hidden = name === 'overview';
+      if (name !== 'overview') {
+        $('#glassModuleEyebrow').textContent = config.kicker;
+        $('#glassModuleTitle').textContent = config.title;
+        $('#glassModuleDescription').textContent = config.description;
+        renderGlassModule(config);
+      }
+      glassSearch.value = ''; filterGlassRecords();
+      $('#templateUrl').textContent = name === 'overview' ? templateMeta.glass.url : 'lumina.demo / wealth / ' + name;
+      glassLive.textContent = '已打开' + config.title + '模块，演示数据。';
+    }
+    $$('[data-glass-nav]', glassPage).forEach(function (button) { button.addEventListener('click', function () { selectGlassModule(button.getAttribute('data-glass-nav')); }); });
+    glassSearch.addEventListener('input', filterGlassRecords);
+
+    var glassPrivate = false;
+    function renderGlassPrivacy() {
+      $$('[data-glass-money]', glassPage).forEach(function (amount) { amount.textContent = glassPrivate ? '••••••' : amount.getAttribute('data-value'); });
+      var button = $('#glassPrivacy'); button.setAttribute('aria-pressed', String(glassPrivate)); button.textContent = glassPrivate ? '显示金额' : '隐藏金额';
+    }
+    $('#glassPrivacy').addEventListener('click', function () {
+      glassPrivate = !glassPrivate; renderGlassPrivacy(); glassLive.textContent = glassPrivate ? '演示金额已隐藏。' : '演示金额已显示。';
+    });
+
+    var glassRanges = {
+      '7D': { line: 'M0 156 C64 148 88 108 142 124 S238 154 296 92 S394 56 448 82 S548 42 680 34', change: '近 7 天 +¥6,420.18', axis: ['12/14', '12/16', '12/18', '12/20'] },
+      '30D': { line: 'M0 176 C50 166 74 144 116 150 S182 166 224 126 S298 64 344 92 S420 146 466 104 S548 38 680 48', change: '近 30 天 +¥19,240.60', axis: ['12/01', '12/08', '12/15', '12/20'] },
+      '1Y': { line: 'M0 188 C58 174 96 182 148 142 S232 156 286 116 S370 126 426 72 S526 94 580 46 S632 30 680 24', change: '近 1 年 +¥68,420.36', axis: ['2026 Q1', '2026 Q2', '2026 Q3', '2026 Q4'] }
+    };
+    $$('[data-glass-range]', glassPage).forEach(function (button) {
+      button.addEventListener('click', function () {
+        var range = button.getAttribute('data-glass-range'), config = glassRanges[range];
+        $$('[data-glass-range]', glassPage).forEach(function (item) { var active = item === button; item.classList.toggle('is-active', active); item.setAttribute('aria-pressed', String(active)); });
+        $('#glassChartLine').setAttribute('d', config.line); $('#glassChartArea').setAttribute('d', config.line + ' V210H0Z');
+        $('#glassChartChange').textContent = config.change;
+        $$('#glassChartAxis span', glassPage).forEach(function (label, index) { label.textContent = config.axis[index]; });
+        $('.glass-chart', glassPage).setAttribute('aria-label', config.change + '净资产趋势');
+        glassLive.textContent = '资产趋势已切换为' + range + '。';
+      });
+    });
+
+    /* 玻璃材质实验台：所有滑块直接改变真实 CSS 渲染参数。 */
+    var materialLab = $('#glassMaterialLab'), materialSample = $('#glassMaterialSample'), materialTone = '铜金';
+    function renderGlassMaterial() {
+      if (!materialLab) return;
+      var blur = Number($('#glassBlurRange').value), opacity = Number($('#glassOpacityRange').value), light = Number($('#glassLightRange').value);
+      materialSample.style.setProperty('--glass-lab-blur', blur + 'px');
+      materialSample.style.setProperty('--glass-lab-alpha', String(opacity / 100));
+      materialSample.style.setProperty('--glass-lab-light', String(light / 100));
+      $('#glassBlurValue').textContent = blur + ' px'; $('#glassOpacityValue').textContent = opacity + '%'; $('#glassLightValue').textContent = light + '%';
+      $('#glassBlurRange').setAttribute('aria-valuetext', blur + ' 像素'); $('#glassOpacityRange').setAttribute('aria-valuetext', opacity + '%'); $('#glassLightRange').setAttribute('aria-valuetext', light + '%');
+      $('#glassMaterialStatus').textContent = materialTone + '玻璃 · 模糊 ' + blur + ' px · 不透明度 ' + opacity + '%';
+    }
+    if (materialLab) {
+      ['glassBlurRange', 'glassOpacityRange', 'glassLightRange'].forEach(function (id) { document.getElementById(id).addEventListener('input', renderGlassMaterial); });
+      var toneNames = { copper: '铜金', champagne: '香槟', smoke: '烟灰' };
+      $$('[data-glass-tone]', materialLab).forEach(function (button) {
+        button.addEventListener('click', function () {
+          var tone = button.getAttribute('data-glass-tone'); materialTone = toneNames[tone]; materialLab.setAttribute('data-tone', tone);
+          $$('[data-glass-tone]', materialLab).forEach(function (item) { var active = item === button; item.classList.toggle('is-active', active); item.setAttribute('aria-pressed', String(active)); });
+          renderGlassMaterial();
+        });
+      });
+      renderGlassMaterial();
+    }
+
+    /* 五分钟专注计时：暂停、继续与重置共享同一状态机。 */
+    var timerToggle = $('#glassTimerToggle'), timerReset = $('#glassTimerReset');
+    if (timerToggle) {
+      var timerTotal = 300, timerRemaining = 300, timerInterval = null;
+      var renderTimer = function () {
+        var minutes = Math.floor(timerRemaining / 60), seconds = timerRemaining % 60;
+        $('#glassTimerValue').textContent = String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+        $('#glassTimerRing').style.strokeDashoffset = String(100 * (1 - timerRemaining / timerTotal));
+        timerToggle.textContent = timerInterval === null ? (timerRemaining < timerTotal ? '继续专注' : '开始专注') : '暂停计时';
+        timerToggle.setAttribute('aria-pressed', String(timerInterval !== null));
+      };
+      var stopTimer = function () { if (timerInterval !== null) window.clearInterval(timerInterval); timerInterval = null; };
+      timerToggle.addEventListener('click', function () {
+        if (timerInterval !== null) { stopTimer(); $('#glassTimerStatus').textContent = '计时已暂停，可从当前时间继续。'; renderTimer(); return; }
+        if (timerRemaining <= 0) timerRemaining = timerTotal;
+        timerInterval = window.setInterval(function () {
+          timerRemaining -= 1;
+          if (timerRemaining <= 0) { timerRemaining = 0; stopTimer(); $('#glassTimerStatus').textContent = '本轮专注已完成。'; }
+          else $('#glassTimerStatus').textContent = '专注计时进行中，剩余 ' + Math.ceil(timerRemaining / 60) + ' 分钟。';
+          renderTimer();
+        }, 1000);
+        $('#glassTimerStatus').textContent = '专注计时已开始。'; renderTimer();
+      });
+      timerReset.addEventListener('click', function () { stopTimer(); timerRemaining = timerTotal; $('#glassTimerStatus').textContent = '计时已重置为 5 分钟。'; renderTimer(); });
+      renderTimer();
+    }
+
+    /* 折光卡片：精细指针控制外框，按钮与键盘控制内层翻面。 */
+    var tiltCard = $('#glassTiltCard');
+    if (tiltCard) {
+      tiltCard.addEventListener('pointermove', function (event) {
+        if (reduceMotion.matches || !finePointer.matches) return;
+        var rect = tiltCard.getBoundingClientRect(), x = (event.clientX - rect.left) / rect.width - .5, y = (event.clientY - rect.top) / rect.height - .5;
+        tiltCard.style.setProperty('--tilt-x', (-y * 8).toFixed(2) + 'deg'); tiltCard.style.setProperty('--tilt-y', (x * 10).toFixed(2) + 'deg');
+      });
+      tiltCard.addEventListener('pointerleave', function () { tiltCard.style.setProperty('--tilt-x', '0deg'); tiltCard.style.setProperty('--tilt-y', '0deg'); });
+      tiltCard.addEventListener('click', function () {
+        var revealed = !tiltCard.classList.contains('is-revealed'); tiltCard.classList.toggle('is-revealed', revealed); tiltCard.setAttribute('aria-pressed', String(revealed));
+        $('#glassTiltStatus').textContent = revealed ? '已显示卡片背面，再次点击返回正面。' : '已返回卡片正面，可继续移动指针查看折光。';
+      });
+    }
+
+    /* 通知堆栈：最多三条，每条都能独立关闭。 */
+    var toastPush = $('#glassToastPush');
+    if (toastPush) {
+      var toastIndex = 0;
+      var toastMessages = [['资产周报已生成', '本月储蓄率较上月提升 4.6%'], ['周期付款提醒', '工作空间订阅将于明日执行'], ['玻璃参数已保存', '当前材质配置仅保留在本地演示']];
+      var updateToastStatus = function () {
+        var count = $$('.glass-toast-item', $('#glassToastStage')).length;
+        $('#glassToastEmpty').hidden = count !== 0;
+        $('#glassToastStatus').textContent = count ? '当前有 ' + count + ' 条通知，可逐条关闭。' : '当前没有通知，最多保留三条。';
+      };
+      toastPush.addEventListener('click', function () {
+        var stage = $('#glassToastStage'), items = $$('.glass-toast-item', stage);
+        if (items.length >= 3) items[0].remove();
+        var message = toastMessages[toastIndex % toastMessages.length]; toastIndex += 1;
+        var item = document.createElement('div'), icon = document.createElement('i'), copy = document.createElement('div'), title = document.createElement('strong'), meta = document.createElement('small'), close = document.createElement('button');
+        item.className = 'glass-toast-item'; icon.setAttribute('aria-hidden', 'true'); icon.textContent = String(toastIndex).padStart(2, '0'); title.textContent = message[0]; meta.textContent = message[1];
+        copy.appendChild(title); copy.appendChild(meta); close.type = 'button'; close.setAttribute('aria-label', '关闭通知：' + message[0]); close.textContent = '×';
+        close.addEventListener('click', function () { item.remove(); updateToastStatus(); toastPush.focus({ preventScroll: true }); });
+        item.appendChild(icon); item.appendChild(copy); item.appendChild(close); stage.appendChild(item); updateToastStatus();
+      });
+    }
+  }
+
   /* ---------- 全局组件搜索：真实索引、键盘导航、定位高亮 ---------- */
   var palette = $('#componentPalette'), searchButton = $('#componentSearchButton'), searchInput = $('#componentSearchInput');
   var searchItems = [], filteredItems = [], activeResult = 0, searchReturnFocus = null;
@@ -502,7 +701,7 @@
       });
     });
     Object.keys(templateMeta).forEach(function (name) {
-      var labels = { portal: '机器智能门户模板', console: '算力控制台模板', profile: '开发者个人中心模板', platform: '模型产品平台模板' };
+      var labels = { portal: '机器智能门户模板', console: '算力控制台模板', profile: '开发者个人中心模板', platform: '模型产品平台模板', glass: '玻璃资产平台模板' };
       searchItems.push({ title: labels[name], meta: '完整业务页面 · 支持移动视口与全屏', category: '业务模板', target: 'templates', template: name });
     });
 
@@ -556,7 +755,10 @@
           return;
         }
       }
-      if (item.template) selectTemplate(item.template);
+      if (item.template) {
+        var templateTab = $('[data-template-tab="' + item.template + '"]', showcase);
+        if (templateTab) templateTab.click(); else selectTemplate(item.template);
+      }
       var target = document.getElementById(item.target); if (!target) return;
       var section = target.closest('section[data-cat]');
       if (section && section.hidden) $('.catbar__item[data-cat="all"]').click();

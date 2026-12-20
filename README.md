@@ -24,7 +24,7 @@
   </p>
 </div>
 
-> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。首屏只保留全宽单行品牌主张，13 个字符错峰跳入并轻微回弹；暖黑文字与单一地瓜橙强调色构成视觉，减少动态偏好下直接呈现静态文字。展示门户按“快速开始 → DEMO 巡览 → 组件目录”组织，包含 77 个目录条目和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
+> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。首屏只保留全宽单行品牌主张，13 个字符错峰跳入并轻微回弹；暖黑文字与单一地瓜橙强调色构成视觉，减少动态偏好下直接呈现静态文字。展示门户按“快速开始 → DEMO 巡览 → 组件目录”组织，包含 77 个目录条目、5 套业务模板和 4 组玻璃特效；正式 npm API 以 `src/index.ts` 为准。
 
 ## 看见交互，而不是阅读组件清单
 
@@ -44,7 +44,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.5.4.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.6.0.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui
@@ -114,11 +114,15 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 
 <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/elements.png" alt="Digua UI 八组组件目录与单组件交互工作台" width="100%">
 
-### 四套真实业务模板
+### 五套真实业务模板与四组玻璃特效
 
-机器智能门户、算力控制台、开发者个人中心和模型产品平台，不是静态概念图；四套作品在同一 DEMO 巡览中逐个展示，可切换桌面或移动视口、进入全屏并直接操作真实组件。
+机器智能门户、算力控制台、开发者个人中心、模型产品平台和玻璃资产平台，在同一 DEMO 巡览中展示，可切换桌面或移动视口并进入全屏。控制台导航、个人偏好、算法筛选和玻璃平台均可直接操作；次要入口与占位按钮已移除。玻璃平台包含 11 个资产与支付管理模块，支持当前模块搜索、金额隐私和趋势切换；所有账户、金额和交易均为虚构数据，不连接任何金融服务。
 
-<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/templates.png" alt="Digua UI 四套真实业务模板 DEMO 巡览" width="100%">
+<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/templates.png" alt="Digua UI 五套真实业务模板与深铜金玻璃资产平台" width="100%">
+
+平台下方提供玻璃材质实验台、专注计时、折光卡片和通知堆栈。滑块直接改变渲染参数，计时器可开始、暂停、继续与重置，卡片支持指针和键盘翻面，通知最多保留三条并可逐条关闭。
+
+<img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/glass-effects.png" alt="Digua UI 四组可操作玻璃特效组件" width="100%">
 
 ### Web 与手机，共享同一套设计秩序
 
@@ -136,7 +140,7 @@ import { diguaLightTheme, diguaDarkTheme, diguaCompactTheme } from 'digua-ui/the
 - `ai-manifest.json`：提供机器可读的版本、依赖、入口、能力、验证和官方信息来源。
 - `docs/ai.md`：三种任务的完整使用说明与验收边界。
 
-AI 工具不得把门户的 77 个目录条目当作 77 个独立 npm 组件，也不得把演示数据描述为真实集群数据。目录中有 12 个界面元素条目，另有 1 个条目包含六组状态微动效。
+AI 工具不得把门户的 77 个目录条目当作 77 个独立 npm 组件，也不得把演示数据描述为真实集群数据。目录中有 12 个界面元素条目，另有 1 个条目包含六组状态微动效。玻璃平台的账户、金额、交易与通知均为虚构演示数据，不连接任何金融服务；四组玻璃特效属于门户 DEMO，不是新增正式 npm API。
 
 ## 稳定 API
 
@@ -181,7 +185,7 @@ digua-ui/
 ├── tests/                  # 行为、类型场景与 axe 可访问性测试
 ├── tokens/                 # CSS / JSON 设计令牌
 ├── theme/diguaTheme.ts     # 旧版独立主题文件，保留兼容
-├── index.html              # 77 个目录条目、4 套 DEMO 与 AI 接入门户
+├── index.html              # 77 个目录条目、5 套 DEMO、4 组玻璃特效与 AI 接入门户
 ├── assets/                 # 官方 Logo 位图及紧凑图形，权利不归 MIT 覆盖
 ├── llms.txt                # AI 工具上下文
 ├── ai-manifest.json        # 机器可读接入清单
@@ -236,9 +240,9 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 展示站本身无第三方 JavaScript 运行时依赖；React 组件包通过 peer dependencies 使用业务项目已有 React/antd，二者不混用依赖口径。
 
-门户按“快速开始 → DEMO 巡览 → 组件目录”组织。四套完整业务模板支持前后循环、播放或暂停、桌面/移动视口和全屏审查；减少动态偏好下默认手动切换。组件目录按用途分成八组，共 77 个条目，一次只展示一个真实组件；混合演示拆成独立条目，预览、代码与说明面板支持键盘切换。目录选择写入 URL 并支持刷新、分享及浏览器前进/后退；手机端目录默认收起，选择后自动回到详情。按 ⌘/Ctrl+K 可检索 77 个目录条目和四套模板，Enter 直达并聚焦详情。`python3 scripts/test_e2e.py` 覆盖 41 项浏览器验收，包括三层顺序、目录与巡览、历史导航、真实组件交互、移动布局、可访问性、完整工程下载和 reduced-motion。
+门户按“快速开始 → DEMO 巡览 → 组件目录”组织。五套完整业务模板支持前后循环、播放或暂停、桌面/移动视口和全屏审查；减少动态偏好下默认手动切换。玻璃资产平台激活时，下方同步展开四组可操作玻璃特效；切走模板后特效区自动收起。组件目录按用途分成八组，共 77 个条目，一次只展示一个真实组件；混合演示拆成独立条目，预览、代码与说明面板支持键盘切换。目录选择写入 URL 并支持刷新、分享及浏览器前进/后退；手机端目录默认收起，选择后自动回到详情。按 ⌘/Ctrl+K 可检索 77 个目录条目和五套模板，Enter 直达并聚焦详情。`python3 scripts/test_e2e.py` 覆盖 45 项浏览器验收，包括三层顺序、目录与巡览、历史导航、真实组件交互、玻璃平台与特效、移动布局、可访问性、完整工程下载、reduced-motion 和 reduced-transparency。
 
-首屏主按钮可直接复制完整安装命令，并通过下滑提示进入三步接入。标题逐字入场、工作台揭幕、曲线绘制、实时状态脉冲与滚动指示组成克制的连续节奏；快速开始和 AI 面板随滚动错峰呈现，所有新增动效均支持 reduced-motion 降级。
+首屏只保留全宽单行品牌主张，13 个字符以 42ms 错峰跳入并轻微回弹；快速开始和 AI 面板随滚动错峰呈现，玻璃平台环境光、材质实验台、折光卡片和通知进入均有明确降级，减少动态偏好下保留稳定内容与可操作状态。
 
 门户采用统一的 Apple glass 材质令牌：顶栏、工作台、三步接入、组件表面、分类栏与模板浏览器使用半透明背景、背景模糊、细腻高光和柔和阴影。两层环境光缓慢漂移，滚动时形成小幅度景深变化；精确指针设备上另有跟随柔光，触屏不启用指针跟随。减少动态偏好下停止漂移与跟随，减少透明度偏好下回退为实色表面。
 
@@ -269,7 +273,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
 
 地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 [地瓜机器人官网](https://d-robotics.cc/) 的公开页头资产；本仓库仅用于地瓜机器人内部产品设计与授权展示。未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。
 
-品牌内容以[官网关于页](https://d-robotics.cc/aboutDg)、[RDK 产品页](https://d-robotics.cc/rdk)和[开发者社区](https://developer.d-robotics.cc/)为准；门户中的业务指标均为演示数据。
+品牌内容以[官网关于页](https://d-robotics.cc/aboutDg)、[RDK 产品页](https://d-robotics.cc/rdk)和[开发者社区](https://developer.d-robotics.cc/)为准；门户中的业务指标均为演示数据，玻璃资产平台不连接任何真实账户或金融服务。
 
 ## License
 

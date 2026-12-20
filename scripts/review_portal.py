@@ -163,7 +163,7 @@ def main() -> None:
             return code_ok and api_ok and page.locator("#catalogPreview #demoGrid").is_visible()
         check(group, "预览、代码与说明面板支持键盘切换", detail_panels)
         page.locator("#componentSearchButton").click()
-        check(group, "全局搜索覆盖 77 个目录条目与四套模板", page.locator("#componentPalette").is_visible() and "81 个可检索示例" in text("#commandResultCount"))
+        check(group, "全局搜索覆盖 77 个目录条目与五套模板", page.locator("#componentPalette").is_visible() and "82 个可检索示例" in text("#commandResultCount"))
         page.locator("#componentSearchInput").fill("DataGrid")
         check(group, "DataGrid 有真实检索结果", page.locator("#componentResults .command-result").count() > 0)
         page.locator("#componentSearchInput").press("Enter")
@@ -186,48 +186,95 @@ def main() -> None:
 
         # 51—60 DEMO 巡览与业务模板交互
         group = "DEMO 巡览"
-        check(group, "四套模板进入同一巡览，旧总览不再占位", page.locator("[data-template-tab]").count() == 4 and page.locator("#demoTourNext").is_visible() and page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0)
+        check(group, "五套模板进入同一巡览，旧总览不再占位", page.locator("[data-template-tab]").count() == 5 and page.locator("#demoTourNext").is_visible() and page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0)
         def tour_controls() -> bool:
             page.locator('[data-template-tab="portal"]').click()
             manual = page.locator("#demoTourPlay").get_attribute("aria-pressed") == "false"
             page.locator("#demoTourNext").click()
-            next_ok = text("#demoTourStatus") == "算力控制台 · 02 / 04" and page.locator('#templateShowcase [data-template-page="console"]').is_visible()
+            next_ok = text("#demoTourStatus") == "算力控制台 · 02 / 05" and page.locator('#templateShowcase [data-template-page="console"]').is_visible()
             page.locator("#demoTourPrevious").click()
-            return manual and next_ok and text("#demoTourStatus") == "机器智能门户 · 01 / 04"
+            return manual and next_ok and text("#demoTourStatus") == "机器智能门户 · 01 / 05"
         check(group, "减少动态偏好下手动巡览，前后切换与状态同步", tour_controls)
-        page.locator('[data-template-tab="console"]').click()
-        check(group, "巡览选项卡进入控制台完整作品", page.locator('#templateShowcase [data-template-page="console"]').is_visible() and page.locator('[data-template-tab="console"]').get_attribute("aria-selected") == "true")
-        page.locator('#templateShowcase [data-console-nav="训练任务"]').click()
-        check(group, "控制台侧栏与页头同步", text("#consoleTemplateTitle") == "训练任务")
+        def console_controls() -> bool:
+            page.locator('[data-template-tab="console"]').click()
+            selected = page.locator('#templateShowcase [data-template-page="console"]').is_visible() and page.locator('[data-template-tab="console"]').get_attribute("aria-selected") == "true"
+            page.locator('#templateShowcase [data-console-nav="训练任务"]').click()
+            return selected and text("#consoleTemplateTitle") == "训练任务"
+        check(group, "控制台完整作品、选项卡与侧栏页头同步", console_controls)
         page.locator('[data-template-tab="profile"]').click()
         switch = page.locator('#templateShowcase [data-template-page="profile"] .dg-switch').first
         checked = switch.get_attribute("aria-checked")
         switch.click()
         check(group, "个人中心开关状态可操作", switch.get_attribute("aria-checked") != checked)
-        page.locator('[data-template-tab="platform"]').click()
-        page.locator('#templateShowcase [data-platform-filter="control"]').click()
-        check(group, "算法分类过滤结果准确", page.locator("#templateShowcase [data-algorithm]:visible").count() == 1)
-        page.locator("#platformSearch").fill("not-found")
-        check(group, "算法无结果时显示空态", page.locator("#platformEmpty").is_visible())
-        page.locator("#platformSearch").fill("")
-        page.locator('#templateShowcase [data-platform-filter="all"]').click()
+        def platform_controls() -> bool:
+            page.locator('[data-template-tab="platform"]').click()
+            page.locator('#templateShowcase [data-platform-filter="control"]').click()
+            filtered = page.locator("#templateShowcase [data-algorithm]:visible").count() == 1
+            page.locator("#platformSearch").fill("not-found")
+            empty = page.locator("#platformEmpty").is_visible()
+            page.locator("#platformSearch").fill("")
+            page.locator('#templateShowcase [data-platform-filter="all"]').click()
+            return filtered and empty
+        check(group, "算法分类过滤与无结果空态准确", platform_controls)
+        def glass_modules() -> bool:
+            page.locator('[data-template-tab="glass"]').click()
+            glass = page.locator('#templateShowcase [data-template-page="glass"]')
+            ready = glass.is_visible() and glass.locator("[data-glass-nav]").count() == 11 and page.locator("#glassEffects").is_visible()
+            glass.locator('[data-glass-nav="recipients"]').click()
+            page.locator("#glassSearch").fill("林一")
+            one = page.locator("#glassModuleRows [data-glass-module-row]:visible").count() == 1 and text("#glassPageTitle") == "收款人"
+            page.locator("#glassSearch").fill("not-found")
+            empty = page.locator("#glassModuleEmpty").is_visible()
+            glass.locator('[data-glass-nav="overview"]').click()
+            return ready and one and empty and page.locator("#glassDashboard").is_visible()
+        check(group, "玻璃平台 11 个模块、导航状态、搜索与空态完整", glass_modules)
+        def glass_overview_controls() -> bool:
+            privacy = page.locator("#glassPrivacy")
+            privacy.click()
+            private = privacy.get_attribute("aria-pressed") == "true" and page.locator('#templateShowcase [data-glass-money]').evaluate_all("els => els.every(el => el.textContent === '••••••')")
+            privacy.click()
+            page.locator('#templateShowcase [data-glass-range="7D"]').click()
+            trend = text("#glassChartChange") == "近 7 天 +¥6,420.18" and page.locator('#templateShowcase [data-glass-range="7D"]').get_attribute("aria-pressed") == "true"
+            glass = page.locator('#templateShowcase [data-template-page="glass"]')
+            minimal = glass.locator("button").count() == 15 and glass.locator("#glassNoticeButton, #glassNotice, #glassTransferToggle, #glassTransferForm, [data-glass-open]").count() == 0
+            return private and trend and minimal and glass.locator(".glass-heading__actions > button").count() == 1
+        check(group, "玻璃金额隐私与趋势有效，次要操作已精简", glass_overview_controls)
         page.locator('[data-viewport-set="mobile"]').click()
-        check(group, "模板移动视口状态生效", page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile")
         def mobile_templates_fit() -> bool:
-            for name in ("portal", "console", "profile", "platform"):
+            assert page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile"
+            for name in ("portal", "console", "profile", "platform", "glass"):
                 page.locator(f'[data-template-tab="{name}"]').click()
                 metrics = page.locator("#templateCanvas").evaluate("el => ({client:el.clientWidth,scroll:el.scrollWidth})")
                 assert metrics["scroll"] <= metrics["client"] + 1, f"{name}: {metrics}"
+            effects = page.locator("#glassEffects").evaluate("el => ({client:el.clientWidth,scroll:el.scrollWidth})")
+            assert page.locator("#glassEffects").is_visible() and effects["scroll"] <= effects["client"] + 1, effects
             return True
-        check(group, "四套模板窄屏均无横向溢出", mobile_templates_fit)
+        check(group, "五套模板窄屏与玻璃特效区均无横向溢出", mobile_templates_fit)
         def fullscreen_cycle() -> bool:
             page.locator("#templateFullscreen").click()
             opened = page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
             page.keyboard.press("Escape")
+            page.locator('[data-viewport-set="desktop"]').click()
             return opened and not page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
         check(group, "模板全屏与 Escape 退出正常", fullscreen_cycle)
-        page.locator('[data-viewport-set="desktop"]').click()
-        page.locator('[data-template-tab="portal"]').click()
+        def glass_effect_controls() -> bool:
+            page.locator('[data-template-tab="glass"]').click()
+            page.locator("#glassBlurRange").evaluate("el => { el.value='30'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            material = text("#glassBlurValue") == "30 px" and page.locator("#glassMaterialSample").evaluate("el => el.style.getPropertyValue('--glass-lab-blur')") == "30px"
+            page.locator('[data-glass-tone="smoke"]').click()
+            tone = page.locator("#glassMaterialLab").get_attribute("data-tone") == "smoke"
+            page.locator("#glassTimerToggle").click()
+            timer = page.locator("#glassTimerToggle").get_attribute("aria-pressed") == "true"
+            page.locator("#glassTimerReset").click()
+            page.locator("#glassTiltCard").focus()
+            page.keyboard.press("Enter")
+            tilt = page.locator("#glassTiltCard").get_attribute("aria-pressed") == "true"
+            for _ in range(4):
+                page.locator("#glassToastPush").click()
+            toasts = page.locator("#glassToastStage .glass-toast-item").count() == 3
+            page.locator("#glassToastStage .glass-toast-item button").first.click()
+            return material and tone and timer and tilt and toasts and page.locator("#glassToastStage .glass-toast-item").count() == 2
+        check(group, "材质、计时、折光与通知四组玻璃特效真实可操作", glass_effect_controls)
 
         # 61—70 桌面布局
         group = "桌面布局"
@@ -288,15 +335,16 @@ def main() -> None:
         check(group, "首屏、DEMO 巡览与全部 77 个目录条目无严重或关键 axe 违规", catalog_accessibility)
         check(group, "快速开始与 AI 区无严重或关键 axe 违规", lambda: axe_clean("#start"))
         page.locator("#templateShowcase").scroll_into_view_if_needed()
-        for index, name in enumerate(("portal", "console", "profile", "platform"), start=84):
+        for name in ("portal", "console", "profile", "platform", "glass"):
             page.locator(f'[data-template-tab="{name}"]').click()
-            check(group, f"{name} 模板无严重或关键 axe 违规", lambda name=name: axe_clean(f'#templateShowcase [data-template-page="{name}"]'))
+            check(group, f"{name} 模板无严重或关键 axe 违规", lambda name=name: axe_clean(f'#templateShowcase [data-template-page="{name}"]') and (name != "glass" or axe_clean("#glassEffects")))
         def search_escape_focus() -> bool:
             page.locator("#componentSearchButton").click()
             page.keyboard.press("Escape")
-            return not page.locator("#componentPalette").is_visible() and js("document.activeElement.id === 'componentSearchButton'")
-        check(group, "搜索 Escape 关闭并恢复焦点", search_escape_focus)
-        check(group, "模板选项卡角色与选中状态完整", js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))"))
+            focus_restored = not page.locator("#componentPalette").is_visible() and js("document.activeElement.id === 'componentSearchButton'")
+            tabs_valid = js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))")
+            return focus_restored and tabs_valid
+        check(group, "搜索 Escape 恢复焦点且模板选项卡语义完整", search_escape_focus)
         def reduced_motion_hero() -> bool:
             page.evaluate("window.scrollTo(0,0)")
             page.wait_for_timeout(250)
@@ -316,8 +364,9 @@ def main() -> None:
             })""")
             ambient_static = js("getComputedStyle(document.querySelector('.ambient-scene__orb--orange')).translate === 'none' && getComputedStyle(document.querySelector('.ambient-scene__orb--neutral')).translate === 'none'")
             no_planet = page.locator(".hero canvas, .terra-globe").count() == 0 and js("typeof window.DiguaTerra === 'undefined'")
-            return animations_off and hero_static and no_planet and content_visible and ambient_static
-        check(group, "减少动态偏好下首屏字符直接稳定显示且全站动效降级", reduced_motion_hero)
+            glass_static = js("getComputedStyle(document.querySelector('.glass-toast-item')).animationName === 'none' && getComputedStyle(document.querySelector('#glassTiltCard')).transform === 'none' && getComputedStyle(document.querySelector('#glassTiltCard .glass-tilt-card__inner')).transitionDuration === '0s'")
+            return animations_off and hero_static and no_planet and content_visible and ambient_static and glass_static
+        check(group, "减少动态偏好下首屏字符直接稳定显示且全站与玻璃特效降级", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规
         group = "发布与合规"
@@ -354,8 +403,10 @@ def main() -> None:
             llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
             return (manifest["schemaVersion"] == "1.0" and manifest["portalExamples"] == 77
                     and manifest["catalogGroups"] == 8 and manifest["interfaceElements"] == 12
-                    and manifest["microStatusTiles"] == 6 and manifest["verification"]["browserChecks"] == 41
-                    and "DiguaProvider" in llms and "77 个目录条目" in llms and "品牌与知识产权" in llms)
+                    and manifest["microStatusTiles"] == 6 and len(manifest["businessTemplates"]) == 5
+                    and manifest["glassPlatformModules"] == 11 and manifest["glassEffectWidgets"] == 4
+                    and manifest["verification"]["browserChecks"] == 45
+                    and "DiguaProvider" in llms and "77 个目录条目" in llms and "不连接任何金融服务" in llms and "品牌与知识产权" in llms)
         check(group, "AI 清单与上下文文件真实有效", machine_files)
         def versions_match() -> bool:
             package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))

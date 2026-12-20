@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.5.4",
+  "version": "1.6.0",
   "title": "Digua UI · 地瓜机器人的界面作品集",
-  "description": "面向机器智能门户、RDK 开发者工具、算力控制台和模型产品平台的企业级 React 组件库。",
+  "description": "面向机器智能门户、RDK 开发者工具、算力控制台、模型产品平台和玻璃资产平台的企业级 React 组件库。",
   "packageManager": "npm",
   "install": "npm install digua-ui antd react react-dom",
   "requirements": {
@@ -37,7 +37,9 @@
     "AI-assisted integration",
     "keyboard and screen-reader semantics",
     "reduced-motion support",
-    "full-width single-line kinetic typography"
+    "reduced-transparency support",
+    "full-width single-line kinetic typography",
+    "interactive glassmorphism platform and instruments"
   ],
   "portalHero": {
     "type": "kinetic-typography",
@@ -54,11 +56,15 @@
     "机器智能门户",
     "算力控制台",
     "开发者个人中心",
-    "模型产品平台"
+    "模型产品平台",
+    "玻璃资产平台"
   ],
+  "glassPlatformModules": 11,
+  "glassEffectWidgets": 4,
+  "glassDemoDataOnly": true,
   "verification": {
     "componentAndAxeTests": 33,
-    "browserChecks": 41,
+    "browserChecks": 45,
     "fullPageReviewChecks": 100,
     "compatibilityDependencyCombinations": 4,
     "compatibilityNodeVersions": [18, 20, 22]

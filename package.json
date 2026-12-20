@@ -1,6 +1,6 @@
 {
   "name": "digua-ui",
-  "version": "1.5.4",
+  "version": "1.6.0",
   "description": "Digua Robotics 的企业级 React 组件库：品牌令牌、antd 5/6 主题、可访问的基础组件与数据业务组件。",
   "author": "Digua Robotics",
   "repository": {

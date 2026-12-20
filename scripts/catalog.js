@@ -405,7 +405,7 @@
     var head = $('.section__head', section);
     $('.section__title', head).textContent = 'DEMO 巡览';
     $('.section__index', head).textContent = '02';
-    $('.section__desc', head).textContent = '四套完整作品依次巡览。直接操作真实预览，或打开全屏检查桌面与移动布局；每套作品下方都能回到对应组件。';
+    $('.section__desc', head).textContent = '五套完整作品依次巡览。直接操作真实预览，或打开全屏检查桌面与移动布局；玻璃资产平台下方另附四组透明特效组件。';
     var controls = document.createElement('div');
     controls.className = 'demo-tour__controls';
     controls.innerHTML = '<div role="group" aria-label="Demo 巡览控制"><button id="demoTourPrevious" type="button" aria-label="上一个 Demo">← 上一个</button><button id="demoTourPlay" type="button" aria-pressed="true">暂停巡览</button><button id="demoTourNext" type="button" aria-label="下一个 Demo">下一个 →</button></div><span id="demoTourStatus" aria-live="polite"></span>';
@@ -414,14 +414,14 @@
     tags.className = 'demo-tour__components';
     tags.innerHTML = '<span>本作品使用的组件</span><div id="demoTourTags"></div>';
     showcase.parentNode.insertBefore(tags, showcase.nextSibling);
-    var names = ['portal', 'console', 'profile', 'platform'];
-    var labels = { portal: '机器智能门户', console: '算力控制台', profile: '开发者个人中心', platform: '模型产品平台' };
-    var used = { portal: ['button', 'scene-lens', 'glass-metrics'], console: ['data-grid', 'progress', 'switch', 'sidebar'], profile: ['form', 'switch', 'tabs', 'tooltip'], platform: ['button', 'input', 'status-badge', 'dropdown'] };
+    var names = ['portal', 'console', 'profile', 'platform', 'glass'];
+    var labels = { portal: '机器智能门户', console: '算力控制台', profile: '开发者个人中心', platform: '模型产品平台', glass: '玻璃资产平台' };
+    var used = { portal: ['button', 'scene-lens', 'glass-metrics'], console: ['data-grid', 'progress', 'switch', 'sidebar'], profile: ['form', 'switch', 'tabs', 'tooltip'], platform: ['button', 'input', 'status-badge', 'dropdown'], glass: ['glass-token', 'glass-sheet', 'glass-dock', 'glass-metrics'] };
     var playing = !reduceMotion.matches;
     var paused = false;
     var inView = false;
     function status(name) {
-      $('#demoTourStatus').textContent = labels[name] + ' · 0' + (names.indexOf(name) + 1) + ' / 04';
+      $('#demoTourStatus').textContent = labels[name] + ' · ' + String(names.indexOf(name) + 1).padStart(2, '0') + ' / ' + String(names.length).padStart(2, '0');
       var container = $('#demoTourTags');
       container.innerHTML = '';
       used[name].forEach(function (slug) {
