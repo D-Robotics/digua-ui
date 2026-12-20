@@ -17,7 +17,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.5.2"
+VERSION = "1.5.3"
 CATALOG_ITEMS = 77
 results: list[tuple[str, bool, str]] = []
 
@@ -267,24 +267,39 @@ def main() -> None:
             assert "已复制" in page.locator("#installCopy").inner_text()
             page.wait_for_function("document.querySelector('#terraGlobeCanvas')?.dataset.ready === 'true'")
             initial = page.evaluate("window.DiguaTerra.getState()")
-            assert initial["renderer"] == "continuous-surface" and initial["textureSamples"] >= 500000
-            assert initial["ivoryTexels"] > 100000 and initial["surfacePixels"] > 50000
+            assert initial["renderer"] == "layered-webgl" and initial["textureSamples"] >= 500000
+            assert initial["landTexels"] > 100000 and 20000 < initial["cloudTexels"] < 200000
+            assert initial["surfacePixels"] > 50000
+            assert all(initial[key] for key in ("terrainNormalMap", "independentClouds", "cloudShadows", "atmosphericRim"))
             palette = page.evaluate("""() => {
                 const c = document.querySelector('#terraGlobeCanvas');
-                const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-                let opaque = 0, ivory = 0, orange = 0, dark = 0;
+                const gl = c.getContext('webgl');
+                const data = new Uint8Array(c.width * c.height * 4);
+                gl.readPixels(0, 0, c.width, c.height, gl.RGBA, gl.UNSIGNED_BYTE, data);
+                let opaque = 0, bright = 0, orange = 0, sand = 0, dark = 0, sum = 0, sum2 = 0;
+                const bins = new Set();
                 for (let p = 0; p < data.length; p += 4) {
                     const r = data[p], g = data[p + 1], b = data[p + 2], a = data[p + 3];
-                    if (a <= 200) continue;
+                    if (a <= 220) continue;
                     opaque += 1;
-                    if (r > 235 && g > 175 && b > 125) ivory += 1;
-                    if (r > 180 && g > 45 && g < 190 && b < 125 && r > g * 1.15) orange += 1;
-                    if (r < 70 && g < 45 && b < 35) dark += 1;
+                    const luma = .2126 * r + .7152 * g + .0722 * b;
+                    sum += luma; sum2 += luma * luma;
+                    if (r > 235 && g > 205 && b > 165) bright += 1;
+                    if (r > g * 1.15 && g > b * 1.12 && r > 105) orange += 1;
+                    if (r > 175 && g > 125 && b > 85 && r > g && g >= b) sand += 1;
+                    if (r < 70 && g < 55 && b < 48) dark += 1;
+                    bins.add(`${r >> 4},${g >> 4},${b >> 4}`);
                 }
-                return {opaque, ivory, orange, dark};
+                const mean = sum / Math.max(1, opaque);
+                return {opaque, bright, orange, sand, dark, colorBins: bins.size,
+                    lumaStd: Math.sqrt(Math.max(0, sum2 / Math.max(1, opaque) - mean * mean)),
+                    glError: gl.getError()};
             }""")
-            assert palette["ivory"] > 5000 and palette["orange"] > 10000, f"橙白连续色面不足：{palette}"
-            assert palette["dark"] == 0, f"星球暗部退回近黑材质：{palette}"
+            assert palette["opaque"] > 50000 and palette["bright"] > 1000, f"云与地表高光不足：{palette}"
+            assert palette["orange"] > 30000 and palette["sand"] > 40000, f"暖色地表层次不足：{palette}"
+            assert palette["colorBins"] > 120 and palette["lumaStd"] > 24, f"材质色彩或明暗过于平坦：{palette}"
+            assert palette["dark"] / palette["opaque"] < 0.04, f"星球暗部退回近黑材质：{palette}"
+            assert palette["glError"] == 0, f"WebGL 读取或绘制错误：{palette}"
             page.wait_for_timeout(350)
             rotating = page.evaluate("window.DiguaTerra.getState()")
             assert rotating["rotation"] != initial["rotation"], "星球未自动旋转"
@@ -317,7 +332,7 @@ def main() -> None:
             assert keyboard["rotation"] > home["rotation"] and keyboard["tilt"] < home["tilt"]
             page.keyboard.press("Space")
             assert page.evaluate("window.DiguaTerra.getState()")["paused"] is False
-        run("阅读进度 / 安装复制 / 橙白连续星球材质、自转、暂停、拖拽与键盘", premium_interaction_test)
+        run("阅读进度 / 安装复制 / 分层地形云与大气星球、自转、暂停、拖拽与键盘", premium_interaction_test)
 
         def tactile_copy_test() -> None:
             button = page.locator('[data-copy="quickNpm"]')

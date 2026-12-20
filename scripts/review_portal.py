@@ -241,10 +241,10 @@ def main() -> None:
         def orange_planet_hero() -> bool:
             ambient_ready = page.locator(".ambient-scene__orb").count() == 2 and page.locator(".ambient-scene__pointer").count() == 1
             glass_material = js("getComputedStyle(document.querySelector('.topbar')).backdropFilter.includes('blur')")
-            terra_ready = js("document.querySelector('#terraGlobeCanvas').dataset.ready === 'true' && window.DiguaTerra.getState().renderer === 'continuous-surface' && window.DiguaTerra.getState().textureSamples >= 500000 && window.DiguaTerra.getState().ivoryTexels > 100000 && window.DiguaTerra.getState().surfacePixels > 50000")
+            terra_ready = js("document.querySelector('#terraGlobeCanvas').dataset.ready === 'true' && window.DiguaTerra.getState().renderer === 'layered-webgl' && window.DiguaTerra.getState().textureSamples >= 500000 && window.DiguaTerra.getState().landTexels > 100000 && window.DiguaTerra.getState().cloudTexels > 20000 && window.DiguaTerra.getState().surfacePixels > 50000 && window.DiguaTerra.getState().terrainNormalMap && window.DiguaTerra.getState().independentClouds && window.DiguaTerra.getState().cloudShadows && window.DiguaTerra.getState().atmosphericRim")
             canvas_size = js("(() => {const c=document.querySelector('#terraGlobeCanvas');return c.width>0&&c.height>0&&c.clientWidth>0&&c.clientHeight>0})()")
             return page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible() and ambient_ready and glass_material and terra_ready and canvas_size
-        check(group, "首屏提供一键复制、玻璃光场与可交互橙白连续表面星球", orange_planet_hero)
+        check(group, "首屏提供一键复制、玻璃光场与可交互分层暖色类地行星", orange_planet_hero)
         check(group, "三步接入桌面同排呈现", js("(() => {const r=[...document.querySelectorAll('.quick-launch__steps article')].map(e=>e.getBoundingClientRect().top);return new Set(r).size===1})()"))
         check(group, "AI 助手桌面双栏呈现", js("(() => {const a=document.querySelector('.ai-launch__intro').getBoundingClientRect(),b=document.querySelector('.ai-launch__console').getBoundingClientRect();return b.left>a.left})()"))
         check(group, "官方产品语境包含使命与四类产品", page.locator(".robotics-context > a").count() == 4 and page.locator(".robotics-context__mission").count() == 1)
@@ -330,7 +330,7 @@ def main() -> None:
         check(group, "单文件内所有官方 Logo 均已内嵌", js("[...document.querySelectorAll('.official-mark,.official-logo,.brand__official-logo')].every(img=>img.src.startsWith('data:image/'))"))
         check(group, "发布页无未内嵌的本地资源链接", js("document.querySelectorAll('img[src^=\"./assets\"],script[src^=\"./scripts\"],link[href^=\"./styles\"],link[href^=\"./tokens\"]').length === 0"))
         check(group, "首屏明确标记程序地形与非地图数据", "程序地形" in text(".hero__preview-caption") and "非地图数据" in text(".hero__preview-caption") and "不表示真实地理边界" in page.locator("#terraGlobeCanvas").get_attribute("aria-label"))
-        check(group, "星球使用连续程序纹理、不含地理数据或真实可用率", js("window.DiguaTerra.getState().renderer === 'continuous-surface' && window.DiguaTerra.getState().textureSamples >= 500000 && !document.querySelector('#terraGlobeCanvas').src") and "99.98% AVAILABILITY" not in text(".hero"))
+        check(group, "星球使用分层程序纹理、不含地理数据或真实可用率", js("window.DiguaTerra.getState().renderer === 'layered-webgl' && window.DiguaTerra.getState().textureSamples >= 500000 && window.DiguaTerra.getState().terrainNormalMap && window.DiguaTerra.getState().independentClouds && window.DiguaTerra.getState().atmosphericRim && !document.querySelector('#terraGlobeCanvas').src") and "99.98% AVAILABILITY" not in text(".hero"))
         def dark_logo_variants() -> bool:
             original = js("document.documentElement.getAttribute('data-theme')")
             if original != "dark":

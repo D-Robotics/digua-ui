@@ -1,4 +1,4 @@
-/* ---------- 首屏：无卡片边框的橙白陶瓷星球 ---------- */
+/* ---------- 首屏：无卡片边框的分层暖色类地行星 ---------- */
 .hero__preview--terra {
   min-width: 0;
   height: clamp(570px, 47vw, 660px);
@@ -50,8 +50,9 @@
 .hero__preview--terra .hero__preview-caption i { width: 4px; height: 4px; box-shadow: none; }
 .terra-globe.is-fallback {
   background:
-    radial-gradient(circle at 38% 32%, rgba(255,244,222,.88), transparent 28%),
-    radial-gradient(circle at 50% 48%, #ffe2b8 0 12%, #ffb47c 24%, #f47f42 38%, #cf4e26 47%, transparent 48%);
+    radial-gradient(ellipse at 50% 88%, rgba(103,48,27,.13), transparent 31%),
+    radial-gradient(circle at 37% 31%, rgba(255,239,211,.62), transparent 23%),
+    radial-gradient(circle at 34% 30%, #ecd0a6 0 7%, #d99b6b 17%, #bb6e4b 29%, #844735 40%, #5c352c 45%, transparent 46%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero__preview--terra.reveal.in .terra-globe { animation: dg-terra-enter 900ms var(--dg-ease-out) 80ms both; }
