@@ -87,11 +87,6 @@
     copyText('npm install digua-ui antd react react-dom', function () { showCopySuccess(installButton, '已复制安装命令', 1800); });
   });
 
-  var heroInstallButton = $('#heroInstallCopy');
-  if (heroInstallButton) heroInstallButton.addEventListener('click', function () {
-    copyText('npm install digua-ui antd react react-dom', function () { showCopySuccess(heroInstallButton, '已复制，粘贴到终端', 2200); });
-  });
-
   /* ---------- AI 任务预设：同一份指令可直接复制到编程工具 ---------- */
   var aiPrompt = $('#codeAi'), aiPresetTitle = $('#aiPresetTitle'), aiCopyStatus = $('#aiCopyStatus');
   if (aiPrompt) {
@@ -131,8 +126,6 @@
       var section = document.getElementById(id); if (section) sectionObserver.observe(section);
     });
   }
-
-  /* ---------- 首屏分层暖色类地行星由 globe.js 独立管理，不依赖实时数据 ---------- */
 
   /* ---------- 动态序曲：可操作的开关与部署状态机 ---------- */
   var microAutoScale = $('#microAutoScale');

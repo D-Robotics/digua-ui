@@ -78,33 +78,8 @@ button { font-family: inherit; }
 .section__title { font-size: var(--dg-text-3xl); font-weight: 800; letter-spacing: -0.02em; }
 .section__desc { color: var(--dg-color-muted); font-size: var(--dg-text-sm); margin-left: auto; max-width: 380px; text-align: right; }
 
-/* ---------- Hero ---------- */
-.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--dg-space-7); align-items: center; padding: var(--dg-space-8) 0 var(--dg-space-7); }
-.hero__eyebrow {
-  display: inline-flex; align-items: center; gap: var(--dg-space-2);
-  font-family: var(--dg-font-mono); font-size: var(--dg-text-xs); color: var(--dg-color-primary-active);
-  background: var(--dg-color-primary-bg); border: 1px solid var(--dg-color-primary-border);
-  padding: 4px 12px; border-radius: var(--dg-radius-full); margin-bottom: var(--dg-space-5);
-}
-.hero__title { font-size: clamp(38px, 4.6vw, 56px); font-weight: 900; line-height: 1.12; letter-spacing: -0.03em; }
-.hero__title .accent {
-  background: var(--dg-gradient-brand);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.hero__sub { margin-top: var(--dg-space-4); color: var(--dg-color-muted); font-size: var(--dg-text-lg); max-width: 420px; }
-.hero__actions { display: flex; gap: var(--dg-space-3); margin-top: var(--dg-space-6); }
-.hero__metrics { display: flex; gap: var(--dg-space-6); margin-top: var(--dg-space-7); }
-.hero__metric .num { font-family: var(--dg-font-mono); font-size: var(--dg-text-3xl); font-weight: 700; color: var(--dg-color-text-strong); }
-.hero__metric .num em { font-style: normal; color: var(--dg-color-primary); }
-.hero__metric .label { font-size: var(--dg-text-xs); color: var(--dg-color-muted); }
-
-/* Hero 右侧视觉由独立的抽象橙色星球承载。 */
-.hero__preview { position: relative; }
-.hero__preview::before {
-  content: ""; position: absolute; inset: 8% -4% -6% 8%;
-  background: var(--dg-gradient-brand); border-radius: var(--dg-radius-xl);
-  opacity: 0.16; filter: blur(2px);
-}
+/* ---------- Hero：具体全宽排版见 premium.css ---------- */
+.hero { position: relative; }
 
 /* ---------- 色板 ---------- */
 .palette { margin-bottom: var(--dg-space-6); }
@@ -293,7 +268,6 @@ button { font-family: inherit; }
   .page { padding: 0 var(--dg-space-4); }
   .topbar { padding: 0 var(--dg-space-4); gap: var(--dg-space-3); }
   .version-pill { display: none; }
-  .hero__metrics { flex-wrap: wrap; gap: var(--dg-space-5); }
   .swatches { grid-template-columns: repeat(5, 1fr); }
   .component-block__body { padding: var(--dg-space-4); }
 }

@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://digua-ai.d-robotics.cc/p/6prg4uhznd">
-    <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/hero.png" alt="Digua UI 暖色分层材质星球与品牌首屏" width="100%">
+    <img src="https://raw.githubusercontent.com/D-Robotics/digua-ui/main/assets/readme/hero.png" alt="Digua UI 全宽单行动态文字品牌首屏" width="100%">
   </a>
 
   <h1>Digua UI</h1>
@@ -24,7 +24,7 @@
   </p>
 </div>
 
-> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。首屏是一颗无卡片边框的暖色类地行星，原生 WebGL 分层呈现程序地形法线、海洋反射、独立云层、云影与薄大气光，支持拖拽和键盘操作；地形由程序生成，不使用地图数据。展示门户按“快速开始 → DEMO 巡览 → 组件目录”组织，包含 77 个目录条目和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
+> 苹果风精致极简、通透毛玻璃、连续可降级的交互，以及严格的 TypeScript、ESM/CJS、设计令牌与 antd 主题。首屏只保留全宽单行品牌主张，13 个字符错峰跳入并轻微回弹；暖黑文字与单一地瓜橙强调色构成视觉，减少动态偏好下直接呈现静态文字。展示门户按“快速开始 → DEMO 巡览 → 组件目录”组织，包含 77 个目录条目和 4 套业务模板；正式 npm API 以 `src/index.ts` 为准。
 
 ## 看见交互，而不是阅读组件清单
 
@@ -44,7 +44,7 @@ npm install digua-ui antd react react-dom
 无法访问 npm registry 时，完整工程 ZIP 也内置了可安装的 tarball。解压后在业务项目执行：
 
 ```bash
-npm install ./digua-ui/release/digua-ui-1.5.3.tgz antd react react-dom
+npm install ./digua-ui/release/digua-ui-1.5.4.tgz antd react react-dom
 ```
 
 源码与问题反馈：https://github.com/D-Robotics/digua-ui

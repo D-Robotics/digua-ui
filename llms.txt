@@ -4,12 +4,12 @@
 
 ## 使用边界
 
-- 正式 npm 包：digua-ui@1.5.3。
+- 正式 npm 包：digua-ui@1.5.4。
 - 运行环境：Node.js 18+、React 18/19、antd 5.10+/6；完整源码开发工具链使用 Node.js 20+。
 - 正式 API 仅以 src/index.ts、docs/components.md 和 docs/theming.md 为准。
 - 门户按“快速开始 → DEMO 巡览 → 组件目录”组织；77 个目录条目包含 12 组界面元素，另有 1 个条目承载六组状态微动效，不等于 77 个独立 npm 组件。
 - 复杂表格、日期、上传、弹窗等能力优先复用 antd，不重复安装重叠依赖。
-- 门户首屏为无卡片边框的暖色类地行星，原生 WebGL 分层呈现程序地形法线、海洋反射、独立云层、云影与薄大气光；不使用地图数据，不表示真实地理边界或地点。
+- 门户首屏只保留全宽单行品牌主张，以流式字号、暖黑文字和单一品牌橙构成；13 个字符错峰跳入并轻微回弹，减少动态偏好下直接显示静态文字。
 - 模板中的指标均为演示数据，不是真实集群数据。
 - 品牌内容官方来源：https://d-robotics.cc/aboutDg 与 https://d-robotics.cc/rdk。
 
@@ -28,7 +28,7 @@ export default function App() {
 }
 ```
 
-隔离网络可安装完整工程 ZIP 内的 `release/digua-ui-1.5.3.tgz`。
+隔离网络可安装完整工程 ZIP 内的 `release/digua-ui-1.5.4.tgz`。
 
 ## 稳定 API 分组
 

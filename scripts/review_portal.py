@@ -75,7 +75,7 @@ def main() -> None:
             return embedded and transparent_css
         check(group, "黑白 Logo 均为透明 PNG 且无白色底色", transparent_logo_assets)
         check(group, "首屏标题直接连接组件与完整作品", "一套组件" in text("#heroTitle") and "从安装到完整作品" in text("#heroTitle") and not text("#heroTitle").rstrip().endswith("。"))
-        check(group, "首屏副文案优先说明安装、组件与四套模板", "复制一条命令开始使用" in text(".hero__sub") and "可交互组件" in text(".hero__sub") and "四套完整业务模板" in text(".hero__sub"))
+        check(group, "首屏只有单行品牌主张且不含附属内容", page.locator(".hero > h1").count() == 1 and page.locator(".hero > *").count() == 1 and page.locator(".hero__sub, .hero__actions, .hero__metrics, .hero__preview, .hero__scroll").count() == 0)
         check(group, "品牌使命与官网一致", "加速机器智能进化" in text(".robotics-context__mission") and "促进人机和谐伴生" in text(".robotics-context__mission"))
         check(group, "产品语境覆盖芯片、套件与软件", all(term in text(".robotics-context") for term in ("旭日", "RDK®开发者套件", "RDK OS", "NodeHub", "RDK Studio")))
         check(group, "品牌信息链接到官方关于页", page.locator('a[href="https://d-robotics.cc/aboutDg"]').count() == 1)
@@ -178,13 +178,11 @@ def main() -> None:
             page.evaluate("window.scrollTo(0,0)")
             page.locator("#installCopy").click()
             page.wait_for_function("document.querySelector('#installCopy').textContent.includes('已复制')")
-            page.locator("#heroInstallCopy").click()
-            page.wait_for_function("document.querySelector('#heroInstallCopy').textContent.includes('已复制')")
-            install_ok = page.locator("#installCopy.is-copied use[href='#i-check']").count() == 1 and page.locator("#heroInstallCopy.is-copied use[href='#i-check']").count() == 1
+            install_ok = page.locator("#installCopy.is-copied use[href='#i-check']").count() == 1
             page.locator("#copyAiPrimary").click()
             page.wait_for_function("document.querySelector('#aiCopyStatus').textContent.includes('已复制')")
             return install_ok and "已复制" in text("#aiCopyStatus")
-        check(group, "顶部、首屏与 AI 指令复制均有成功反馈", copy_feedbacks)
+        check(group, "顶部安装与 AI 指令复制均有成功反馈", copy_feedbacks)
 
         # 51—60 DEMO 巡览与业务模板交互
         group = "DEMO 巡览"
@@ -237,14 +235,14 @@ def main() -> None:
         page.evaluate("window.scrollTo(0,0)")
         check(group, "1440px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
         check(group, "顶栏 Logo 完整位于视口内", js("(() => {const r=document.querySelector('.topbar .brand').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})()"))
-        check(group, "首屏桌面双栏且宣言两行均无孤字", js("(() => {const a=document.querySelector('.hero__copy').getBoundingClientRect(),b=document.querySelector('.hero__preview').getBoundingClientRect(),first=[...document.querySelectorAll('#heroTitle > .char')],accent=[...document.querySelectorAll('#heroTitle .accent-char')];return b.left>a.left&&Math.abs(a.top-b.top)<160&&new Set(first.map(e=>Math.round(e.getBoundingClientRect().top))).size===1&&new Set(accent.map(e=>Math.round(e.getBoundingClientRect().top))).size===1})()"))
-        def orange_planet_hero() -> bool:
+        check(group, "首屏桌面全宽单行且字符处于同一基线", js("(() => {const hero=document.querySelector('.hero').getBoundingClientRect(),title=document.querySelector('#heroTitle').getBoundingClientRect(),chars=[...document.querySelectorAll('#heroTitle .char')];return Math.abs(title.width-hero.width)<1&&parseFloat(getComputedStyle(document.querySelector('#heroTitle')).fontSize)>=80&&new Set(chars.map(e=>Math.round(e.getBoundingClientRect().top))).size===1&&title.left>=0&&title.right<=innerWidth+1})()"))
+        def kinetic_hero() -> bool:
             ambient_ready = page.locator(".ambient-scene__orb").count() == 2 and page.locator(".ambient-scene__pointer").count() == 1
             glass_material = js("getComputedStyle(document.querySelector('.topbar')).backdropFilter.includes('blur')")
-            terra_ready = js("document.querySelector('#terraGlobeCanvas').dataset.ready === 'true' && window.DiguaTerra.getState().renderer === 'layered-webgl' && window.DiguaTerra.getState().textureSamples >= 500000 && window.DiguaTerra.getState().landTexels > 100000 && window.DiguaTerra.getState().cloudTexels > 20000 && window.DiguaTerra.getState().surfacePixels > 50000 && window.DiguaTerra.getState().terrainNormalMap && window.DiguaTerra.getState().independentClouds && window.DiguaTerra.getState().cloudShadows && window.DiguaTerra.getState().atmosphericRim")
-            canvas_size = js("(() => {const c=document.querySelector('#terraGlobeCanvas');return c.width>0&&c.height>0&&c.clientWidth>0&&c.clientHeight>0})()")
-            return page.locator("#heroInstallCopy").is_visible() and page.locator('.hero__scroll[href="#start"]').is_visible() and ambient_ready and glass_material and terra_ready and canvas_size
-        check(group, "首屏提供一键复制、玻璃光场与可交互分层暖色类地行星", orange_planet_hero)
+            only_text = page.locator(".hero > h1").count() == 1 and page.locator(".hero > *").count() == 1
+            no_planet = page.locator(".hero canvas, .terra-globe, .hero__preview").count() == 0 and js("typeof window.DiguaTerra === 'undefined'")
+            return only_text and no_planet and ambient_ready and glass_material
+        check(group, "首屏保留整站玻璃光场且无任何星球或右侧占位", kinetic_hero)
         check(group, "三步接入桌面同排呈现", js("(() => {const r=[...document.querySelectorAll('.quick-launch__steps article')].map(e=>e.getBoundingClientRect().top);return new Set(r).size===1})()"))
         check(group, "AI 助手桌面双栏呈现", js("(() => {const a=document.querySelector('.ai-launch__intro').getBoundingClientRect(),b=document.querySelector('.ai-launch__console').getBoundingClientRect();return b.left>a.left})()"))
         check(group, "官方产品语境包含使命与四类产品", page.locator(".robotics-context > a").count() == 4 and page.locator(".robotics-context__mission").count() == 1)
@@ -256,10 +254,10 @@ def main() -> None:
         group = "响应式布局"
         page.set_viewport_size({"width": 768, "height": 900})
         check(group, "768px 页面无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1"))
-        check(group, "768px 首屏改为单栏", js("document.querySelector('.hero__copy').getBoundingClientRect().bottom < document.querySelector('.hero__preview').getBoundingClientRect().top"))
+        check(group, "768px 首屏标题保持全宽单行", js("(() => {const title=document.querySelector('#heroTitle'),chars=[...title.querySelectorAll('.char')],r=title.getBoundingClientRect();return new Set(chars.map(e=>Math.round(e.getBoundingClientRect().top))).size===1&&r.left>=0&&r.right<=innerWidth+1&&title.scrollWidth<=title.clientWidth+1})()"))
         check(group, "768px AI 助手改为单栏", js("document.querySelector('.ai-launch__intro').getBoundingClientRect().bottom <= document.querySelector('.ai-launch__console').getBoundingClientRect().top + 1"))
         page.set_viewport_size({"width": 390, "height": 844})
-        check(group, "390px 页面、顶栏与品牌 2×2 布局无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('.topbar__right').getBoundingClientRect().right<=innerWidth && getComputedStyle(document.querySelector('.robotics-context')).gridTemplateColumns.split(' ').length===2 && Math.abs(document.querySelector('.robotics-context__mission').getBoundingClientRect().width-document.querySelector('.robotics-context').getBoundingClientRect().width)<=2.1 && new Set([...document.querySelectorAll('#heroTitle .accent-char')].map(e=>Math.round(e.getBoundingClientRect().top))).size === 1"))
+        check(group, "390px 页面、顶栏、单行首屏与品牌 2×2 布局无横向溢出", js("document.documentElement.scrollWidth <= innerWidth + 1 && document.querySelector('.topbar__right').getBoundingClientRect().right<=innerWidth && getComputedStyle(document.querySelector('.robotics-context')).gridTemplateColumns.split(' ').length===2 && Math.abs(document.querySelector('.robotics-context__mission').getBoundingClientRect().width-document.querySelector('.robotics-context').getBoundingClientRect().width)<=2.1 && new Set([...document.querySelectorAll('#heroTitle .char')].map(e=>Math.round(e.getBoundingClientRect().top))).size === 1 && document.querySelector('#heroTitle').scrollWidth<=document.querySelector('#heroTitle').clientWidth+1"))
         def mobile_catalog_controls() -> bool:
             toggle = page.locator("#catalogMobileToggle")
             default_closed = page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
@@ -269,7 +267,7 @@ def main() -> None:
             return default_closed and opened and page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
         check(group, "390px 目录默认收起，展开后可从可见按钮关闭", mobile_catalog_controls)
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
-        check(group, "移动端首屏主按钮与星球暂停按钮至少 44px 高", page.locator(".hero__actions .dg-btn--lg").evaluate("el => el.getBoundingClientRect().height >= 44") and page.locator("#terraGlobeToggle").evaluate("el => el.getBoundingClientRect().height >= 44"))
+        check(group, "移动端首屏仅含可见单行文字且保留充足留白", js("(() => {const hero=document.querySelector('.hero'),title=document.querySelector('#heroTitle'),r=title.getBoundingClientRect();return hero.children.length===1&&parseFloat(getComputedStyle(title).fontSize)>=18&&r.left>=0&&r.right<=innerWidth+1&&hero.getBoundingClientRect().height>r.height*4})()"))
         check(group, "移动端 AI 预设按钮易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40"))
         check(group, "移动端代码与指令不撑破页面", js("[...document.querySelectorAll('#start pre,#start code')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
         check(group, "移动端页尾改为单列", js("getComputedStyle(document.querySelector('.footer')).gridTemplateColumns.split(' ').length === 1"))
@@ -302,44 +300,44 @@ def main() -> None:
         def reduced_motion_hero() -> bool:
             page.evaluate("window.scrollTo(0,0)")
             page.wait_for_timeout(250)
-            terra_initial = js("window.DiguaTerra.getState()")
-            page.wait_for_timeout(300)
-            terra_stable = js("window.DiguaTerra.getState()")
-            terra_static = terra_initial["paused"] and terra_stable["paused"] and terra_stable["rotation"] == terra_initial["rotation"] and terra_stable["frames"] == terra_initial["frames"]
-            page.locator("#terraGlobeCanvas").focus()
-            page.keyboard.press("ArrowRight")
-            terra_manual = js("window.DiguaTerra.getState().rotation") != terra_initial["rotation"]
             page.evaluate("window.DiguaCatalog.select('micro-status',{scroll:false,share:false,focusDetail:false})")
             selectors = (
-                ".dg-split .char", ".terra-globe", ".hero__scroll-track i",
-                ".ambient-scene__orb--orange", ".ambient-scene__orb--neutral", ".ambient-scene__pointer",
+                ".dg-split .char", ".ambient-scene__orb--orange", ".ambient-scene__orb--neutral", ".ambient-scene__pointer",
                 ".micro-pulse > i", ".micro-wave > i", ".micro-progress__value",
             )
             animations_off = js("selectors => selectors.every(selector => getComputedStyle(document.querySelector(selector)).animationName === 'none')", list(selectors))
+            hero_static = js("""[...document.querySelectorAll('#heroTitle .char')].every(el => {
+                const style = getComputedStyle(el);
+                return style.animationName === 'none' && style.opacity === '1' && (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)');
+            })""")
             content_visible = js("""[...document.querySelectorAll('.quick-launch__steps article,.ai-launch__intro,.ai-launch__console')].every(el => {
                 const style = getComputedStyle(el);
                 return style.opacity === '1' && (style.transform === 'none' || style.transform === 'matrix(1, 0, 0, 1, 0, 0)');
             })""")
             ambient_static = js("getComputedStyle(document.querySelector('.ambient-scene__orb--orange')).translate === 'none' && getComputedStyle(document.querySelector('.ambient-scene__orb--neutral')).translate === 'none'")
-            return animations_off and terra_static and terra_manual and content_visible and ambient_static
-        check(group, "减少动态偏好下首屏、星球与滚动动效全部降级且保留手动旋转", reduced_motion_hero)
+            no_planet = page.locator(".hero canvas, .terra-globe").count() == 0 and js("typeof window.DiguaTerra === 'undefined'")
+            return animations_off and hero_static and no_planet and content_visible and ambient_static
+        check(group, "减少动态偏好下首屏字符直接稳定显示且全站动效降级", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规
         group = "发布与合规"
         check(group, "完整工程 ZIP 已内嵌且非占位符", js("document.querySelector('#diguaPackage').textContent.length > 1000 && !document.querySelector('#diguaPackage').textContent.includes('__DIGUA_PACKAGE_BASE64__')"))
         check(group, "单文件内所有官方 Logo 均已内嵌", js("[...document.querySelectorAll('.official-mark,.official-logo,.brand__official-logo')].every(img=>img.src.startsWith('data:image/'))"))
         check(group, "发布页无未内嵌的本地资源链接", js("document.querySelectorAll('img[src^=\"./assets\"],script[src^=\"./scripts\"],link[href^=\"./styles\"],link[href^=\"./tokens\"]').length === 0"))
-        check(group, "首屏明确标记程序地形与非地图数据", "程序地形" in text(".hero__preview-caption") and "非地图数据" in text(".hero__preview-caption") and "不表示真实地理边界" in page.locator("#terraGlobeCanvas").get_attribute("aria-label"))
-        check(group, "星球使用分层程序纹理、不含地理数据或真实可用率", js("window.DiguaTerra.getState().renderer === 'layered-webgl' && window.DiguaTerra.getState().textureSamples >= 500000 && window.DiguaTerra.getState().terrainNormalMap && window.DiguaTerra.getState().independentClouds && window.DiguaTerra.getState().atmosphericRim && !document.querySelector('#terraGlobeCanvas').src") and "99.98% AVAILABILITY" not in text(".hero"))
+        check(group, "首屏不含图形、地理数据或虚构可用率", page.locator(".hero canvas, .hero img, .hero svg").count() == 0 and "99.98% AVAILABILITY" not in text(".hero"))
+        check(group, "源码、构建清单与 AI 清单均无星球运行时代码", not (ROOT / "scripts/globe.js").exists() and not (ROOT / "styles/globe.css").exists() and "globe.js" not in (ROOT / "index.html").read_text(encoding="utf-8") and json.loads((ROOT / "ai-manifest.json").read_text(encoding="utf-8"))["portalHero"]["type"] == "kinetic-typography")
         def dark_logo_variants() -> bool:
             original = js("document.documentElement.getAttribute('data-theme')")
+            initial_title_color = js("getComputedStyle(document.querySelector('#heroTitle')).color")
             if original != "dark":
                 page.locator("#themeToggle").click()
                 page.wait_for_function("document.documentElement.getAttribute('data-theme') === 'dark'")
             topbar_light_hidden = not page.locator(".topbar .logo-variant--light").is_visible()
             topbar_white_visible = page.locator(".topbar .logo-variant--dark").is_visible()
-            terra_surface = page.locator("#terraGlobe").evaluate("el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).borderTopWidth === '0px'")
-            fixed_dark_surface = terra_surface
+            dark_title_color = js("getComputedStyle(document.querySelector('#heroTitle')).color")
+            title_visible = js("[...document.querySelectorAll('#heroTitle .char')].every(el=>getComputedStyle(el).opacity==='1') && getComputedStyle(document.querySelector('#heroTitle .accent-char')).color !== getComputedStyle(document.querySelector('#heroTitle')).color")
+            hero_surface = page.locator(".hero").evaluate("el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).borderTopWidth === '0px'")
+            color_changed = original == "dark" or initial_title_color != dark_title_color
             neutral_white = Image.open(ROOT / "assets" / "d-robotics-official-transparent-white.png").convert("RGBA")
             rgba = neutral_white.tobytes()
             neutral_pixels = [rgba[offset:offset + 3] for offset in range(0, len(rgba), 4) if rgba[offset + 3] > 200 and max(rgba[offset:offset + 3]) - min(rgba[offset:offset + 3]) < 12]
@@ -347,8 +345,8 @@ def main() -> None:
             if original != "dark":
                 page.locator("#themeToggle").click()
                 page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=original)
-            return topbar_light_hidden and topbar_white_visible and fixed_dark_surface and white_ink
-        check(group, "深色主题切换白色透明字标且星球画布保持无边框透明背景", dark_logo_variants)
+            return topbar_light_hidden and topbar_white_visible and title_visible and hero_surface and color_changed and white_ink
+        check(group, "深色主题切换白色透明字标且单行标题保持清晰可见", dark_logo_variants)
         check(group, "声明禁止未经授权修改与再分发", "不得修改、再分发" in text(".footer__legal"))
         check(group, "明确 MIT 不覆盖品牌资产", "品牌资产保留全部权利" in text(".footer__legal"))
         def machine_files() -> bool:

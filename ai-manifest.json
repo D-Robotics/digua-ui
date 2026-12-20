@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台和模型产品平台的企业级 React 组件库。",
   "packageManager": "npm",
@@ -37,14 +37,14 @@
     "AI-assisted integration",
     "keyboard and screen-reader semantics",
     "reduced-motion support",
-    "procedural layered WebGL planet without geographic data"
+    "full-width single-line kinetic typography"
   ],
   "portalHero": {
-    "type": "native-webgl",
-    "visual": "borderless warm terrestrial planet with procedural relief normals, ocean-only specular, independent clouds, cloud shadows and a thin atmospheric rim",
-    "geographicData": false,
+    "type": "kinetic-typography",
+    "visual": "full-width single-line Chinese brand statement in warm black with a restrained orange accent",
+    "layout": "one h1 only; no visual asset, supporting copy, button, metric or two-column placeholder",
     "externalRuntimeDependencies": false,
-    "interactions": ["auto-rotate", "drag", "keyboard", "pause", "reduced-motion"]
+    "interactions": ["staggered character entrance", "subtle rebound", "reduced-motion static fallback"]
   },
   "portalExamples": 77,
   "catalogGroups": 8,
