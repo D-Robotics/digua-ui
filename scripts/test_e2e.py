@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import tarfile
@@ -17,7 +18,7 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.8.0"
+VERSION = "1.8.1"
 CATALOG_ITEMS = 107
 KINETIC_ITEMS = 30
 results: list[tuple[str, bool, str]] = []
@@ -112,14 +113,17 @@ def main() -> None:
 
         def music_test() -> None:
             music_requests: list[str] = []
+
             def serve_music(route) -> None:
                 music_requests.append(route.request.url)
                 route.fulfill(
                     status=200,
-                    content_type="text/html",
-                    body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'></head><body>知我 - 国风堂/哦漏<button>播放</button></body></html>",
+                    content_type="text/html; charset=utf-8",
+                    body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'></head><body>知我 - 国风堂/哦漏<video controls aria-label='知我播放器'></video></body></html>",
                 )
-            page.route("https://music.163.com/outchain/player**", serve_music)
+
+            music_pattern = "https://player.bilibili.com/player.html**"
+            page.route(music_pattern, serve_music)
             dock = page.locator("#musicDock")
             toggle = page.locator("#musicToggle")
             panel = page.locator("#musicPanel")
@@ -130,9 +134,10 @@ def main() -> None:
             toggle.click()
             page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
             assert panel.is_visible() and toggle.get_attribute("aria-expanded") == "true"
-            assert len(music_requests) == 1 and "id=1394167216" in music_requests[0] and "auto=0" in music_requests[0]
+            assert len(music_requests) == 1 and "bvid=BV1T5MXzAEkr" in music_requests[0] and "autoplay=1" in music_requests[0]
             assert "知我" in page.frame_locator("#musicFrame").locator("body").inner_text()
-            assert "播放器已就绪" in page.locator("#musicStatus").inner_text()
+            assert "播放器已加载" in page.locator("#musicStatus").inner_text()
+            assert "正在尝试播放" in page.locator("#musicStatus").inner_text()
             assert page.evaluate("document.activeElement.id") == "musicClose"
             page.keyboard.press("Escape")
             assert panel.is_hidden() and frame.get_attribute("src") is None
@@ -152,13 +157,16 @@ def main() -> None:
             page.wait_for_timeout(400)
             mobile = page.evaluate("""() => {
                 const panel = document.querySelector('#musicPanel').getBoundingClientRect();
+                const body = document.querySelector('.music-panel__body').getBoundingClientRect();
                 const toggle = document.querySelector('#musicToggle').getBoundingClientRect();
                 const close = document.querySelector('#musicClose').getBoundingClientRect();
                 return {left: panel.left, right: panel.right, viewport: innerWidth,
+                    playerRatio: body.width / body.height,
                     toggleSize: [toggle.width, toggle.height], closeSize: [close.width, close.height],
                     copyHidden: getComputedStyle(document.querySelector('.music-toggle__copy')).display === 'none'};
             }""")
             assert mobile["left"] >= 0 and mobile["right"] <= mobile["viewport"], mobile
+            assert abs(mobile["playerRatio"] - 16 / 9) < 0.02, mobile
             assert min(mobile["toggleSize"] + mobile["closeSize"]) >= 44 and mobile["copyHidden"], mobile
             page.locator("#musicDock").screenshot(path=str(ARTIFACTS / "qa-music-mobile.png"))
             page.locator("#musicClose").click()
@@ -168,8 +176,79 @@ def main() -> None:
             page.wait_for_timeout(400)
             page.locator("#musicDock").screenshot(path=str(ARTIFACTS / "qa-music-desktop.png"))
             page.locator("#musicClose").click()
-            page.unroute("https://music.163.com/outchain/player**", serve_music)
+            page.unroute(music_pattern, serve_music)
         run("《知我》背景音乐：按需加载 / 关闭停止 / 重试 / 键盘 / 移动触控", music_test)
+
+        def live_music_test() -> None:
+            """真实媒体验收：iframe 加载不算通过，必须有非静音播放进度与媒体请求。"""
+            media_requests: list[str] = []
+
+            def capture_media_request(request) -> None:
+                url = request.url
+                if request.resource_type == "media" or ".m4s" in url or "bilivideo." in url:
+                    media_requests.append(url)
+
+            page.on("request", capture_media_request)
+            toggle = page.locator("#musicToggle")
+            panel = page.locator("#musicPanel")
+            frame = page.locator("#musicFrame")
+            report = {"url": BASE_URL, "videoId": "BV1T5MXzAEkr", "passed": False}
+            try:
+                assert panel.is_hidden() and frame.get_attribute("src") is None
+                toggle.click()
+                page.wait_for_function(
+                    "document.querySelector('#musicDock').dataset.state === 'ready'",
+                    timeout=45000,
+                )
+                player_frame = next(
+                    (item for item in page.frames if "player.bilibili.com/player.html" in item.url),
+                    None,
+                )
+                assert player_frame is not None, "未找到哔哩哔哩真实播放器 Frame"
+                player_frame.wait_for_selector("video", timeout=60000)
+                player_frame.wait_for_function(
+                    "document.querySelector('video')?.currentTime > 2",
+                    timeout=90000,
+                )
+                state = player_frame.locator("video").evaluate(
+                    """v => ({currentTime:v.currentTime, paused:v.paused,
+                    muted:v.muted, readyState:v.readyState, duration:v.duration,
+                    currentSrc:v.currentSrc})"""
+                )
+                assert state["currentTime"] > 2, state
+                assert not state["paused"], state
+                assert not state["muted"], state
+                assert state["readyState"] >= 3, state
+                assert state["duration"] > 0 and state["currentSrc"], state
+                first_time = state["currentTime"]
+                page.wait_for_timeout(1200)
+                second_time = player_frame.locator("video").evaluate("v => v.currentTime")
+                assert second_time > first_time, (first_time, second_time)
+                assert media_requests, "未观察到真实媒体流请求"
+                report.update({
+                    "initialState": state,
+                    "currentTimeAfter1200ms": second_time,
+                    "mediaRequestCount": len(media_requests),
+                    "mediaRequestSamples": [url.split("?", 1)[0] for url in media_requests[:6]],
+                })
+                page.locator("#musicClose").click()
+                assert panel.is_hidden() and frame.get_attribute("src") is None
+                report["closedAndUnloaded"] = True
+                report["passed"] = True
+            except Exception as exc:
+                report["error"] = str(exc)
+                raise
+            finally:
+                if panel.is_visible():
+                    page.locator("#musicClose").click()
+                page.remove_listener("request", capture_media_request)
+                (ARTIFACTS / "music-live.json").write_text(
+                    json.dumps(report, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+
+        if os.environ.get("DIGUA_LIVE_MUSIC") == "1":
+            run("真实媒体：非静音播放进度持续增长 / 媒体流请求 / 关闭卸载", live_music_test)
 
         def catalog_test() -> None:
             assert page.locator("section[data-cat]").count() == 9
@@ -1463,11 +1542,14 @@ def main() -> None:
         run("reduced-motion 与 forced-colors 降级（含 30 个新增组件、作品切换、首屏与液态透镜）", reduced_motion_test)
 
         run("无未捕获 JavaScript 异常", lambda: not page_errors or (_ for _ in ()).throw(AssertionError("; ".join(page_errors[:3]))))
-        # 外部字体/CDN 网络错误单独列出，不与代码异常混淆。
-        relevant_console = [x for x in console_errors if "Failed to load resource" not in x]
+        # 外部字体/CDN 网络错误与哔哩哔哩自身命名空间日志单独列出，不掩盖门户代码异常。
+        relevant_console = [
+            x for x in console_errors
+            if "Failed to load resource" not in x and not x.startswith("@bilibili/")
+        ]
         run("无应用控制台错误", lambda: not relevant_console or (_ for _ in ()).throw(AssertionError("; ".join(relevant_console[:3]))))
         if console_errors:
-            record("外部资源控制台信息", True, f"{len(console_errors)} 条资源加载信息已隔离")
+            record("外部资源控制台信息", True, f"{len(console_errors)} 条第三方或资源加载信息已隔离")
         browser.close()
 
     failed = [x for x in results if not x[1]]

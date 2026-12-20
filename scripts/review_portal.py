@@ -29,10 +29,10 @@ def main() -> None:
         )
         page = context.new_page()
         page.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
-        page.route("https://music.163.com/outchain/player**", lambda route: route.fulfill(
+        page.route("https://player.bilibili.com/player.html**", lambda route: route.fulfill(
             status=200,
-            content_type="text/html",
-            body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><title>知我</title></head><body>知我 - 国风堂/哦漏<button>播放</button></body></html>",
+            content_type="text/html; charset=utf-8",
+            body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><title>知我</title></head><body>知我 - 国风堂/哦漏<video controls aria-label='知我播放器'></video></body></html>",
         ))
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(700)
@@ -443,7 +443,7 @@ def main() -> None:
                            and page.locator("#musicToggle").get_attribute("aria-expanded") == "false"
                            and page.locator("#musicFrame").get_attribute("src") is None
                            and js("document.activeElement.id === 'musicToggle'")
-                           and "1394167216" in page.locator(".music-panel__source").get_attribute("href"))
+                           and "BV1T5MXzAEkr" in page.locator(".music-panel__source").get_attribute("href"))
             return focus_restored and tabs_valid and music_valid
         check(group, "搜索 Escape 恢复焦点、模板语义与音乐控制可访问性", search_escape_focus)
         def reduced_motion_hero() -> bool:
@@ -512,10 +512,13 @@ def main() -> None:
                     and manifest["showcase"]["automaticTour"] is False and manifest["showcase"]["templateTabs"] == 5
                     and manifest["liquidSelection"]["sharedLenses"] == 2
                     and manifest["liquidSelection"]["runtimeDependencies"] == []
-                    and manifest["backgroundMusic"]["songId"] == "1394167216"
+                    and manifest["backgroundMusic"]["videoId"] == "BV1T5MXzAEkr"
                     and manifest["backgroundMusic"]["autoPlay"] is False
+                    and manifest["backgroundMusic"]["playAfterExplicitActivation"] is True
                     and manifest["backgroundMusic"]["audioHostedByPortal"] is False
-                    and manifest["verification"]["browserChecks"] == 49
+                    and manifest["verification"]["browserChecks"] == 50
+                    and manifest["verification"]["deterministicBrowserChecks"] == 49
+                    and manifest["verification"]["liveMediaChecks"] == 1
                     and "DiguaProvider" in llms and "107 个目录条目" in llms and "112 个可检索示例" in llms
                     and "液态玻璃" in llms and "不连接任何金融服务" in llms and "不托管音频" in llms and "品牌与知识产权" in llms)
         check(group, "AI 清单与上下文文件真实有效", machine_files)

@@ -34,7 +34,7 @@
     window.clearTimeout(loadTimer);
     errorBox.hidden = false;
     setState("error", "加载失败，可重试");
-    status.textContent = "《知我》官方播放器暂未加载完成，可以重试或打开网易云音乐歌曲页。";
+    status.textContent = "《知我》公开嵌入播放器暂未加载完成，可以重试或打开哔哩哔哩视频页。";
   }
 
   function loadPlayer() {
@@ -42,7 +42,7 @@
     isLoaded = false;
     errorBox.hidden = true;
     setState("loading", "正在加载");
-    status.textContent = "正在加载《知我》官方播放器。";
+    status.textContent = "正在加载《知我》公开嵌入播放器，并在加载后尝试播放。";
     frame.src = sourceUrl;
     loadTimer = window.setTimeout(showError, 15000);
   }
@@ -78,7 +78,8 @@
     isLoaded = true;
     errorBox.hidden = true;
     setState("ready", "播放器已打开");
-    status.textContent = "《知我》官方播放器已就绪，请点击播放器内的播放按钮开始音乐。";
+    // load 只代表跨域文档已加载，不代表音频流已开始；真实播放由独立媒体验收覆盖。
+    status.textContent = "《知我》公开嵌入播放器已加载，正在尝试播放；也可使用播放器控制条。";
   });
   frame.addEventListener("error", () => {
     isLoaded = false;

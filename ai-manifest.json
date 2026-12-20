@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台、模型产品平台和玻璃资产平台的企业级 React 组件库。",
   "packageManager": "npm",
@@ -44,7 +44,7 @@
     "manual five-template showcase with keyboard navigation",
     "interactive glassmorphism platform and instruments",
     "shared liquid-glass selection with SVG refraction and accessible fallbacks",
-    "opt-in background music with official NetEase Cloud Music embed and stop-on-close"
+    "opt-in background music with Bilibili public embed, playback after explicit activation and stop-on-close"
   ],
   "portalHero": {
     "type": "kinetic-typography",
@@ -86,12 +86,14 @@
   "backgroundMusic": {
     "title": "知我",
     "artists": ["国风堂", "哦漏"],
-    "provider": "网易云音乐",
-    "songId": "1394167216",
+    "provider": "哔哩哔哩公开嵌入视频",
+    "videoId": "BV1T5MXzAEkr",
+    "uploader": "禅贝斯-东旭",
     "loadStrategy": "only after explicit user activation",
     "autoPlay": false,
+    "playAfterExplicitActivation": true,
     "closeBehavior": "remove iframe src to stop playback",
-    "fallback": "https://music.163.com/song?id=1394167216",
+    "fallback": "https://www.bilibili.com/video/BV1T5MXzAEkr/",
     "audioHostedByPortal": false,
     "coveredByCodeMitLicense": false,
     "externalEmbed": true,
@@ -107,7 +109,16 @@
   "glassDemoDataOnly": true,
   "verification": {
     "componentAndAxeTests": 33,
-    "browserChecks": 49,
+    "browserChecks": 50,
+    "deterministicBrowserChecks": 49,
+    "liveMediaChecks": 1,
+    "liveMediaAssertions": [
+      "currentTime greater than 2 seconds and still increasing",
+      "not paused and not muted",
+      "readyState at least 3 with duration and currentSrc",
+      "real media stream request observed",
+      "iframe src removed on close"
+    ],
     "fullPageReviewChecks": 100,
     "compatibilityDependencyCombinations": 4,
     "compatibilityNodeVersions": [18, 20, 22]
