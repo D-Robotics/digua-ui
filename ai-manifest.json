@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台、模型产品平台和玻璃资产平台的企业级 React 组件库。",
   "packageManager": "npm",
@@ -39,7 +39,11 @@
     "reduced-motion support",
     "reduced-transparency support",
     "full-width single-line kinetic typography",
-    "interactive glassmorphism platform and instruments"
+    "107 interactive portal catalog entries",
+    "30 original kinetic micro-interactions",
+    "manual five-template showcase with keyboard navigation",
+    "interactive glassmorphism platform and instruments",
+    "shared liquid-glass selection with SVG refraction and accessible fallbacks"
   ],
   "portalHero": {
     "type": "kinetic-typography",
@@ -48,8 +52,17 @@
     "externalRuntimeDependencies": false,
     "interactions": ["staggered character entrance", "subtle rebound", "reduced-motion static fallback"]
   },
-  "portalExamples": 77,
+  "portalExamples": 107,
+  "searchableExamples": 112,
+  "kineticComponents": 30,
   "catalogGroups": 8,
+  "showcase": {
+    "automaticTour": false,
+    "templateTabs": 5,
+    "keyboard": ["ArrowLeft", "ArrowRight", "Home", "End"],
+    "controls": ["template tabs", "desktop/mobile viewport", "fullscreen"],
+    "removedControls": ["autoplay", "previous/next tour", "component backlinks"]
+  },
   "interfaceElements": 12,
   "microStatusTiles": 6,
   "businessTemplates": [
@@ -61,6 +74,14 @@
   ],
   "glassPlatformModules": 11,
   "glassEffectWidgets": 4,
+  "liquidSelection": {
+    "sharedLenses": 2,
+    "targets": ["component catalog current item", "showcase template tabs"],
+    "refraction": "SVG feTurbulence, feGaussianBlur and feDisplacementMap with backdrop-filter fallback",
+    "motion": "460ms shared geometry transition with 150ms directional deformation",
+    "accessibility": ["aria-hidden decorative lens", "pointer-events none", "reduced-motion", "reduced-transparency", "forced-colors"],
+    "runtimeDependencies": []
+  },
   "glassDemoTheme": {
     "mode": "light/dark semantic themes",
     "accent": "Digua orange via --dg-color-primary",
@@ -71,7 +92,7 @@
   "glassDemoDataOnly": true,
   "verification": {
     "componentAndAxeTests": 33,
-    "browserChecks": 45,
+    "browserChecks": 48,
     "fullPageReviewChecks": 100,
     "compatibilityDependencyCombinations": 4,
     "compatibilityNodeVersions": [18, 20, 22]

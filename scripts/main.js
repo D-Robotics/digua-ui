@@ -331,7 +331,7 @@
         for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         var url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
         var link = document.createElement('a');
-        link.href = url; link.download = 'digua-ui-v1.1.2.zip';
+        link.href = url; link.download = 'digua-ui-v1.7.0.zip';
         document.body.appendChild(link); link.click(); link.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
         $('#packageStatus').textContent = '完整工程 ZIP 已开始下载。';
@@ -586,7 +586,7 @@
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#loginMail').value) || !$('#loginPwd').value) { toast('error', '请填写合法邮箱与密码。'); return; }
     var btn = $('#loginSubmit'); btn.disabled = true; btn.innerHTML = '<span class="dg-spin"></span>安全登录中…';
-    setTimeout(function () { btn.disabled = false; btn.textContent = '进入控制台'; toast('success', '登录演示完成，未发送真实账号信息。'); }, 1100);
+    setTimeout(function () { btn.disabled = false; btn.textContent = '进入控制台'; toast('success', '登录示例完成，未发送真实账号信息。'); }, 1100);
   });
 
   /* ---------- 空间交互与毛玻璃：环境判定 ---------- */
@@ -626,7 +626,7 @@
   }
   if (island && islandTrigger) {
     islandTrigger.addEventListener('click', function () { setIsland(islandTrigger.getAttribute('aria-expanded') !== 'true'); });
-    $('#islandComplete').addEventListener('click', function () { toast('copied', '已打开实验详情演示，未离开当前页面。'); });
+    $('#islandComplete').addEventListener('click', function () { toast('copied', '已打开实验详情示例，未离开当前页面。'); });
     island.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setIsland(false); islandTrigger.focus(); } });
   }
 
@@ -642,9 +642,11 @@
     function renderLens(rawValue) {
       var value = Math.max(0, Math.min(100, Math.round(Number(rawValue))));
       var zoneIndex = value < 34 ? 0 : value < 67 ? 1 : 2;
-      var zone = lensZones[zoneIndex], rect = lensViewport.getBoundingClientRect();
+      var zone = lensZones[zoneIndex];
+      // 内部取样必须使用未受祖先进入动画缩放的布局尺寸；getBoundingClientRect 会把视觉变换再次写回布局。
+      var viewportWidth = lensViewport.clientWidth, viewportHeight = lensViewport.clientHeight;
       var zoomScale = 1.35, lensSize = lensCircle.offsetWidth;
-      var lensX = lensSize / 2 + (value / 100) * Math.max(0, rect.width - lensSize);
+      var lensX = lensSize / 2 + (value / 100) * Math.max(0, viewportWidth - lensSize);
       lensRange.value = String(value);
       lensViewport.style.setProperty('--lens-position', lensX + 'px');
       $('#lensValue').value = String(value);
@@ -654,10 +656,10 @@
       lensRange.setAttribute('aria-valuetext', value + '%，' + zone.spoken);
       $$('[data-lens-set]', $('#sceneLens')).forEach(function (btn, i) { btn.classList.toggle('is-active', i === zoneIndex); });
       // 放大场景与外层共用同一 SVG，以下偏移保证镜头内外取样点一致。
-      lensZoom.style.width = (rect.width * zoomScale) + 'px';
-      lensZoom.style.height = (rect.height * zoomScale) + 'px';
+      lensZoom.style.width = (viewportWidth * zoomScale) + 'px';
+      lensZoom.style.height = (viewportHeight * zoomScale) + 'px';
       lensZoom.style.left = (-(lensX * zoomScale - lensSize / 2)) + 'px';
-      lensZoom.style.top = (-(rect.height * zoomScale / 2 - lensSize / 2)) + 'px';
+      lensZoom.style.top = (-(viewportHeight * zoomScale / 2 - lensSize / 2)) + 'px';
     }
     lensRange.addEventListener('input', function () { renderLens(this.value); });
     lensRange.addEventListener('pointerdown', function () { lensViewport.classList.add('dg-lens--dragging'); });

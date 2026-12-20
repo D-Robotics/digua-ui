@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-VERSION = "1.6.1"
+VERSION = "1.7.0"
 SOURCE_FILES = [
     "index.html",
     "README.md",
@@ -46,8 +46,10 @@ SOURCE_FILES = [
     "styles/advanced.css",
     "styles/premium.css",
     "styles/catalog.css",
+    "styles/kinetic.css",
     "scripts/main.js",
     "scripts/premium.js",
+    "scripts/kinetic.js",
     "scripts/catalog.js",
     "scripts/build.py",
     "scripts/test_e2e.py",
@@ -105,6 +107,12 @@ def build() -> None:
         '<script src="./scripts/premium.js"></script>',
         "<script>\n"
         + (ROOT / "scripts/premium.js").read_text(encoding="utf-8")
+        + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="./scripts/kinetic.js"></script>',
+        "<script>\n"
+        + (ROOT / "scripts/kinetic.js").read_text(encoding="utf-8")
         + "\n</script>",
     )
     html = html.replace(

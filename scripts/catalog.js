@@ -14,7 +14,7 @@
   var singleSlugs = ['button', '', '', '', '', 'form', 'password', 'otp', 'autocomplete', 'cascader', 'date-picker', 'upload', 'rate', 'sidebar', 'grid', 'steps', 'timeline', '', 'shared-element', 'dynamic-island', 'scene-lens', 'glass-metrics', 'glass-dock', 'glass-sheet', 'glass-token', 'scroll-story', 'expandable-search', 'spotlight', 'border-beam', 'magnetic-button', 'marquee', 'split-text', 'number-ticker', 'text-scramble', 'typewriter', 'table', 'progress', 'data-grid', 'list', 'description-list', 'line-chart', 'bar-chart', 'donut-chart', 'alert', '', 'popconfirm', 'result', 'dashboard', 'login', 'portal-cards'];
   // 目录条目统一“组件名 + 中文用途”；旧块标题与惯例不一致的在此覆盖。
   var titleOverrides = { 'glass-token': 'Glass Token 毛玻璃配方', 'description-list': 'DescriptionList 描述列表', login: 'Login 登录卡', 'portal-cards': 'Portal Cards 门户卡片', 'magnetic-button': 'Magnetic Button 磁吸按钮', 'border-beam': 'Border Beam 流光边框' };
-  // 不属于 component-block / element-card 的演示：按选择器整体进入目录，保持原有事件与内部结构。
+  // 不属于 component-block / element-card 的示例：按选择器整体进入目录，保持原有事件与内部结构。
   var selectorItems = [
     { slug: 'micro-status', title: 'Micro Tiles 状态微动效', meta: '节点脉冲 · 吞吐声波 · 任务计数 · Epoch 进度环 · 自动缩放开关 · 部署状态机', group: 'motion', selector: '#motionPrelude .micro-launch__grid' }
   ];
@@ -55,7 +55,7 @@
   var elementSlugs = ['button-lab', 'precision-slider', 'segmented-control', 'node-stepper', 'choice-chips', 'skeleton', 'toast-card', 'pagination-compact', 'status-badge', 'glass-player', 'tooltip-copy', 'orbit-replay'];
   var elementGroups = ['general', 'form', 'general', 'form', 'form', 'feedback', 'feedback', 'layout', 'data', 'spatial', 'general', 'motion'];
   var elementMetas = ['按钮变体与反馈', '精确数值滑动', '分段视图切换', '节点数量步进', '能力多选与计数', '内容加载状态', '可关闭操作反馈', '小空间分页导航', '健康状态表达', '玻璃播放器与声波', '键盘可发现提示', '轨道动效重播'];
-  // 目录使用“中文名 + 组件名”，卡片内的文案式标题保留在演示说明里。
+  // 目录使用“中文名 + 组件名”，卡片内的文案式标题保留在示例说明里。
   var elementTitles = ['按钮体系 Button', '精确滑块 Slider', '分段选择 Segmented', '节点步进器 Stepper', '能力多选 Chips', '骨架屏 Skeleton', '轻量通知 Toast', '紧凑分页 Pagination', '状态徽章 StatusBadge', '玻璃播放器 Glass Player', '提示与复制 Tooltip', '轨道动效重播 Orbit'];
   var items = [];
   var sourceBlocks = [];
@@ -64,6 +64,7 @@
   var currentBlock = null;
   var homes = new WeakMap();
   var catalog = null;
+  var liquidSelection = null;
 
   function after(reference, element) {
     if (reference.nextSibling === element) return element;
@@ -119,6 +120,19 @@
     $$('.element-card').forEach(function (card, index) {
       addItem({ slug: elementSlugs[index], title: elementTitles[index] + ' · ' + ($('h3', card) || {}).textContent.trim(), meta: elementMetas[index] + ' · ' + card.getAttribute('data-element-keywords'), category: 'feedback', group: elementGroups[index], elementIndex: index });
     });
+    if (window.DiguaKinetics) {
+      window.DiguaKinetics.items.forEach(function (part) {
+        addItem({
+          slug: part.slug,
+          title: part.title,
+          meta: part.meta,
+          category: 'motion',
+          group: part.group,
+          selector: '[data-kinetic="' + part.slug + '"]'
+        });
+        bySlug[part.slug].node = part.node;
+      });
+    }
     // 分页顺序必须与目录的八组视觉顺序一致；现代 JavaScript 的稳定排序保留组内原始顺序。
     items.sort(function (a, b) { return groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group); });
   }
@@ -130,7 +144,7 @@
     library.innerHTML = '';
     var head = document.createElement('header');
     head.className = 'catalog__head';
-    head.innerHTML = '<div><span>COMPONENT LIBRARY / SEARCH &amp; BROWSE</span><h2 id="catalogTitle">按组件查找，按需取用。</h2></div><p>目录按用途分成八组，一次只看一个组件；所有演示均可直接操作，目录与搜索支持可分享地址。</p>';
+    head.innerHTML = '<div><span>COMPONENT LIBRARY / 107</span><h2 id="catalogTitle">107 种可能，随取随用。</h2></div><p>八组分类，搜索即达。</p>';
     library.appendChild(head);
     catalog = document.createElement('div');
     catalog.className = 'catalog__shell';
@@ -181,11 +195,12 @@
     sidebar.appendChild(close);
     sidebar.appendChild(nav);
     layout.appendChild(sidebar);
+    if (window.DiguaLiquidSelection) liquidSelection = window.DiguaLiquidSelection.attach(nav, '.catalog__item[aria-current="true"]', { radius: '10px' });
 
     var detail = document.createElement('article');
     detail.className = 'catalog__detail';
     detail.setAttribute('aria-labelledby', 'catalogItemTitle');
-    detail.innerHTML = '<div class="catalog__detail-head"><div><span id="catalogItemGroup"></span><h3 id="catalogItemTitle" tabindex="-1"></h3><p id="catalogItemMeta"></p></div><div class="catalog__detail-actions"><button class="copy-btn" id="catalogCopy" type="button">复制当前代码</button><a id="catalogDoc" href="https://github.com/D-Robotics/digua-ui/blob/main/docs/components.md" target="_blank" rel="noreferrer">组件文档 ↗</a></div></div><div class="catalog__tabs" role="tablist" aria-label="组件详情视图"><button id="catalogPreviewTab" type="button" role="tab" aria-selected="true" aria-controls="catalogPreview" data-catalog-tab="preview">预览</button><button id="catalogCodeTab" type="button" role="tab" aria-selected="false" aria-controls="catalogCode" data-catalog-tab="code" tabindex="-1">代码</button><button id="catalogApiTab" type="button" role="tab" aria-selected="false" aria-controls="catalogApi" data-catalog-tab="api" tabindex="-1">说明</button></div><div id="catalogPreview" class="catalog__preview" role="tabpanel" aria-labelledby="catalogPreviewTab"></div><div id="catalogCode" class="catalog__code" role="tabpanel" aria-labelledby="catalogCodeTab" hidden><pre id="catalogCodeText"></pre></div><div id="catalogApi" class="catalog__api" role="tabpanel" aria-labelledby="catalogApiTab" hidden><strong id="catalogApiTitle"></strong><p id="catalogApiText"></p><p>门户演示用于展示组合方式；React 正式导出与属性以组件文档和 <code>src/index.ts</code> 为准。</p></div><div class="catalog__pager"><button id="catalogPrevious" type="button" aria-label="上一个组件">← 上一个</button><span id="catalogPosition" aria-live="polite"></span><button id="catalogNext" type="button" aria-label="下一个组件">下一个 →</button></div>';
+    detail.innerHTML = '<div class="catalog__detail-head"><div><span id="catalogItemGroup"></span><h3 id="catalogItemTitle" tabindex="-1"></h3><p id="catalogItemMeta"></p></div><div class="catalog__detail-actions"><button class="copy-btn" id="catalogCopy" type="button">复制当前代码</button><a id="catalogDoc" href="https://github.com/D-Robotics/digua-ui/blob/main/docs/components.md" target="_blank" rel="noreferrer">组件文档 ↗</a></div></div><div class="catalog__tabs" role="tablist" aria-label="组件详情视图"><button id="catalogPreviewTab" type="button" role="tab" aria-selected="true" aria-controls="catalogPreview" data-catalog-tab="preview">预览</button><button id="catalogCodeTab" type="button" role="tab" aria-selected="false" aria-controls="catalogCode" data-catalog-tab="code" tabindex="-1">代码</button><button id="catalogApiTab" type="button" role="tab" aria-selected="false" aria-controls="catalogApi" data-catalog-tab="api" tabindex="-1">说明</button></div><div id="catalogPreview" class="catalog__preview" role="tabpanel" aria-labelledby="catalogPreviewTab"></div><div id="catalogCode" class="catalog__code" role="tabpanel" aria-labelledby="catalogCodeTab" hidden><pre id="catalogCodeText"></pre></div><div id="catalogApi" class="catalog__api" role="tabpanel" aria-labelledby="catalogApiTab" hidden><strong id="catalogApiTitle"></strong><p id="catalogApiText"></p><p>门户示例用于展示组合方式；React 正式导出与属性以组件文档和 <code>src/index.ts</code> 为准。</p></div><div class="catalog__pager"><button id="catalogPrevious" type="button" aria-label="上一个组件">← 上一个</button><span id="catalogPosition" aria-live="polite"></span><button id="catalogNext" type="button" aria-label="下一个组件">下一个 →</button></div>';
     layout.appendChild(detail);
 
     $('#catalogSearch').addEventListener('input', filterItems);
@@ -290,6 +305,19 @@
 
   function getElement(index) { return $$('.element-card')[index]; }
 
+  function positionActiveItem(center) {
+    var active = $('.catalog__item[aria-current="true"]', catalog);
+    var nav = $('#catalogSidebar nav');
+    if (!active || !nav || !nav.clientHeight) return;
+    var itemBox = active.getBoundingClientRect(), navBox = nav.getBoundingClientRect();
+    var outside = itemBox.top < navBox.top || itemBox.bottom > navBox.bottom;
+    if (center || outside) {
+      var offset = center ? Math.max(14, (nav.clientHeight - itemBox.height) / 2) : 14;
+      nav.scrollTop += itemBox.top - navBox.top - offset;
+    }
+    if (liquidSelection) liquidSelection.update();
+  }
+
   function selectItem(slug, options) {
     var item = bySlug[slug];
     if (!item) return;
@@ -304,24 +332,24 @@
     block.hidden = false;
     block.classList.add('in');
     $('#catalogPreview').appendChild(block);
+    if (!reduceMotion.matches && block.animate) {
+      block.animate([
+        { opacity: 0, transform: 'translateY(10px) scale(.995)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }
     currentBlock = block;
     $('#catalogItemTitle').textContent = item.title;
     $('#catalogItemGroup').textContent = groupNames[item.group] + ' / 可交互预览';
     $('#catalogItemMeta').textContent = item.meta || '直接操作预览，查看默认、悬停、聚焦与反馈状态。';
     $('#catalogApiTitle').textContent = item.title;
-    $('#catalogApiText').textContent = item.meta || '组合演示示例';
+    $('#catalogApiText').textContent = item.meta || '组合交互示例';
     $('#catalogDoc').href = item.elementIndex === undefined ? 'https://github.com/D-Robotics/digua-ui/blob/main/docs/components.md' : 'https://github.com/D-Robotics/digua-ui';
     var index = items.indexOf(item);
     $('#catalogPosition').textContent = String(index + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
     $$('.catalog__item', catalog).forEach(function (button) { button.setAttribute('aria-current', button.getAttribute('data-slug') === item.slug ? 'true' : 'false'); });
-    // 只滚动目录容器自身，不带动页面滚动（初始化与远程定位时页面位置由调用方决定）。
-    var active = $('.catalog__item[aria-current="true"]', catalog);
-    var nav = $('#catalogSidebar nav');
-    if (active && nav) {
-      var itemBox = active.getBoundingClientRect();
-      var navBox = nav.getBoundingClientRect();
-      if (itemBox.top < navBox.top || itemBox.bottom > navBox.bottom) nav.scrollTop += itemBox.top - navBox.top - 14;
-    }
+    // 只滚动目录容器自身，不带动页面滚动；透镜在 ARIA 状态确定后同步位置。
+    positionActiveItem(false);
     selectTab('preview');
     if (options.share) {
       var url = new URL(window.location.href);
@@ -346,14 +374,18 @@
     catalog.classList.toggle('is-sidebar-open', open);
     $('#catalogMobileToggle').setAttribute('aria-expanded', String(open));
     $('#catalogMobileToggle').textContent = open ? '收起目录' : '选择组件';
-    if (open) $('.catalog__item[aria-current="true"]', catalog).focus();
-    else $('#catalogMobileToggle').focus({ preventScroll: true });
+    if (open) {
+      // 侧栏从 display:none 恢复后立即重新测量，当前项在 107 项目录中仍保持可见。
+      positionActiveItem(true);
+      var active = $('.catalog__item[aria-current="true"]', catalog);
+      if (active) active.focus({ preventScroll: true });
+    } else $('#catalogMobileToggle').focus({ preventScroll: true });
   }
 
   function renderCode() {
     var item = bySlug[current];
     $('#catalogCodeText').textContent = currentBlock ? currentBlock.outerHTML : '';
-    $('#catalogCopy').textContent = '复制 ' + item.title + ' 演示代码';
+    $('#catalogCopy').textContent = '复制 ' + item.title + ' 代码';
   }
 
   function copyText(text) {
@@ -396,80 +428,17 @@
     });
   }
 
-  function buildDemoTour() {
+  function buildShowcase() {
     var section = document.getElementById('templates');
     var showcase = document.getElementById('templateShowcase');
     var overview = document.getElementById('templateOverview');
     if (!section || !showcase) return;
     if (overview) overview.hidden = true;
     var head = $('.section__head', section);
-    $('.section__title', head).textContent = 'DEMO 巡览';
+    $('.section__title', head).textContent = '五种产品形态，一套设计语言。';
     $('.section__index', head).textContent = '02';
-    $('.section__desc', head).textContent = '五套完整作品依次巡览。直接操作真实预览，或打开全屏检查桌面与移动布局；玻璃资产平台下方另附四组透明特效组件。';
-    var controls = document.createElement('div');
-    controls.className = 'demo-tour__controls';
-    controls.innerHTML = '<div role="group" aria-label="Demo 巡览控制"><button id="demoTourPrevious" type="button" aria-label="上一个 Demo">← 上一个</button><button id="demoTourPlay" type="button" aria-pressed="true">暂停巡览</button><button id="demoTourNext" type="button" aria-label="下一个 Demo">下一个 →</button></div><span id="demoTourStatus" aria-live="polite"></span>';
-    showcase.parentNode.insertBefore(controls, showcase);
-    var tags = document.createElement('div');
-    tags.className = 'demo-tour__components';
-    tags.innerHTML = '<span>本作品使用的组件</span><div id="demoTourTags"></div>';
-    showcase.parentNode.insertBefore(tags, showcase.nextSibling);
-    var names = ['portal', 'console', 'profile', 'platform', 'glass'];
-    var labels = { portal: '机器智能门户', console: '算力控制台', profile: '开发者个人中心', platform: '模型产品平台', glass: '玻璃资产平台' };
-    var used = { portal: ['button', 'scene-lens', 'glass-metrics'], console: ['data-grid', 'progress', 'switch', 'sidebar'], profile: ['form', 'switch', 'tabs', 'tooltip'], platform: ['button', 'input', 'status-badge', 'dropdown'], glass: ['glass-token', 'glass-sheet', 'glass-dock', 'glass-metrics'] };
-    var playing = !reduceMotion.matches;
-    var paused = false;
-    var inView = false;
-    function status(name) {
-      $('#demoTourStatus').textContent = labels[name] + ' · ' + String(names.indexOf(name) + 1).padStart(2, '0') + ' / ' + String(names.length).padStart(2, '0');
-      var container = $('#demoTourTags');
-      container.innerHTML = '';
-      used[name].forEach(function (slug) {
-        var item = bySlug[slug];
-        if (!item) return;
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.textContent = item.title;
-        button.addEventListener('click', function () { selectItem(slug, { scroll: true, share: true, focusDetail: true }); });
-        container.appendChild(button);
-      });
-    }
-    function update(name) {
-      var tab = $('[data-template-tab="' + name + '"]', showcase);
-      if (tab) tab.click();
-      status(name);
-    }
-    function move(direction) {
-      var selected = $('[data-template-tab][aria-selected="true"]', showcase);
-      var index = names.indexOf(selected.getAttribute('data-template-tab'));
-      update(names[(index + direction + names.length) % names.length]);
-    }
-    function updatePlayButton() {
-      var button = $('#demoTourPlay');
-      button.setAttribute('aria-pressed', String(playing));
-      button.textContent = playing ? '暂停巡览' : '播放巡览';
-    }
-    $('#demoTourPrevious').addEventListener('click', function () { move(-1); });
-    $('#demoTourNext').addEventListener('click', function () { move(1); });
-    $('#demoTourPlay').addEventListener('click', function () { playing = !playing; updatePlayButton(); });
-    [showcase, controls].forEach(function (element) {
-      element.addEventListener('mouseenter', function () { paused = true; });
-      element.addEventListener('mouseleave', function () { paused = false; });
-      element.addEventListener('focusin', function () { paused = true; });
-      element.addEventListener('focusout', function () { paused = false; });
-    });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (entries) { inView = entries[0].isIntersecting; }, { threshold: 0.2 }).observe(showcase);
-    else inView = true;
-    window.setInterval(function () {
-      if (!playing || paused || !inView || document.hidden || showcase.classList.contains('is-fullscreen')) return;
-      move(1);
-    }, 8000);
-    var reduce = function () { playing = !reduceMotion.matches; updatePlayButton(); };
-    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', reduce);
-    else reduceMotion.addListener(reduce);
-    updatePlayButton();
-    $$('.template-tabs [data-template-tab]', showcase).forEach(function (tab) { tab.addEventListener('click', function () { status(tab.getAttribute('data-template-tab')); }); });
-    status($('[data-template-tab][aria-selected="true"]', showcase).getAttribute('data-template-tab'));
+    $('.section__desc', head).textContent = '完整作品，直接操作。';
+    showcase.classList.add('is-launch-ready');
   }
 
   function reorderPage() {
@@ -491,7 +460,7 @@
   reorderPage();
   buildItems();
   buildCatalog();
-  buildDemoTour();
+  buildShowcase();
   filterItems();
   var params = new URLSearchParams(window.location.search);
   var initial = params.get('component');

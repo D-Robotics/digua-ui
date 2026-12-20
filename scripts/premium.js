@@ -7,6 +7,92 @@
   var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  /* ---------- 液态玻璃选中：一个共享透镜在选择项之间连续移动 ---------- */
+  var liquidInstances = [];
+  function ensureLiquidFilter() {
+    if (document.getElementById('dgLiquidGlassFilter')) return;
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    svg.style.position = 'absolute'; svg.style.overflow = 'hidden'; svg.style.pointerEvents = 'none';
+    svg.innerHTML = '<filter id="dgLiquidGlassFilter" x="-8%" y="-16%" width="116%" height="132%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="2" seed="17" result="noise"/><feGaussianBlur in="noise" stdDeviation="1.1" result="softNoise"/><feDisplacementMap in="SourceGraphic" in2="softNoise" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    document.body.appendChild(svg);
+  }
+  function attachLiquidSelection(container, selectedSelector, options) {
+    if (!container) return null;
+    ensureLiquidFilter();
+    options = options || {};
+    var lens = document.createElement('span');
+    lens.className = 'dg-liquid-selection';
+    lens.setAttribute('aria-hidden', 'true');
+    if (options.radius) lens.style.setProperty('--dg-liquid-radius', options.radius);
+    container.insertBefore(lens, container.firstChild);
+    container.classList.add('has-liquid-selection');
+    var previousTarget = null, previousX = 0, previousY = 0, moveTimer = null, resizeFrame = null;
+    function update() {
+      var target = $(selectedSelector, container);
+      if (!target || target.hidden || !container.clientWidth || !target.getClientRects().length) {
+        lens.classList.remove('is-ready'); previousTarget = null; return;
+      }
+      var containerBox = container.getBoundingClientRect(), targetBox = target.getBoundingClientRect();
+      var x = targetBox.left - containerBox.left + container.scrollLeft;
+      var y = targetBox.top - containerBox.top + container.scrollTop;
+      var first = !lens.classList.contains('is-ready');
+      if (first) lens.style.transition = 'none';
+      lens.style.setProperty('--dg-liquid-x', x.toFixed(2) + 'px');
+      lens.style.setProperty('--dg-liquid-y', y.toFixed(2) + 'px');
+      lens.style.setProperty('--dg-liquid-width', targetBox.width.toFixed(2) + 'px');
+      lens.style.setProperty('--dg-liquid-height', targetBox.height.toFixed(2) + 'px');
+      if (!reduceMotion.matches && previousTarget && previousTarget !== target) {
+        var vertical = Math.abs(y - previousY) > Math.abs(x - previousX);
+        lens.style.setProperty('--dg-liquid-scale-x', vertical ? '.985' : '1.045');
+        lens.style.setProperty('--dg-liquid-scale-y', vertical ? '1.055' : '.955');
+        lens.classList.remove('is-moving');
+        void lens.offsetWidth;
+        lens.classList.add('is-moving');
+        if (moveTimer) window.clearTimeout(moveTimer);
+        moveTimer = window.setTimeout(function () {
+          lens.style.setProperty('--dg-liquid-scale-x', '1');
+          lens.style.setProperty('--dg-liquid-scale-y', '1');
+          lens.classList.remove('is-moving'); moveTimer = null;
+        }, 150);
+      }
+      previousTarget = target; previousX = x; previousY = y;
+      lens.classList.add('is-ready');
+      if (first) {
+        void lens.offsetWidth;
+        lens.style.transition = '';
+      }
+    }
+    function requestUpdate() {
+      if (resizeFrame !== null) return;
+      resizeFrame = requestAnimationFrame(function () { resizeFrame = null; update(); });
+    }
+    var observer = window.ResizeObserver ? new ResizeObserver(requestUpdate) : null;
+    if (observer) observer.observe(container);
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    container.addEventListener('pointermove', function (event) {
+      if (reduceMotion.matches || !finePointer.matches || !previousTarget) return;
+      if (!previousTarget.contains(event.target)) return;
+      var box = lens.getBoundingClientRect();
+      lens.style.setProperty('--dg-liquid-light-x', (((event.clientX - box.left) / box.width) * 100).toFixed(1) + '%');
+      lens.style.setProperty('--dg-liquid-light-y', (((event.clientY - box.top) / box.height) * 100).toFixed(1) + '%');
+    }, { passive: true });
+    container.addEventListener('pointerleave', function () {
+      lens.style.setProperty('--dg-liquid-light-x', '28%');
+      lens.style.setProperty('--dg-liquid-light-y', '0%');
+    });
+    var instance = { update: update, element: lens, container: container };
+    liquidInstances.push(instance);
+    update();
+    return instance;
+  }
+  window.DiguaLiquidSelection = {
+    attach: attachLiquidSelection,
+    refresh: function () { liquidInstances.forEach(function (instance) { instance.update(); }); }
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { window.DiguaLiquidSelection.refresh(); });
+
   function copyText(text, done) {
     function legacy() {
       var area = document.createElement('textarea');
@@ -93,8 +179,8 @@
     var integratePrompt = aiPrompt.textContent;
     var aiPresets = {
       integrate: { title: '任务 01 · 接入现有 React 项目', prompt: integratePrompt },
-      generate: { title: '任务 02 · 生成机器人控制台', prompt: '请使用 Digua UI v1.1.2 在当前项目中生成一个可运行的机器人算力控制台，并直接完成修改与验证：\n1. 先检查现有工程，复用其 React、路由、状态管理与包管理器；安装 digua-ui antd react react-dom 并引入 digua-ui/styles.css。\n2. 页面包含集群概览、训练任务、节点健康、告警与空状态；使用 DiguaProvider、PageHeader、Sidebar、MetricCard、DataGrid、Sparkline 和反馈组件，正式 API 以 src/index.ts 与 docs/components.md 为准。\n3. 内容语境使用地瓜机器人 RDK 开发者套件、NodeHub 与机器人训练场景；所有指标明确标注“演示数据”，不得伪装成真实集群或未经授权的官方上线产品。\n4. 统一消费 --dg-* 令牌，完成桌面与移动布局、键盘操作、读屏名称、加载/空/错误状态和 reduced-motion 降级。\n5. 官方 Logo 与地瓜机器人相关标识不在 MIT 授权范围内，不得修改、再分发或用于暗示官方背书。\n6. 运行类型检查、测试与构建，汇报页面入口、修改文件、验证结果和未覆盖边界。' },
-      audit: { title: '任务 03 · 审查并迁移现有页面', prompt: '请从上到下审查当前页面并迁移到 Digua UI v1.1.2，直接完成修改与验证：\n1. 先输出页面信息架构与现有组件映射，识别导航、首屏、表单、数据、反馈、页尾及所有自定义样式，再按现有工程架构实施。\n2. 使用 digua-ui 正式导出与 digua-ui/styles.css 替换重复基础组件；复杂表格、日期、上传等能力优先保留 antd，不重复造轮子。\n3. 将颜色、字阶、间距、圆角、阴影和动效迁移到 --dg-* 令牌；保证信息顺序能回答“这是什么、用在哪里、如何开始、如何验证”。\n4. 检查 375/768/1440px 布局、键盘焦点、读屏名称、44px 触控目标、对比度、空/错/载状态和 reduced-motion。\n5. 保留合法品牌来源与权属声明；地瓜机器人名称、官方 Logo、D-Robotics、旭日与 RDK 等资产不属于 MIT 许可，不得修改或暗示官方背书。\n6. 运行类型检查、测试、构建与关键浏览器交互，逐项汇报已修复问题、修改文件、测试结果及未覆盖边界。' }
+      generate: { title: '任务 02 · 生成机器人控制台', prompt: '请使用 Digua UI v1.7.0 在当前项目中生成一个可运行的机器人算力控制台，并直接完成修改与验证：\n1. 先检查现有工程，复用其 React、路由、状态管理与包管理器；安装 digua-ui antd react react-dom 并引入 digua-ui/styles.css。\n2. 页面包含集群概览、训练任务、节点健康、告警与空状态；使用 DiguaProvider、PageHeader、Sidebar、MetricCard、DataGrid、Sparkline 和反馈组件，正式 API 以 src/index.ts 与 docs/components.md 为准。\n3. 内容语境使用地瓜机器人 RDK 开发者套件、NodeHub 与机器人训练场景；所有指标明确标注“示例数据”，不得伪装成真实集群或未经授权的官方上线产品。\n4. 统一消费 --dg-* 令牌，完成桌面与移动布局、键盘操作、读屏名称、加载/空/错误状态和 reduced-motion 降级。\n5. 官方 Logo 与地瓜机器人相关标识不在 MIT 授权范围内，不得修改、再分发或用于暗示官方背书。\n6. 运行类型检查、测试与构建，汇报页面入口、修改文件、验证结果和未覆盖边界。' },
+      audit: { title: '任务 03 · 审查并迁移现有页面', prompt: '请从上到下审查当前页面并迁移到 Digua UI v1.7.0，直接完成修改与验证：\n1. 先输出页面信息架构与现有组件映射，识别导航、首屏、表单、数据、反馈、页尾及所有自定义样式，再按现有工程架构实施。\n2. 使用 digua-ui 正式导出与 digua-ui/styles.css 替换重复基础组件；复杂表格、日期、上传等能力优先保留 antd，不重复造轮子。\n3. 将颜色、字阶、间距、圆角、阴影和动效迁移到 --dg-* 令牌；保证信息顺序能回答“这是什么、用在哪里、如何开始、如何验证”。\n4. 检查 375/768/1440px 布局、键盘焦点、读屏名称、44px 触控目标、对比度、空/错/载状态和 reduced-motion。\n5. 保留合法品牌来源与权属声明；地瓜机器人名称、官方 Logo、D-Robotics、旭日与 RDK 等资产不属于 MIT 许可，不得修改或暗示官方背书。\n6. 运行类型检查、测试、构建与关键浏览器交互，逐项汇报已修复问题、修改文件、测试结果及未覆盖边界。' }
     };
     $$('[data-ai-preset]').forEach(function (button) {
       button.addEventListener('click', function () {
@@ -141,20 +227,20 @@
     if (microDeploy.getAttribute('data-state') === 'success') {
       microDeploy.setAttribute('data-state', 'idle');
       $('#microDeployLabel').textContent = '部署模型';
-      $('#microDeployStatus').textContent = '已重置，等待部署演示';
+      $('#microDeployStatus').textContent = '已重置，等待部署示例';
       return;
     }
     microDeploy.setAttribute('data-state', 'loading');
     microDeploy.setAttribute('aria-busy', 'true');
     microDeploy.setAttribute('aria-disabled', 'true');
     $('#microDeployLabel').textContent = '部署中';
-    $('#microDeployStatus').textContent = '正在运行本地部署状态演示';
+    $('#microDeployStatus').textContent = '正在运行本地部署状态示例';
     microDeployTimer = window.setTimeout(function () {
       microDeploy.setAttribute('data-state', 'success');
       microDeploy.removeAttribute('aria-busy');
       microDeploy.removeAttribute('aria-disabled');
       $('#microDeployLabel').textContent = '部署完成';
-      $('#microDeployStatus').textContent = '本地部署状态演示已完成，再次点击可重置';
+      $('#microDeployStatus').textContent = '本地部署状态示例已完成，再次点击可重置';
       microDeployTimer = null;
     }, reduceMotion.matches ? 0 : 760);
   });
@@ -174,7 +260,7 @@
     elementAction.setAttribute('aria-disabled', 'true');
     elementAction.setAttribute('aria-busy', 'true');
     $('#elementActionLabel').textContent = '运行中';
-    $('#elementActionStatus').textContent = '正在创建本地演示任务';
+    $('#elementActionStatus').textContent = '正在创建本地示例任务';
     elementActionTimer = window.setTimeout(function () {
       elementAction.setAttribute('data-state', 'success');
       elementAction.removeAttribute('aria-disabled');
@@ -350,22 +436,41 @@
 
   /* ---------- 业务模板：模板 / 视口 / 全屏 ---------- */
   var showcase = $('#templateShowcase');
+  var templateLiquid = null;
   var templateMeta = {
     portal: { url: 'digua.robotics / discover', caption: '01 / DISCOVER — 品牌门户与产品生态' },
     console: { url: 'd-cloud / workspace / overview', caption: '02 / OPERATE — 高密度算力控制台' },
     profile: { url: 'developers / account / settings', caption: '03 / PERSONAL — 开发者账号与偏好' },
     platform: { url: 'nodehub / algorithms', caption: '04 / EXPLORE — 机器人算法产品平台' },
-    glass: { url: 'lumina.demo / wealth / overview', caption: '05 / REFRACT — 地瓜橙主题玻璃资产平台与透明特效' }
+    glass: { url: 'lumina.local / wealth / overview', caption: '05 / REFRACT — 地瓜橙主题玻璃资产平台与透明特效' }
   };
   function updateTemplate(name) {
     if (!showcase || !templateMeta[name]) return;
+    var previous = showcase.getAttribute('data-active-template');
     $$('[data-template-page]', showcase).forEach(function (page) { page.hidden = page.getAttribute('data-template-page') !== name; });
-    $$('[data-template-tab]', showcase).forEach(function (tab) { tab.setAttribute('aria-selected', String(tab.getAttribute('data-template-tab') === name)); });
+    $$('[data-template-tab]', showcase).forEach(function (tab) {
+      var active = tab.getAttribute('data-template-tab') === name;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    if (templateLiquid) templateLiquid.update();
     showcase.setAttribute('data-active-template', name);
     var glassEffects = $('#glassEffects');
     if (glassEffects) glassEffects.hidden = name !== 'glass';
     $('#templateUrl').textContent = templateMeta[name].url; $('#templateCaption').textContent = templateMeta[name].caption;
     $('#templateCanvas').scrollTop = 0;
+    if (previous !== name && !reduceMotion.matches) {
+      var activePage = $('[data-template-page="' + name + '"]', showcase);
+      if (activePage && activePage.animate) activePage.animate([
+        { opacity: 0, transform: 'translateY(12px) scale(.994)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      ], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+      var caption = $('#templateCaption');
+      if (caption && caption.animate) caption.animate([
+        { opacity: 0, transform: 'translateY(5px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 360, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }
   }
   function selectTemplate(name) {
     /* 模板只替换局部面板；避免全页视图过渡在快速切换时互相中断。 */
@@ -374,13 +479,25 @@
   if (showcase) {
     var templateTabs = $$('[data-template-tab]', showcase);
     templateTabs.forEach(function (tab, index) {
-      tab.addEventListener('click', function () { selectTemplate(tab.getAttribute('data-template-tab')); });
+      var name = tab.getAttribute('data-template-tab');
+      var panel = $('[data-template-page="' + name + '"]', showcase);
+      tab.id = 'templateTab-' + name;
+      tab.setAttribute('aria-controls', 'templatePanel-' + name);
+      tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+      if (panel) {
+        panel.id = 'templatePanel-' + name;
+        panel.setAttribute('aria-labelledby', tab.id);
+      }
+      tab.addEventListener('click', function () { selectTemplate(name); });
       tab.addEventListener('keydown', function (event) {
-        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-        event.preventDefault(); var next = templateTabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + templateTabs.length) % templateTabs.length];
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        var nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? templateTabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + templateTabs.length) % templateTabs.length;
+        var next = templateTabs[nextIndex];
         next.focus(); next.click();
       });
     });
+    templateLiquid = attachLiquidSelection($('.template-tabs', showcase), '[data-template-tab][aria-selected="true"]', { radius: '9px' });
     $$('[data-viewport-set]', showcase).forEach(function (button) {
       button.addEventListener('click', function () {
         var viewport = button.getAttribute('data-viewport-set'); showcase.setAttribute('data-viewport', viewport);
@@ -487,17 +604,17 @@
   var glassPage = $('[data-template-page="glass"]', showcase);
   if (glassPage) {
     var glassModules = {
-      overview: { title: '资产总览', kicker: 'OVERVIEW / 演示数据', description: '资产、趋势与近期记录，一屏尽览。', metrics: [], rows: [] },
-      accounts: { title: '资产账户', kicker: 'ACCOUNTS / 演示数据', description: '现金、对公与长期资产，余额与额度分开呈现。', metrics: [['账户数量', '4'], ['可用余额', '¥86,420'], ['状态', '全部正常']], rows: [['日常现金账户', '尾号 6428 · 今日更新', '¥42,680'], ['对公结算账户', '尾号 0916 · 3 笔待入账', '¥28,400'], ['长期资产账户', '稳健组合 · 演示数据', '¥177,600']] },
-      transactions: { title: '交易记录', kicker: 'TRANSACTIONS / 演示数据', description: '按对象、分类与状态检索，每笔记录清晰可查。', metrics: [['本月交易', '128 笔'], ['待确认', '3 笔'], ['已导出', '12 月账单']], rows: [['云栖设计工作室', '经营收入 · 12 月 20 日', '+¥8,800'], ['山屿咖啡', '餐饮消费 · 12 月 19 日', '-¥86'], ['稳健理财', '收益结转 · 12 月 17 日', '+¥326.48']] },
-      payments: { title: '付款管理', kicker: 'PAYMENTS / 演示数据', description: '付款、审批与执行结果，沿同一流程呈现。', metrics: [['待审批', '3 笔'], ['今日已付', '¥6,280'], ['失败', '0 笔']], rows: [['云服务年度结算', '等待财务复核 · 对公账户', '¥12,800'], ['办公设备采购', '审批通过 · 明日执行', '¥4,680'], ['团队空间订阅', '已完成 · 企业账户', '¥399']] },
-      'direct-debits': { title: '自动扣款', kicker: 'DIRECT DEBITS / 演示数据', description: '授权额度、扣款日期与服务商，集中查看。', metrics: [['生效授权', '6 项'], ['本月扣款', '¥2,460'], ['即将执行', '2 项']], rows: [['云服务结算', '每月 23 日 · 上限 ¥2,000', '¥1,280'], ['数据备份服务', '每月 28 日 · 上限 ¥600', '¥328'], ['软件许可证', '每年 1 月 8 日 · 企业账户', '¥3,600']] },
-      recurring: { title: '周期付款', kicker: 'RECURRING / 演示数据', description: '周期、金额与账户一目了然，执行节奏清楚。', metrics: [['周期计划', '8 项'], ['每月计划', '¥4,280'], ['暂停', '1 项']], rows: [['工作空间订阅', '每月 21 日 · 企业账户', '¥399'], ['团队云存储', '每月 24 日 · 对公账户', '¥680'], ['设备维护计划', '每季度 6 日 · 对公账户', '¥1,200']] },
-      requests: { title: '付款申请', kicker: 'REQUESTS / 演示数据', description: '申请原因、附件与审批人，归入同一记录。', metrics: [['等待我审批', '3 笔'], ['本周新增', '12 笔'], ['平均处理', '2.4 小时']], rows: [['设计素材采购', '林一提交 · 等待复核', '¥1,280'], ['差旅费用报销', '周宁提交 · 等待复核', '¥2,460'], ['测试设备租用', '陈川提交 · 补充附件', '¥3,200']] },
-      splits: { title: '账单分账', kicker: 'BILL SPLITS / 演示数据', description: '按人数或份额拆分账单，金额确认更清楚。', metrics: [['进行中', '4 组'], ['待确认成员', '7 人'], ['本月已分账', '¥8,620']], rows: [['年度团队聚餐', '4 人均分 · 2 人已确认', '¥860'], ['联合项目云费用', '按项目份额 · 3 个团队', '¥2,400'], ['共享设备采购', '2 人均分 · 待对方确认', '¥1,680']] },
-      recipients: { title: '收款人', kicker: 'RECIPIENTS / 演示数据', description: '常用对象、校验状态与最近交易，集中管理。', metrics: [['常用收款人', '18 位'], ['企业账户', '6 个'], ['待校验', '1 个']], rows: [['林一', '个人收款人 · 最近交易 12 月 18 日', '已校验'], ['云栖设计工作室', '企业收款人 · 最近交易 12 月 20 日', '已校验'], ['山屿咖啡', '商户收款人 · 最近交易 12 月 19 日', '已校验']] },
-      insights: { title: '数据洞察', kicker: 'INSIGHTS / 演示数据', description: '从现金流、预算与储蓄中，提取可执行的提示。', metrics: [['储蓄率', '49.8%'], ['预算剩余', '¥17,539'], ['月度变化', '+8.4%']], rows: [['储蓄目标提前完成', '本月储蓄率较上月提升 4.6%', '积极'], ['订阅支出可优化', '两项服务使用频率连续下降', '查看'], ['现金储备充足', '可覆盖 6.8 个月演示支出', '稳定']] },
-      settings: { title: '平台设置', kicker: 'SETTINGS / 演示数据', description: '通知、隐私与安全偏好，统一维护。', metrics: [['安全会话', '本地'], ['通知规则', '6 项'], ['数据同步', '未连接']], rows: [['金额默认隐藏', '每次进入平台时保护资产隐私', '已关闭'], ['付款前二次确认', '所有演示付款均需主动确认', '已开启'], ['减少动态效果', '跟随系统辅助功能偏好', '跟随系统']] }
+      overview: { title: '资产总览', kicker: 'OVERVIEW / 示例数据', description: '资产、趋势与近期记录，一屏尽览。', metrics: [], rows: [] },
+      accounts: { title: '资产账户', kicker: 'ACCOUNTS / 示例数据', description: '现金、对公与长期资产，余额与额度分开呈现。', metrics: [['账户数量', '4'], ['可用余额', '¥86,420'], ['状态', '全部正常']], rows: [['日常现金账户', '尾号 6428 · 今日更新', '¥42,680'], ['对公结算账户', '尾号 0916 · 3 笔待入账', '¥28,400'], ['长期资产账户', '稳健组合 · 示例数据', '¥177,600']] },
+      transactions: { title: '交易记录', kicker: 'TRANSACTIONS / 示例数据', description: '按对象、分类与状态检索，每笔记录清晰可查。', metrics: [['本月交易', '128 笔'], ['待确认', '3 笔'], ['已导出', '12 月账单']], rows: [['云栖设计工作室', '经营收入 · 12 月 20 日', '+¥8,800'], ['山屿咖啡', '餐饮消费 · 12 月 19 日', '-¥86'], ['稳健理财', '收益结转 · 12 月 17 日', '+¥326.48']] },
+      payments: { title: '付款管理', kicker: 'PAYMENTS / 示例数据', description: '付款、审批与执行结果，沿同一流程呈现。', metrics: [['待审批', '3 笔'], ['今日已付', '¥6,280'], ['失败', '0 笔']], rows: [['云服务年度结算', '等待财务复核 · 对公账户', '¥12,800'], ['办公设备采购', '审批通过 · 明日执行', '¥4,680'], ['团队空间订阅', '已完成 · 企业账户', '¥399']] },
+      'direct-debits': { title: '自动扣款', kicker: 'DIRECT DEBITS / 示例数据', description: '授权额度、扣款日期与服务商，集中查看。', metrics: [['生效授权', '6 项'], ['本月扣款', '¥2,460'], ['即将执行', '2 项']], rows: [['云服务结算', '每月 23 日 · 上限 ¥2,000', '¥1,280'], ['数据备份服务', '每月 28 日 · 上限 ¥600', '¥328'], ['软件许可证', '每年 1 月 8 日 · 企业账户', '¥3,600']] },
+      recurring: { title: '周期付款', kicker: 'RECURRING / 示例数据', description: '周期、金额与账户一目了然，执行节奏清楚。', metrics: [['周期计划', '8 项'], ['每月计划', '¥4,280'], ['暂停', '1 项']], rows: [['工作空间订阅', '每月 21 日 · 企业账户', '¥399'], ['团队云存储', '每月 24 日 · 对公账户', '¥680'], ['设备维护计划', '每季度 6 日 · 对公账户', '¥1,200']] },
+      requests: { title: '付款申请', kicker: 'REQUESTS / 示例数据', description: '申请原因、附件与审批人，归入同一记录。', metrics: [['等待我审批', '3 笔'], ['本周新增', '12 笔'], ['平均处理', '2.4 小时']], rows: [['设计素材采购', '林一提交 · 等待复核', '¥1,280'], ['差旅费用报销', '周宁提交 · 等待复核', '¥2,460'], ['测试设备租用', '陈川提交 · 补充附件', '¥3,200']] },
+      splits: { title: '账单分账', kicker: 'BILL SPLITS / 示例数据', description: '按人数或份额拆分账单，金额确认更清楚。', metrics: [['进行中', '4 组'], ['待确认成员', '7 人'], ['本月已分账', '¥8,620']], rows: [['年度团队聚餐', '4 人均分 · 2 人已确认', '¥860'], ['联合项目云费用', '按项目份额 · 3 个团队', '¥2,400'], ['共享设备采购', '2 人均分 · 待对方确认', '¥1,680']] },
+      recipients: { title: '收款人', kicker: 'RECIPIENTS / 示例数据', description: '常用对象、校验状态与最近交易，集中管理。', metrics: [['常用收款人', '18 位'], ['企业账户', '6 个'], ['待校验', '1 个']], rows: [['林一', '个人收款人 · 最近交易 12 月 18 日', '已校验'], ['云栖设计工作室', '企业收款人 · 最近交易 12 月 20 日', '已校验'], ['山屿咖啡', '商户收款人 · 最近交易 12 月 19 日', '已校验']] },
+      insights: { title: '数据洞察', kicker: 'INSIGHTS / 示例数据', description: '从现金流、预算与储蓄中，提取可执行的提示。', metrics: [['储蓄率', '49.8%'], ['预算剩余', '¥17,539'], ['月度变化', '+8.4%']], rows: [['储蓄目标提前完成', '本月储蓄率较上月提升 4.6%', '积极'], ['订阅支出可优化', '两项服务使用频率连续下降', '查看'], ['现金储备充足', '可覆盖 6.8 个月示例支出', '稳定']] },
+      settings: { title: '平台设置', kicker: 'SETTINGS / 示例数据', description: '通知、隐私与安全偏好，统一维护。', metrics: [['安全会话', '本地'], ['通知规则', '6 项'], ['数据同步', '未连接']], rows: [['金额默认隐藏', '每次进入平台时保护资产隐私', '已关闭'], ['付款前二次确认', '所有示例付款均需主动确认', '已开启'], ['减少动态效果', '跟随系统辅助功能偏好', '跟随系统']] }
     };
     var glassCurrentModule = 'overview';
     var glassDashboard = $('#glassDashboard'), glassModuleView = $('#glassModuleView');
@@ -556,8 +673,8 @@
         renderGlassModule(config);
       }
       glassSearch.value = ''; filterGlassRecords();
-      $('#templateUrl').textContent = name === 'overview' ? templateMeta.glass.url : 'lumina.demo / wealth / ' + name;
-      glassLive.textContent = '已打开' + config.title + '模块，演示数据。';
+      $('#templateUrl').textContent = name === 'overview' ? templateMeta.glass.url : 'lumina.local / wealth / ' + name;
+      glassLive.textContent = '已打开' + config.title + '模块，示例数据。';
     }
     $$('[data-glass-nav]', glassPage).forEach(function (button) { button.addEventListener('click', function () { selectGlassModule(button.getAttribute('data-glass-nav')); }); });
     glassSearch.addEventListener('input', filterGlassRecords);
@@ -568,7 +685,7 @@
       var button = $('#glassPrivacy'); button.setAttribute('aria-pressed', String(glassPrivate)); button.textContent = glassPrivate ? '显示金额' : '隐藏金额';
     }
     $('#glassPrivacy').addEventListener('click', function () {
-      glassPrivate = !glassPrivate; renderGlassPrivacy(); glassLive.textContent = glassPrivate ? '演示金额已隐藏。' : '演示金额已显示。';
+      glassPrivate = !glassPrivate; renderGlassPrivacy(); glassLive.textContent = glassPrivate ? '示例金额已隐藏。' : '示例金额已显示。';
     });
 
     var glassRanges = {
@@ -659,7 +776,7 @@
     var toastPush = $('#glassToastPush');
     if (toastPush) {
       var toastIndex = 0;
-      var toastMessages = [['资产周报已生成', '本月储蓄率较上月提升 4.6%'], ['周期付款提醒', '工作空间订阅将于明日执行'], ['玻璃参数已保存', '当前材质配置仅保留在本地演示']];
+      var toastMessages = [['资产周报已生成', '本月储蓄率较上月提升 4.6%'], ['周期付款提醒', '工作空间订阅将于明日执行'], ['玻璃参数已保存', '当前材质配置仅保留在本地示例']];
       var updateToastStatus = function () {
         var count = $$('.glass-toast-item', $('#glassToastStage')).length;
         $('#glassToastEmpty').hidden = count !== 0;

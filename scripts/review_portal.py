@@ -63,7 +63,7 @@ def main() -> None:
         # 01—10 品牌与官方内容
         group = "品牌与内容"
         check(group, "页面标题明确地瓜机器人", "地瓜机器人" in page.title())
-        check(group, "元描述包含组件库与 AI 接入", "组件库" in js("document.querySelector('meta[name=description]').content") and "AI" in js("document.querySelector('meta[name=description]').content"))
+        check(group, "元描述包含 107 个真实交互条目与 AI 接入", "107 个真实交互条目" in js("document.querySelector('meta[name=description]').content") and "AI" in js("document.querySelector('meta[name=description]').content"))
         check(group, "左上角官方 Logo 加载成功", js("document.querySelector('.topbar .brand__official-logo').complete && document.querySelector('.topbar .brand__official-logo').naturalWidth > 0"))
         def transparent_logo_assets() -> bool:
             for name in ("d-robotics-official-transparent.png", "d-robotics-official-transparent-white.png", "d-robotics-mark-transparent.png", "d-robotics-mark-transparent-white.png"):
@@ -85,14 +85,15 @@ def main() -> None:
         group = "信息架构"
         check(group, "主导航第一项是快速开始", page.locator(".topbar__nav a").first.get_attribute("href") == "#start")
         check(group, "快速开始位于设计基础之前", js("document.querySelector('#start').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING"))
-        check(group, "DEMO 巡览位于组件库之前", js("document.querySelector('#templates').compareDocumentPosition(document.querySelector('#library')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+        check(group, "完整作品位于组件库之前且旧巡览控件已移除", js("document.querySelector('#templates').compareDocumentPosition(document.querySelector('#library')) === Node.DOCUMENT_POSITION_FOLLOWING") and page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags").count() == 0)
         check(group, "组件库位于设计基础与详细指南之前", js("document.querySelector('#library').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING && document.querySelector('#library').compareDocumentPosition(document.querySelector('#guide')) === Node.DOCUMENT_POSITION_FOLLOWING"))
         check(group, "全页只有一个 h1", page.locator("h1").count() == 1)
         check(group, "六个主要使用章节均有可见 h2", js("['#startTitle','#templates .section__title','#catalogTitle','#palette .section__title','#tokens .section__title','#guide .section__title'].every(selector => { const el=document.querySelector(selector); return el && !!(el.offsetWidth || el.offsetHeight); })"))
         check(group, "所有页内锚点都有目标", js("[...document.querySelectorAll('a[href^=\"#\"]')].every(a => a.getAttribute('href') === '#' || document.querySelector(a.getAttribute('href')))"))
         check(group, "所有 DOM id 唯一", js("(() => {const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length})()"))
         check(group, "快速开始标题直接说明三步接入", "三步" in text("#startTitle"))
-        check(group, "页尾可返回快速开始与 AI 助手", page.locator('.footer__links a[href="#start"]').count() == 1 and page.locator('.footer__links a[href="#ai"]').count() == 1)
+        visible_copy = page.locator("body").inner_text()
+        check(group, "发布会文案无 DEMO 或演示且两个接入区各保留一个主复制动作", "DEMO" not in visible_copy.upper() and "演示" not in visible_copy and page.locator("#start .quick-launch__steps .copy-btn").count() == 1 and page.locator("#copyAiPrimary").count() == 1)
 
         # 21—30 人工接入路径
         group = "人工接入"
@@ -118,7 +119,7 @@ def main() -> None:
         check(group, "默认指令包含品牌资产边界", "官方 Logo" in text("#codeAi") and "MIT" in text("#codeAi"))
         page.locator('[data-ai-preset="generate"]').click()
         check(group, "生成任务包含正式数据组件", "DataGrid" in text("#codeAi") and "MetricCard" in text("#codeAi"))
-        check(group, "生成任务要求标记演示数据", "演示数据" in text("#codeAi"))
+        check(group, "生成任务要求标记示例数据", "示例数据" in text("#codeAi"))
         page.locator('[data-ai-preset="audit"]').click()
         check(group, "迁移任务覆盖三档响应式", "375/768/1440px" in text("#codeAi"))
         page.locator('[data-ai-preset="integrate"]').click()
@@ -128,8 +129,26 @@ def main() -> None:
 
         # 41—50 组件目录、搜索与复制
         group = "组件与搜索"
-        check(group, "组件目录包含八组与 77 个条目", page.locator(".catalog__group").count() == 8 and page.locator(".catalog__item").count() == 77 and text("#catalogCount") == "77 个目录条目")
-        check(group, "默认只展示 Button 一个真实组件块", page.locator("#catalogPreview > .component-block").count() == 1 and page.locator("#catalogPreview #loadingDemo").is_visible() and page.locator('.catalog__item[aria-current="true"]').get_attribute("data-slug") == "button")
+        check(group, "组件目录包含八组、107 个条目与 30 个原创新交互", page.locator(".catalog__group").count() == 8 and page.locator(".catalog__item").count() == 107 and text("#catalogCount") == "107 个目录条目" and js("window.DiguaKinetics.items.length === 30"))
+        def liquid_catalog_default() -> bool:
+            default_ok = page.locator("#catalogPreview > .component-block").count() == 1 and page.locator("#catalogPreview #loadingDemo").is_visible() and page.locator('.catalog__item[aria-current="true"]').get_attribute("data-slug") == "button"
+            liquid = js("""() => {
+                const lenses = [...document.querySelectorAll('.dg-liquid-selection')];
+                const lens = document.querySelector('#catalogSidebar .dg-liquid-selection');
+                const selected = document.querySelector('.catalog__item[aria-current="true"]');
+                const a = lens.getBoundingClientRect(), b = selected.getBoundingClientRect();
+                const displacement = document.querySelector('#dgLiquidGlassFilter feDisplacementMap');
+                return {
+                    count: lenses.length,
+                    ready: lenses.every(el => el.classList.contains('is-ready')),
+                    decorative: lenses.every(el => el.getAttribute('aria-hidden') === 'true' && getComputedStyle(el).pointerEvents === 'none'),
+                    backdrop: lenses.every(el => getComputedStyle(el).backdropFilter !== 'none'),
+                    refraction: displacement && displacement.getAttribute('scale') === '8',
+                    aligned: Math.abs(a.left-b.left)<1 && Math.abs(a.top-b.top)<1 && Math.abs(a.width-b.width)<1 && Math.abs(a.height-b.height)<1,
+                };
+            }""")
+            return default_ok and liquid["count"] == 2 and all(liquid[key] for key in ("ready", "decorative", "backdrop", "refraction", "aligned"))
+        check(group, "默认 Button 与两枚液态透镜的几何、折射和无侵入语义", liquid_catalog_default)
         def split_entries() -> bool:
             page.evaluate("window.DiguaCatalog.select('input',{scroll:false,share:false,focusDetail:false})")
             input_ok = page.locator("#catalogPreview .dg-field:visible").count() == 3 and page.locator("#catalogPreview #demoTask").is_visible()
@@ -137,11 +156,11 @@ def main() -> None:
             select_ok = page.locator("#catalogPreview .dg-field:visible").count() == 1 and not page.locator("#catalogPreview #demoTask").is_visible()
             page.evaluate("window.DiguaCatalog.select('modal',{scroll:false,share:false,focusDetail:false})")
             return input_ok and select_ok and page.locator("#catalogPreview .demo-row > .dg-btn:visible").count() == 1 and page.locator("#catalogPreview #openModal").is_visible()
-        check(group, "Input / Select / Overlay 混合演示按条目拆分", split_entries)
+        check(group, "Input / Select / Overlay 混合示例按条目拆分", split_entries)
         def directory_keyboard() -> bool:
             search = page.locator("#catalogSearch")
             search.fill("表格")
-            filtered = page.locator(".catalog__item:visible").count() == 2 and text("#catalogCount") == "2 / 77 个条目"
+            filtered = page.locator(".catalog__item:visible").count() == 2 and text("#catalogCount") == "2 / 107 个条目"
             search.fill("zzz-not-found")
             empty = page.locator(".catalog__item:visible").count() == 0 and page.locator(".catalog__empty").is_visible()
             search.fill("")
@@ -163,7 +182,7 @@ def main() -> None:
             return code_ok and api_ok and page.locator("#catalogPreview #demoGrid").is_visible()
         check(group, "预览、代码与说明面板支持键盘切换", detail_panels)
         page.locator("#componentSearchButton").click()
-        check(group, "全局搜索覆盖 77 个目录条目与五套模板", page.locator("#componentPalette").is_visible() and "82 个可检索示例" in text("#commandResultCount"))
+        check(group, "全局搜索覆盖 107 个目录条目与五套模板", page.locator("#componentPalette").is_visible() and "112 个可检索示例" in text("#commandResultCount"))
         page.locator("#componentSearchInput").fill("DataGrid")
         check(group, "DataGrid 有真实检索结果", page.locator("#componentResults .command-result").count() > 0)
         page.locator("#componentSearchInput").press("Enter")
@@ -184,17 +203,27 @@ def main() -> None:
             return install_ok and "已复制" in text("#aiCopyStatus")
         check(group, "顶部安装与 AI 指令复制均有成功反馈", copy_feedbacks)
 
-        # 51—60 DEMO 巡览与业务模板交互
-        group = "DEMO 巡览"
-        check(group, "五套模板进入同一巡览，旧总览不再占位", page.locator("[data-template-tab]").count() == 5 and page.locator("#demoTourNext").is_visible() and page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0)
-        def tour_controls() -> bool:
+        # 51—60 完整作品与业务模板交互
+        group = "完整作品"
+        check(group, "五套模板进入同一作品区，旧巡览控件与总览不再占位", page.locator("[data-template-tab]").count() == 5 and page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags").count() == 0 and page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0)
+        def showcase_controls() -> bool:
             page.locator('[data-template-tab="portal"]').click()
-            manual = page.locator("#demoTourPlay").get_attribute("aria-pressed") == "false"
-            page.locator("#demoTourNext").click()
-            next_ok = text("#demoTourStatus") == "算力控制台 · 02 / 05" and page.locator('#templateShowcase [data-template-page="console"]').is_visible()
-            page.locator("#demoTourPrevious").click()
-            return manual and next_ok and text("#demoTourStatus") == "机器智能门户 · 01 / 05"
-        check(group, "减少动态偏好下手动巡览，前后切换与状态同步", tour_controls)
+            caption = text("#templateCaption").startswith("01 / DISCOVER")
+            page.locator('[data-template-tab="portal"]').focus()
+            page.keyboard.press("End")
+            ended = page.locator('#templateShowcase [data-template-page="glass"]').is_visible() and js("document.activeElement.dataset.templateTab === 'glass'")
+            page.keyboard.press("Home")
+            home = page.locator('#templateShowcase [data-template-page="portal"]').is_visible()
+            page.keyboard.press("ArrowRight")
+            semantics = js("[...document.querySelectorAll('[data-template-tab]')].every(tab => { const panel=document.getElementById(tab.getAttribute('aria-controls')); return panel && panel.getAttribute('aria-labelledby')===tab.id && tab.tabIndex===(tab.getAttribute('aria-selected')==='true'?0:-1); })")
+            liquid_aligned = js("""() => {
+                const lens=document.querySelector('#templateShowcase .template-tabs .dg-liquid-selection');
+                const tab=document.querySelector('#templateShowcase [data-template-tab][aria-selected="true"]');
+                const a=lens.getBoundingClientRect(),b=tab.getBoundingClientRect();
+                return lens.classList.contains('is-ready') && Math.abs(a.left-b.left)<1 && Math.abs(a.top-b.top)<1 && Math.abs(a.width-b.width)<1 && Math.abs(a.height-b.height)<1;
+            }""")
+            return caption and ended and home and semantics and liquid_aligned and page.locator('#templateShowcase [data-template-page="console"]').is_visible()
+        check(group, "模板键盘、ARIA 与液态透镜选中对齐", showcase_controls)
         def console_controls() -> bool:
             page.locator('[data-template-tab="console"]').click()
             selected = page.locator('#templateShowcase [data-template-page="console"]').is_visible() and page.locator('[data-template-tab="console"]').get_attribute("aria-selected") == "true"
@@ -359,9 +388,15 @@ def main() -> None:
             default_closed = page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
             toggle.click()
             opened = page.locator("#catalogSidebar").is_visible() and page.locator("#catalogMobileClose").is_visible()
+            liquid_aligned = js("""() => {
+                const lens=document.querySelector('#catalogSidebar .dg-liquid-selection');
+                const active=document.querySelector('.catalog__item[aria-current="true"]');
+                const a=lens.getBoundingClientRect(),b=active.getBoundingClientRect();
+                return lens.classList.contains('is-ready') && Math.abs(a.left-b.left)<1 && Math.abs(a.top-b.top)<1 && Math.abs(a.width-b.width)<1 && Math.abs(a.height-b.height)<1;
+            }""")
             page.locator("#catalogMobileClose").click()
-            return default_closed and opened and page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
-        check(group, "390px 目录默认收起，展开后可从可见按钮关闭", mobile_catalog_controls)
+            return default_closed and opened and liquid_aligned and page.locator("#catalogSidebar").is_hidden() and toggle.get_attribute("aria-expanded") == "false"
+        check(group, "390px 目录收起、关闭与液态透镜重定位", mobile_catalog_controls)
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
         check(group, "移动端首屏仅含可见单行文字且保留充足留白", js("(() => {const hero=document.querySelector('.hero'),title=document.querySelector('#heroTitle'),r=title.getBoundingClientRect();return hero.children.length===1&&parseFloat(getComputedStyle(title).fontSize)>=18&&r.left>=0&&r.right<=innerWidth+1&&hero.getBoundingClientRect().height>r.height*4})()"))
         check(group, "移动端 AI 预设按钮易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40"))
@@ -381,7 +416,7 @@ def main() -> None:
                 page.evaluate("slug => window.DiguaCatalog.select(slug,{scroll:false,share:false,focusDetail:false})", slug)
                 axe_clean("#library")
             return True
-        check(group, "首屏、DEMO 巡览与全部 77 个目录条目无严重或关键 axe 违规", catalog_accessibility)
+        check(group, "首屏、完整作品与全部 107 个目录条目无严重或关键 axe 违规", catalog_accessibility)
         check(group, "快速开始与 AI 区无严重或关键 axe 违规", lambda: axe_clean("#start"))
         page.locator("#templateShowcase").scroll_into_view_if_needed()
         for name in ("portal", "console", "profile", "platform", "glass"):
@@ -414,8 +449,9 @@ def main() -> None:
             ambient_static = js("getComputedStyle(document.querySelector('.ambient-scene__orb--orange')).translate === 'none' && getComputedStyle(document.querySelector('.ambient-scene__orb--neutral')).translate === 'none'")
             no_planet = page.locator(".hero canvas, .terra-globe").count() == 0 and js("typeof window.DiguaTerra === 'undefined'")
             glass_static = js("getComputedStyle(document.querySelector('.glass-toast-item')).animationName === 'none' && getComputedStyle(document.querySelector('#glassTiltCard')).transform === 'none' && getComputedStyle(document.querySelector('#glassTiltCard .glass-tilt-card__inner')).transitionDuration === '0s'")
-            return animations_off and hero_static and no_planet and content_visible and ambient_static and glass_static
-        check(group, "减少动态偏好下首屏字符直接稳定显示且全站与玻璃特效降级", reduced_motion_hero)
+            liquid_static = js("[...document.querySelectorAll('.dg-liquid-selection')].length === 2 && [...document.querySelectorAll('.dg-liquid-selection')].every(el => getComputedStyle(el).transitionDuration === '0s' && getComputedStyle(el).animationName === 'none' && getComputedStyle(el).getPropertyValue('--dg-liquid-scale-x').trim() === '1' && getComputedStyle(el).getPropertyValue('--dg-liquid-scale-y').trim() === '1')")
+            return animations_off and hero_static and no_planet and content_visible and ambient_static and glass_static and liquid_static
+        check(group, "减少动态下首屏、全站、玻璃特效与液态透镜降级", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规
         group = "发布与合规"
@@ -450,12 +486,17 @@ def main() -> None:
         def machine_files() -> bool:
             manifest = json.loads((ROOT / "ai-manifest.json").read_text(encoding="utf-8"))
             llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
-            return (manifest["schemaVersion"] == "1.0" and manifest["portalExamples"] == 77
+            return (manifest["schemaVersion"] == "1.0" and manifest["portalExamples"] == 107
+                    and manifest["searchableExamples"] == 112 and manifest["kineticComponents"] == 30
                     and manifest["catalogGroups"] == 8 and manifest["interfaceElements"] == 12
                     and manifest["microStatusTiles"] == 6 and len(manifest["businessTemplates"]) == 5
                     and manifest["glassPlatformModules"] == 11 and manifest["glassEffectWidgets"] == 4
-                    and manifest["verification"]["browserChecks"] == 45
-                    and "DiguaProvider" in llms and "77 个目录条目" in llms and "不连接任何金融服务" in llms and "品牌与知识产权" in llms)
+                    and manifest["showcase"]["automaticTour"] is False and manifest["showcase"]["templateTabs"] == 5
+                    and manifest["liquidSelection"]["sharedLenses"] == 2
+                    and manifest["liquidSelection"]["runtimeDependencies"] == []
+                    and manifest["verification"]["browserChecks"] == 48
+                    and "DiguaProvider" in llms and "107 个目录条目" in llms and "112 个可检索示例" in llms
+                    and "液态玻璃" in llms and "不连接任何金融服务" in llms and "品牌与知识产权" in llms)
         check(group, "AI 清单与上下文文件真实有效", machine_files)
         def versions_match() -> bool:
             package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))

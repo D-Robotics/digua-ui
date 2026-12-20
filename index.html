@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digua UI · 地瓜机器人的界面作品集</title>
-<meta name="description" content="一套组件，从安装到完整作品。Digua UI 是面向地瓜机器人产品的企业级组件库与界面作品集，提供快速开始、5 套业务 DEMO 巡览、完整玻璃拟态平台与特效组件、77 个组件目录条目，以及面向 AI 编程工具的一键接入指令。">
+<meta name="description" content="一套组件，从安装到完整作品。Digua UI 提供 107 个真实交互条目、5 套完整作品、玻璃拟态平台与特效组件，并支持 React、TypeScript 和 AI 编程工具接入。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="./styles/advanced.css">
 <link rel="stylesheet" href="./styles/premium.css">
 <link rel="stylesheet" href="./styles/catalog.css">
+<link rel="stylesheet" href="./styles/kinetic.css">
 </head>
 <body class="atmosphere grain">
 
@@ -58,7 +59,7 @@
   </a>
   <nav class="topbar__nav" aria-label="主导航">
     <a href="#start">快速开始</a>
-    <a href="#templates">DEMO 巡览</a>
+    <a href="#templates">完整作品</a>
     <a href="#library">组件库</a>
     <a href="#palette">设计基础</a>
     <a href="#guide">接入指南</a>
@@ -69,7 +70,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.6.1</span>
+    <span class="version-pill">v1.7.0</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -84,41 +85,41 @@
     <h1 class="hero__title dg-split" id="heroTitle" aria-label="一套组件，从安装到完整作品">一套组件，<span class="hero__connector">从安装到</span><span class="accent">完整作品</span></h1>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.6.1</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.7.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
 
   <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
   <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
     <header class="micro-launch__head"><div><span>MOTION PRELUDE / 06</span><h2 id="motionPreludeTitle">状态，在指尖发生。</h2></div><p>克制的动态，让每一次反馈都有去处。数据均为本地交互示意。</p></header>
     <div class="micro-launch__grid" aria-label="六组动态小组件">
-      <article class="micro-tile" aria-label="节点脉冲：32 个节点在线，演示数据">
+      <article class="micro-tile" aria-label="节点脉冲：32 个节点在线，示例数据">
         <span class="micro-tile__tag">01 / PULSE</span>
         <div class="micro-tile__stage" aria-hidden="true"><span class="micro-pulse"><i></i><i></i><b></b></span><strong>32<small>/ 32</small></strong></div>
         <div class="micro-tile__caption"><strong>节点在线</strong><span><i></i>全部可用</span></div>
       </article>
-      <article class="micro-tile" aria-label="训练吞吐声波，演示数据">
+      <article class="micro-tile" aria-label="训练吞吐声波，示例数据">
         <span class="micro-tile__tag">02 / SIGNAL</span>
         <div class="micro-tile__stage micro-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="micro-tile__caption"><strong>训练吞吐</strong><span>96.2%</span></div>
       </article>
-      <article class="micro-tile" aria-label="128 个在训任务，演示数据">
+      <article class="micro-tile" aria-label="128 个在训任务，示例数据">
         <span class="micro-tile__tag">03 / TICKER</span>
         <div class="micro-tile__stage micro-ticker" aria-hidden="true"><strong class="dg-ticker" data-ticker="128">0</strong><svg viewBox="0 0 100 26"><path d="M2 22C16 20 20 10 31 14S48 21 57 12S74 13 81 7S92 8 98 3"/></svg></div>
         <div class="micro-tile__caption"><strong>在训任务</strong><span>过去 24 小时</span></div>
       </article>
-      <article class="micro-tile" aria-label="训练进度 Epoch 64 / 100，演示数据">
+      <article class="micro-tile" aria-label="训练进度 Epoch 64 / 100，示例数据">
         <span class="micro-tile__tag">04 / PROGRESS</span>
         <div class="micro-tile__stage micro-progress" aria-hidden="true"><svg viewBox="0 0 90 90"><circle class="micro-progress__track" cx="45" cy="45" r="34" pathLength="100"/><circle class="micro-progress__value" cx="45" cy="45" r="34" pathLength="100"/></svg><strong>64<small>%</small></strong></div>
         <div class="micro-tile__caption"><strong>当前 Epoch</strong><span>64 / 100</span></div>
       </article>
       <article class="micro-tile micro-tile--control">
         <span class="micro-tile__tag">05 / SWITCH</span>
-        <div class="micro-tile__stage"><button class="micro-switch" id="microAutoScale" type="button" role="switch" aria-checked="true" aria-label="自动缩放演示"><span class="micro-switch__track" aria-hidden="true"><i></i></span><span class="micro-switch__copy"><strong>自动缩放</strong><small id="microAutoScaleStatus" aria-live="polite">已开启 · 32 节点</small></span></button></div>
+        <div class="micro-tile__stage"><button class="micro-switch" id="microAutoScale" type="button" role="switch" aria-checked="true" aria-label="自动缩放示例"><span class="micro-switch__track" aria-hidden="true"><i></i></span><span class="micro-switch__copy"><strong>自动缩放</strong><small id="microAutoScaleStatus" aria-live="polite">已开启 · 32 节点</small></span></button></div>
         <div class="micro-tile__caption"><strong>弹性算力</strong><span>点击切换状态</span></div>
       </article>
       <article class="micro-tile micro-tile--control">
         <span class="micro-tile__tag">06 / FEEDBACK</span>
-        <div class="micro-tile__stage"><button class="micro-deploy" id="microDeploy" type="button" data-state="idle" aria-describedby="microDeployHint"><span class="micro-deploy__icon" aria-hidden="true"><i></i></span><span id="microDeployLabel">部署模型</span><b aria-hidden="true">↗</b></button><span class="sr-only" id="microDeployStatus" aria-live="polite">等待部署演示</span></div>
-        <div class="micro-tile__caption"><strong>连续反馈</strong><span id="microDeployHint">本地交互演示</span></div>
+        <div class="micro-tile__stage"><button class="micro-deploy" id="microDeploy" type="button" data-state="idle" aria-describedby="microDeployHint"><span class="micro-deploy__icon" aria-hidden="true"><i></i></span><span id="microDeployLabel">部署模型</span><b aria-hidden="true">↗</b></button><span class="sr-only" id="microDeployStatus" aria-live="polite">等待部署示例</span></div>
+        <div class="micro-tile__caption"><strong>连续反馈</strong><span id="microDeployHint">本地交互示例</span></div>
       </article>
     </div>
   </section>
@@ -219,17 +220,17 @@
     </div>
   </section>
 
-  <!-- ============ 快速开始：先讲清怎么用，再展示设计细节 ============ -->
+  <!-- ============ 快速开始：只保留接入所需信息与主要复制动作 ============ -->
   <section class="quick-launch" id="start" aria-labelledby="startTitle">
     <header class="quick-launch__head reveal">
-      <div><span class="quick-launch__eyebrow">QUICK START / 60 SECONDS</span><h2 id="startTitle">从安装到作品，只需三步。</h2></div>
-      <p>安装、应用、验证。手动接入按步骤操作，也可以把同一套任务直接交给 AI。</p>
+      <div><span class="quick-launch__eyebrow">QUICK START / 60 SECONDS</span><h2 id="startTitle">三步，进入完整作品。</h2></div>
+      <p>安装、应用、验证。</p>
     </header>
     <div class="quick-launch__steps reveal">
-      <article><span class="quick-launch__number">01 / INSTALL</span><h3>安装正式组件包</h3><p>适用于 Node.js 18+、React 18/19 与 antd 5.10+/6 项目。</p><code id="codeQuickNpm">npm install digua-ui antd react react-dom</code><button class="copy-btn" type="button" data-copy="quickNpm"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>复制安装命令</button></article>
-      <article><span class="quick-launch__number">02 / APPLY</span><h3>应用主题与组件</h3><p>引入样式，用 Provider 统一明暗主题和品牌令牌。</p><code id="codeQuickTsx">import { DiguaProvider, Button } from 'digua-ui';
-import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-copy="quickTsx"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>复制引入代码</button></article>
-      <article><span class="quick-launch__number">03 / VERIFY</span><h3>运行项目质量检查</h3><p>使用业务项目已有脚本验证类型、构建与关键交互。</p><code id="codeQuickVerify">npm run typecheck && npm run build</code><button class="copy-btn" type="button" data-copy="quickVerify"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>复制验证命令</button><a href="#guide">查看完整接入指南 ↓</a></article>
+      <article><span class="quick-launch__number">01 / INSTALL</span><h3>安装</h3><p>Node.js 18+ · React 18/19 · antd 5.10+/6</p><code id="codeQuickNpm">npm install digua-ui antd react react-dom</code><button class="copy-btn" type="button" data-copy="quickNpm"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>复制安装命令</button></article>
+      <article><span class="quick-launch__number">02 / APPLY</span><h3>应用</h3><p>样式、主题与品牌令牌，同源生效。</p><code id="codeQuickTsx">import { DiguaProvider, Button } from 'digua-ui';
+import 'digua-ui/styles.css';</code></article>
+      <article><span class="quick-launch__number">03 / VERIFY</span><h3>验证</h3><p>类型与构建，一次检查。</p><code id="codeQuickVerify">npm run typecheck && npm run build</code></article>
     </div>
 
     <div class="ai-launch reveal" id="ai">
@@ -246,7 +247,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.6.1，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.7.0，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -317,7 +318,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
           </div>
         </div>
         <div class="dg-card token-panel reveal" data-delay="2" style="margin-top:var(--dg-space-5)">
-          <h3>阴影 · Elevation（悬停演示动效时长）</h3>
+          <h3>阴影 · Elevation（悬停示例动效时长）</h3>
           <div class="motion-row">
             <div class="motion-demo" data-ease="fast"><div class="track"><div class="ball"></div></div><code>fast · 160ms</code></div>
             <div class="motion-demo" data-ease="base"><div class="track"><div class="ball"></div></div><code>base · 320ms</code></div>
@@ -397,7 +398,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       <button class="catbar__item" data-cat="data" aria-pressed="false">数据</button>
       <button class="catbar__item" data-cat="feedback" aria-pressed="false">反馈</button>
       <button class="catbar__item" data-cat="blocks" aria-pressed="false">业务区块</button>
-      <span class="catbar__count" id="catCount">77 个目录条目</span>
+      <span class="catbar__count" id="catCount">107 个目录条目</span>
     </div>
   </div>
 
@@ -536,7 +537,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
           <label class="dg-check dg-check--radio"><input type="radio" name="prec"><span class="dg-check__box"></span>INT8</label>
         </div>
         <div class="demo-row"><span class="demo-label">slider</span>
-          <input type="range" class="dg-slider" id="demoSlider" min="0" max="100" value="64" style="max-width:320px" aria-label="训练进度演示">
+          <input type="range" class="dg-slider" id="demoSlider" min="0" max="100" value="64" style="max-width:320px" aria-label="训练进度示例">
           <span class="dg-slider-value" id="sliderValue">64 / 100</span>
         </div>
       </div>
@@ -1220,7 +1221,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI 已更新至 v1.6.1，组件库按用途分为八组、共 77 个可检索目录条目，全部消费同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI v1.7.0，八组分类、107 个真实交互条目，共享同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1323,8 +1324,8 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
   <section class="section" id="templates">
     <div class="section__head reveal">
       <span class="section__index">12</span>
-      <h2 class="section__title">完整业务模板</h2>
-      <p class="section__desc">五套完整作品，一套交互秩序。玻璃平台延伸出四组透明特效，可切换视口，也可全屏细看。</p>
+      <h2 class="section__title">五种产品形态，一套设计语言。</h2>
+      <p class="section__desc">完整作品，直接操作。</p>
     </div>
 
     <div class="template-overview reveal" id="templateOverview" aria-label="五套业务模板总览">
@@ -1375,7 +1376,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
       </div>
       <div class="template-stage" id="templateStage">
         <div class="template-browser">
-          <div class="template-browser__bar"><span><i></i><i></i><i></i></span><code id="templateUrl">digua.robotics / discover</code><em>LIVE DEMO</em></div>
+          <div class="template-browser__bar"><span><i></i><i></i><i></i></span><code id="templateUrl">digua.robotics / discover</code><em>LIVE PREVIEW</em></div>
           <div class="template-canvas" id="templateCanvas">
 
             <!-- 模板 A：门户首页 -->
@@ -1406,11 +1407,11 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
               <div class="platform-template__body"><div class="platform-template__heading"><div><span class="template-kicker">CURATED FOR ROBOTICS</span><h3>可靠的算法，<br>即取即用。</h3></div><p>经过真实硬件与场景验证的机器人能力。<br>从感知到控制，让你的下一次迭代更快发生。</p></div><div class="platform-template__filters" role="group" aria-label="算法分类"><button class="is-active" data-platform-filter="all" type="button">全部 <span>46</span></button><button data-platform-filter="perception" type="button">视觉感知 <span>18</span></button><button data-platform-filter="control" type="button">运动控制 <span>12</span></button><button data-platform-filter="interaction" type="button">智能交互 <span>16</span></button></div><div class="platform-grid" id="platformGrid"><article class="algorithm-card algorithm-card--featured" data-algorithm="perception yolo world vision"><div class="algorithm-card__visual"><span>YOLO / WORLD</span><div class="vision-frame"><i></i><i></i><i></i><b>OBJECT 04<br>CONF .941</b></div></div><div class="algorithm-card__copy"><span>视觉感知 · 官方</span><h4>YOLO-World</h4><p>开放词汇目标检测，用文本提示识别真实世界中的任意物体。</p><div><strong>mAP 0.872</strong><span>RDK S100 / X5</span></div></div></article><article class="algorithm-card" data-algorithm="perception keypoint pose"><div class="algorithm-card__icon">KP</div><span>视觉感知</span><h4>Keypoint RT</h4><p>轻量级人体与机器人关键点追踪。</p><footer><strong>42 FPS</strong><span>v2.4.0</span></footer></article><article class="algorithm-card" data-algorithm="control vslam navigation"><div class="algorithm-card__icon">VS</div><span>运动控制</span><h4>V-SLAM Core</h4><p>面向边缘设备的稳定视觉定位与建图。</p><footer><strong>11 序列验证</strong><span>v3.1.2</span></footer></article><article class="algorithm-card" data-algorithm="interaction voice agent"><div class="algorithm-card__icon">VA</div><span>智能交互</span><h4>Voice Agent</h4><p>低延迟语音理解与机器人任务编排。</p><footer><strong>180 ms</strong><span>v1.8.0</span></footer></article></div><div class="platform-empty" id="platformEmpty" hidden>没有匹配的算法，请尝试其他关键词。</div></div>
             </article>
 
-            <!-- 模板 E：遵循全站明暗主题的地瓜橙玻璃资产平台，所有金额与业务记录均为演示数据 -->
+            <!-- 模板 E：遵循全站明暗主题的地瓜橙玻璃资产平台，所有金额与业务记录均为示例数据 -->
             <article class="template-page glass-template" data-template-page="glass" role="tabpanel" aria-label="玻璃资产平台模板" hidden>
               <div class="glass-template__ambient" aria-hidden="true"><i></i><i></i><i></i></div>
               <aside class="glass-sidebar">
-                <div class="glass-brand"><span class="glass-brand__mark" aria-hidden="true">L</span><div><strong>LUMINA</strong><small>WEALTH OS / DEMO</small></div></div>
+                <div class="glass-brand"><span class="glass-brand__mark" aria-hidden="true">L</span><div><strong>LUMINA</strong><small>WEALTH OS / 01</small></div></div>
                 <nav class="glass-sidebar__nav" aria-label="资产平台模块">
                   <span class="glass-sidebar__label">工作台</span>
                   <button class="is-active" type="button" data-glass-nav="overview" aria-current="page"><i aria-hidden="true">01</i><span>资产总览</span></button>
@@ -1433,18 +1434,18 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
               <div class="glass-workspace">
                 <header class="glass-topbar">
                   <label class="glass-search"><span class="sr-only">搜索当前资产模块</span><svg width="14" height="14" aria-hidden="true"><use href="#i-search"/></svg><input id="glassSearch" type="search" placeholder="搜索当前模块" autocomplete="off"></label>
-                  <div class="glass-topbar__actions"><span class="glass-avatar" aria-label="演示账户 Hanks">H</span></div>
+                  <div class="glass-topbar__actions"><span class="glass-avatar" aria-label="示例账户 Hanks">H</span></div>
                 </header>
 
                 <main class="glass-content">
                   <div class="glass-heading">
-                    <div><span class="glass-kicker" id="glassPageKicker">OVERVIEW / 演示数据</span><h3 id="glassPageTitle">资产总览</h3><p id="glassPageDescription">资产、趋势与近期记录，一屏尽览。</p></div>
+                    <div><span class="glass-kicker" id="glassPageKicker">OVERVIEW / 示例数据</span><h3 id="glassPageTitle">资产总览</h3><p id="glassPageDescription">资产、趋势与近期记录，一屏尽览。</p></div>
                     <div class="glass-heading__actions"><button class="glass-button glass-button--quiet" id="glassPrivacy" type="button" aria-pressed="false">隐藏金额</button></div>
                   </div>
 
                   <div id="glassDashboard">
                     <section class="glass-metrics" aria-label="资产关键指标">
-                      <article class="glass-metric glass-metric--primary"><span>总资产 <i>演示</i></span><strong data-glass-money data-value="¥248,680.42">¥248,680.42</strong><p><b>+8.4%</b> 较上月同期</p></article>
+                      <article class="glass-metric glass-metric--primary"><span>总资产 <i>示例</i></span><strong data-glass-money data-value="¥248,680.42">¥248,680.42</strong><p><b>+8.4%</b> 较上月同期</p></article>
                       <article class="glass-metric"><span>本月收入</span><strong data-glass-money data-value="¥24,800.00">¥24,800.00</strong><p>3 笔已入账</p></article>
                       <article class="glass-metric"><span>本月支出</span><strong data-glass-money data-value="¥12,460.80">¥12,460.80</strong><p>预算使用 41.5%</p></article>
                       <article class="glass-metric"><span>储蓄率</span><strong>49.8%</strong><p><b>+4.6%</b> 较上月</p></article>
@@ -1464,8 +1465,8 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
                       </section>
 
                       <section class="glass-panel glass-allocation" aria-labelledby="glassAllocationTitle">
-                        <div class="glass-panel__head"><div><span>资产配置</span><h4 id="glassAllocationTitle">组合分布</h4></div><small>演示</small></div>
-                        <div class="glass-allocation__ring"><svg viewBox="0 0 120 120" role="img" aria-label="现金 42%，稳健理财 34%，长期基金 24%"><circle class="track" cx="60" cy="60" r="46"/><circle class="cash" cx="60" cy="60" r="46" pathLength="100"/><circle class="stable" cx="60" cy="60" r="46" pathLength="100"/><circle class="fund" cx="60" cy="60" r="46" pathLength="100"/></svg><div><strong>6.2%</strong><span>年化演示</span></div></div>
+                        <div class="glass-panel__head"><div><span>资产配置</span><h4 id="glassAllocationTitle">组合分布</h4></div><small>示例</small></div>
+                        <div class="glass-allocation__ring"><svg viewBox="0 0 120 120" role="img" aria-label="现金 42%，稳健理财 34%，长期基金 24%"><circle class="track" cx="60" cy="60" r="46"/><circle class="cash" cx="60" cy="60" r="46" pathLength="100"/><circle class="stable" cx="60" cy="60" r="46" pathLength="100"/><circle class="fund" cx="60" cy="60" r="46" pathLength="100"/></svg><div><strong>6.2%</strong><span>年化示例</span></div></div>
                         <ul><li><i class="cash"></i><span>现金账户</span><strong>42%</strong></li><li><i class="stable"></i><span>稳健理财</span><strong>34%</strong></li><li><i class="fund"></i><span>长期基金</span><strong>24%</strong></li></ul>
                       </section>
                     </div>
@@ -1473,7 +1474,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
                     <div class="glass-lower">
                       <section class="glass-panel glass-transactions" aria-labelledby="glassTransactionsTitle">
                         <div class="glass-panel__head"><div><span>最近记录</span><h4 id="glassTransactionsTitle">交易明细</h4></div></div>
-                        <div class="glass-table-wrap"><table><caption class="sr-only">演示交易明细</caption><thead><tr><th scope="col">交易对象</th><th scope="col">分类</th><th scope="col">日期</th><th scope="col">金额</th></tr></thead><tbody id="glassTransactionBody"><tr data-glass-transaction><td><span class="glass-transaction__icon">云</span><div><strong>云栖设计工作室</strong><small>服务收入 · 已入账</small></div></td><td>经营收入</td><td>12 月 20 日</td><td class="income" data-glass-money data-value="+¥8,800.00">+¥8,800.00</td></tr><tr data-glass-transaction><td><span class="glass-transaction__icon">屿</span><div><strong>山屿咖啡</strong><small>日常消费 · 已完成</small></div></td><td>餐饮</td><td>12 月 19 日</td><td data-glass-money data-value="-¥86.00">-¥86.00</td></tr><tr data-glass-transaction><td><span class="glass-transaction__icon">行</span><div><strong>城市出行</strong><small>交通月票 · 周期付款</small></div></td><td>交通</td><td>12 月 18 日</td><td data-glass-money data-value="-¥240.00">-¥240.00</td></tr><tr data-glass-transaction><td><span class="glass-transaction__icon">息</span><div><strong>稳健理财</strong><small>收益结转 · 已入账</small></div></td><td>投资收益</td><td>12 月 17 日</td><td class="income" data-glass-money data-value="+¥326.48">+¥326.48</td></tr></tbody></table></div>
+                        <div class="glass-table-wrap"><table><caption class="sr-only">示例交易明细</caption><thead><tr><th scope="col">交易对象</th><th scope="col">分类</th><th scope="col">日期</th><th scope="col">金额</th></tr></thead><tbody id="glassTransactionBody"><tr data-glass-transaction><td><span class="glass-transaction__icon">云</span><div><strong>云栖设计工作室</strong><small>服务收入 · 已入账</small></div></td><td>经营收入</td><td>12 月 20 日</td><td class="income" data-glass-money data-value="+¥8,800.00">+¥8,800.00</td></tr><tr data-glass-transaction><td><span class="glass-transaction__icon">屿</span><div><strong>山屿咖啡</strong><small>日常消费 · 已完成</small></div></td><td>餐饮</td><td>12 月 19 日</td><td data-glass-money data-value="-¥86.00">-¥86.00</td></tr><tr data-glass-transaction><td><span class="glass-transaction__icon">行</span><div><strong>城市出行</strong><small>交通月票 · 周期付款</small></div></td><td>交通</td><td>12 月 18 日</td><td data-glass-money data-value="-¥240.00">-¥240.00</td></tr><tr data-glass-transaction><td><span class="glass-transaction__icon">息</span><div><strong>稳健理财</strong><small>收益结转 · 已入账</small></div></td><td>投资收益</td><td>12 月 17 日</td><td class="income" data-glass-money data-value="+¥326.48">+¥326.48</td></tr></tbody></table></div>
                         <p class="glass-empty" id="glassSearchEmpty" hidden>当前关键词没有匹配记录。</p>
                       </section>
                       <section class="glass-panel glass-schedule" aria-labelledby="glassScheduleTitle"><div class="glass-panel__head"><div><span>接下来</span><h4 id="glassScheduleTitle">待执行付款</h4></div><small>3 笔</small></div><ol><li><time datetime="2026-12-21">21<small>DEC</small></time><div><strong>工作空间订阅</strong><span>周期付款 · 企业账户</span></div><b data-glass-money data-value="¥399">¥399</b></li><li><time datetime="2026-12-23">23<small>DEC</small></time><div><strong>云服务结算</strong><span>自动扣款 · 对公账户</span></div><b data-glass-money data-value="¥1,280">¥1,280</b></li><li><time datetime="2026-12-26">26<small>DEC</small></time><div><strong>团队账单分账</strong><span>4 位成员 · 待确认</span></div><b data-glass-money data-value="¥860">¥860</b></li></ol></section>
@@ -1481,9 +1482,9 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
                   </div>
 
                   <section class="glass-module" id="glassModuleView" aria-labelledby="glassModuleTitle" hidden>
-                    <div class="glass-module__hero"><span id="glassModuleEyebrow">MODULE / DEMO</span><h4 id="glassModuleTitle">模块</h4><p id="glassModuleDescription"></p></div>
+                    <div class="glass-module__hero"><span id="glassModuleEyebrow">MODULE / OVERVIEW</span><h4 id="glassModuleTitle">模块</h4><p id="glassModuleDescription"></p></div>
                     <div class="glass-module__metrics" id="glassModuleMetrics"></div>
-                    <div class="glass-panel glass-module__records"><div class="glass-panel__head"><div><span>当前模块</span><h4>待处理与最近记录</h4></div><small>演示数据</small></div><div id="glassModuleRows"></div><p class="glass-empty" id="glassModuleEmpty" hidden>当前关键词没有匹配记录。</p></div>
+                    <div class="glass-panel glass-module__records"><div class="glass-panel__head"><div><span>当前模块</span><h4>待处理与最近记录</h4></div><small>示例数据</small></div><div id="glassModuleRows"></div><p class="glass-empty" id="glassModuleEmpty" hidden>当前关键词没有匹配记录。</p></div>
                   </section>
                   <p class="sr-only" id="glassLiveStatus" aria-live="polite"></p>
                 </main>
@@ -1492,11 +1493,11 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
           </div>
         </div>
       </div>
-      <div class="template-caption"><span id="templateCaption">01 / DISCOVER — 品牌门户与产品生态</span><span>同一令牌源 · 真实组件拼装 · 响应式布局</span></div>
+      <div class="template-caption"><span id="templateCaption">01 / DISCOVER — 品牌门户与产品生态</span></div>
     </div>
 
     <section class="glass-effects" id="glassEffects" aria-labelledby="glassEffectsTitle" hidden>
-      <header class="glass-effects__head"><div><span>05 / GLASS INSTRUMENTS</span><h3 id="glassEffectsTitle">把透明，做成可操作的质感。</h3></div><p>材质、计时、折光与通知，四组特效均可直接操作；状态仅保留在本地。</p></header>
+      <header class="glass-effects__head"><div><span>05 / GLASS INSTRUMENTS</span><h3 id="glassEffectsTitle">透明，亦可操作。</h3></div><p>材质、计时、折光与通知。</p></header>
       <div class="glass-effects__grid">
         <article class="glass-effect-card glass-effect-card--material" id="glassMaterialLab" data-tone="copper">
           <div class="glass-effect-card__head"><div><span>01 / MATERIAL</span><h4>玻璃材质实验台</h4></div><small>实时渲染</small></div>
@@ -1514,12 +1515,12 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
           <div class="glass-effect-card__head"><div><span>02 / FOCUS</span><h4>玻璃专注计时</h4></div><small>05 MIN</small></div>
           <div class="glass-timer" id="glassTimer"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="track" cx="70" cy="70" r="58" pathLength="100"/><circle class="value" id="glassTimerRing" cx="70" cy="70" r="58" pathLength="100"/></svg><div><output id="glassTimerValue" aria-label="专注计时剩余时间">05:00</output><span>保持当下，暂离干扰</span></div></div>
           <div class="glass-effect-actions"><button class="glass-button glass-button--gold" id="glassTimerToggle" type="button" aria-pressed="false">开始专注</button><button class="glass-button glass-button--quiet" id="glassTimerReset" type="button">重置</button></div>
-          <p class="glass-effect-card__status" id="glassTimerStatus" aria-live="polite">5 分钟演示计时，尚未开始。</p>
+          <p class="glass-effect-card__status" id="glassTimerStatus" aria-live="polite">5 分钟示例计时，尚未开始。</p>
         </article>
 
         <article class="glass-effect-card glass-effect-card--tilt">
-          <div class="glass-effect-card__head"><div><span>03 / REFRACTION</span><h4>折光演示卡</h4></div><small>POINTER + KEYBOARD</small></div>
-          <div class="glass-tilt-stage"><button class="glass-tilt-card" id="glassTiltCard" type="button" aria-pressed="false" aria-label="翻转折光演示卡"><span class="glass-tilt-card__inner"><span class="glass-tilt-card__face glass-tilt-card__front"><small>LUMINA / DEMO</small><strong>6428</strong><span>ASSET MEMBER</span><b>点击或按 Enter 翻面 ↗</b></span><span class="glass-tilt-card__face glass-tilt-card__back"><small>DEMO ONLY</small><strong>透明不等于隐形。</strong><span>边缘高光 · 背景折射 · 表面层次</span><b>再次点击返回正面</b></span></span></button></div>
+          <div class="glass-effect-card__head"><div><span>03 / REFRACTION</span><h4>折光示例卡</h4></div><small>POINTER + KEYBOARD</small></div>
+          <div class="glass-tilt-stage"><button class="glass-tilt-card" id="glassTiltCard" type="button" aria-pressed="false" aria-label="翻转折光示例卡"><span class="glass-tilt-card__inner"><span class="glass-tilt-card__face glass-tilt-card__front"><small>LUMINA / GLASS</small><strong>6428</strong><span>ASSET MEMBER</span><b>点击或按 Enter 翻面 ↗</b></span><span class="glass-tilt-card__face glass-tilt-card__back"><small>LOCAL INTERACTION</small><strong>透明不等于隐形。</strong><span>边缘高光 · 背景折射 · 表面层次</span><b>再次点击返回正面</b></span></span></button></div>
           <p class="glass-effect-card__status" id="glassTiltStatus" aria-live="polite">移动指针查看折光，点击卡片翻面。</p>
         </article>
 
@@ -1551,7 +1552,7 @@ import 'digua-ui/styles.css';</code><button class="copy-btn" type="button" data-
     </div>
 
     <div class="dg-quickstart reveal">
-      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">完整源码</span><h3>一个命令，拿到整套资源</h3><p>单文件已内联展示站全部 CSS、JS 和工程 ZIP。完整工程包含正式 React 包、TypeScript、测试、组件 API 文档、设计令牌、CI 与 MIT License；不是只有效果截图的演示素材。</p><button class="dg-btn dg-btn--default" id="downloadPackage">下载完整工程 ZIP</button><a class="dg-btn dg-btn--default" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub 公共仓库</a><a class="dg-btn dg-btn--default" href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包</a><span class="dg-field__hint" id="packageStatus">ZIP 内不含 node_modules；正式包需安装 peer dependencies。</span></div>
+      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">完整源码</span><h3>一个命令，拿到整套资源</h3><p>单文件已内联展示站全部 CSS、JS 和工程 ZIP。完整工程包含正式 React 包、TypeScript、测试、组件 API 文档、设计令牌、CI 与 MIT License；不是只有效果截图的示例素材。</p><button class="dg-btn dg-btn--default" id="downloadPackage">下载完整工程 ZIP</button><a class="dg-btn dg-btn--default" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub 公共仓库</a><a class="dg-btn dg-btn--default" href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包</a><span class="dg-field__hint" id="packageStatus">ZIP 内不含 node_modules；正式包需安装 peer dependencies。</span></div>
       <div class="code-block dg-quickstart__code">
         <div class="code-block__bar"><span>Terminal · macOS / Linux</span><button class="copy-btn" data-copy="download"><svg width="12" height="12"><use href="#i-copy"/></svg>复制命令</button></div>
         <pre id="codeDownload">curl -fsSL https://digua-ai.d-robotics.cc/p/6prg4uhznd/raw -o digua-ui.html
@@ -1607,7 +1608,7 @@ python3 -m http.server 8931 --bind 127.0.0.1
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
     <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.6.1 · React + TypeScript · ESM/CJS</span><span>77 个目录条目 · 5 套业务 DEMO · 4 组玻璃特效 · AI-ready</span></div>
+    <div class="footer__bottom"><span>digua-ui / v1.7.0 · React + TypeScript · ESM/CJS</span><span>107 个交互条目 · 5 套完整作品 · 4 组玻璃特效 · AI-ready</span></div>
   </footer>
 </main>
 
@@ -1799,6 +1800,7 @@ io.observe(n);
 <script type="application/octet-stream" id="diguaPackage">__DIGUA_PACKAGE_BASE64__</script>
 <script src="./scripts/main.js"></script>
 <script src="./scripts/premium.js"></script>
+<script src="./scripts/kinetic.js"></script>
 <script src="./scripts/catalog.js"></script>
 </body>
 </html>

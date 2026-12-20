@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Digua UI 发布物浏览器验收；需 Python Playwright 与本地静态服务。
 
-门户按三层组织：快速开始 → DEMO 巡览 → 组件目录工作台。
-组件交互用例先打开对应目录条目（window.DiguaCatalog.select），再操作真实演示。
+门户按三层组织：快速开始 → 完整作品 → 组件目录工作台。
+组件交互用例先打开对应目录条目（window.DiguaCatalog.select），再操作真实示例。
 """
 from __future__ import annotations
 
@@ -17,8 +17,9 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.6.1"
-CATALOG_ITEMS = 77
+VERSION = "1.7.0"
+CATALOG_ITEMS = 107
+KINETIC_ITEMS = 30
 results: list[tuple[str, bool, str]] = []
 
 
@@ -50,12 +51,6 @@ class Portal:
 
     def current(self) -> str:
         return self.page.locator('.catalog__item[aria-current="true"]').get_attribute("data-slug") or ""
-
-    def pause_tour(self) -> None:
-        """关闭 DEMO 自动巡览，避免 8 秒自动切换干扰模板用例。"""
-        button = self.page.locator("#demoTourPlay")
-        if button.get_attribute("aria-pressed") == "true":
-            button.click()
 
     def load(self, suffix: str = "") -> None:
         self.page.goto(BASE_URL + suffix, wait_until="domcontentloaded", timeout=60000)
@@ -113,7 +108,7 @@ def main() -> None:
             assert page.locator("#motionPrelude, #elements, #featured").evaluate_all("els => els.every(el => getComputedStyle(el).display === 'none')")
             nav = page.locator(".topbar__nav a").evaluate_all("els => els.map(el => el.getAttribute('href'))")
             assert nav == ["#start", "#templates", "#library", "#palette", "#guide"], nav
-        run("三层阅读顺序与导航：快速开始 → DEMO 巡览 → 组件库", order_test)
+        run("三层阅读顺序与导航：快速开始 → 完整作品 → 组件库", order_test)
 
         def catalog_test() -> None:
             assert page.locator("section[data-cat]").count() == 9
@@ -123,11 +118,36 @@ def main() -> None:
             groups = page.locator(".catalog__group").evaluate_all("els => els.map(el => [el.dataset.group, el.querySelectorAll('.catalog__item').length])")
             assert sum(count for _, count in groups) == CATALOG_ITEMS and all(count for _, count in groups), groups
             assert page.locator("#catalogPreview .component-block").count() == 1 and portal.current() == "button"
+            liquid_move = page.evaluate("""() => {
+                const lens = document.querySelector('#catalogSidebar .dg-liquid-selection');
+                const selected = document.querySelector('.catalog__item[aria-current="true"]');
+                const before = lens.style.getPropertyValue('--dg-liquid-y');
+                const initialBox = lens.getBoundingClientRect();
+                const selectedBox = selected.getBoundingClientRect();
+                const initialAligned = Math.abs(initialBox.left - selectedBox.left) < 1 && Math.abs(initialBox.top - selectedBox.top) < 1;
+                document.querySelector('.catalog__item[data-slug="tag"]').click();
+                return {
+                    initialAligned,
+                    before,
+                    after: lens.style.getPropertyValue('--dg-liquid-y'),
+                    animations: lens.getAnimations().length,
+                    current: document.querySelector('.catalog__item[aria-current="true"]').dataset.slug,
+                    backdrop: getComputedStyle(lens).backdropFilter
+                };
+            }""")
+            assert liquid_move["initialAligned"], f"目录液态透镜未对齐当前项：{liquid_move}"
+            assert liquid_move["before"] != liquid_move["after"] and liquid_move["current"] == "tag", liquid_move
+            assert liquid_move["animations"] > 0 and liquid_move["backdrop"] != "none", liquid_move
             # 目录条目标题统一为“组件名 + 中文用途”，不保留纯文案式标题。
             titles = page.locator(".catalog__item span").evaluate_all("els => els.map(el => el.textContent)")
             assert titles[0] == "Button 按钮", titles[:3]
             assert any(title.startswith("按钮体系 Button") for title in titles) and any(title.startswith("Micro Tiles") for title in titles), titles
-        run("77 个目录条目 / 八组分类 / 默认打开 Button", catalog_test)
+            kinetic_slugs = page.evaluate("window.DiguaKinetics.items.map(item => item.slug)")
+            assert len(kinetic_slugs) == KINETIC_ITEMS and len(set(kinetic_slugs)) == KINETIC_ITEMS
+            assert all(page.locator(f'.catalog__item[data-slug="{slug}"]').count() == 1 for slug in kinetic_slugs)
+            assert page.locator("#kineticSource .kinetic-component").count() == KINETIC_ITEMS
+            assert page.locator("#catalogPreview .kinetic-component").count() == 0
+        run(f"{CATALOG_ITEMS} 个目录条目 / 八组分类 / 30 个原创新交互 / 默认打开 Button", catalog_test)
 
         def share_test() -> None:
             page.locator('.catalog__item[data-slug="data-grid"]').click()
@@ -171,7 +191,7 @@ def main() -> None:
             portal.open_item("tag")
             assert preview.locator(".demo-row:visible").count() == 1 and preview.locator(".demo-row:visible .dg-label, .demo-row:visible .demo-label").count() >= 1, "拆分后未恢复同块内的其他控件"
             assert preview.locator(".component-block, .element-card, .micro-launch__grid").count() == 1
-        run("混合演示按条目拆分（Input/Select/Textarea/Switch/Overlay/Tooltip）", split_test)
+        run("混合示例按条目拆分（Input/Select/Textarea/Switch/Overlay/Tooltip）", split_test)
 
         def search_keyboard_test() -> None:
             search = page.locator("#catalogSearch")
@@ -209,32 +229,55 @@ def main() -> None:
             page.wait_for_function("document.querySelector('#catalogCopy').textContent !== '已复制'", timeout=4000)
             page.locator("#catalogPreviewTab").click()
             assert page.locator("#catalogPreview #demoGrid").is_visible()
-        run("代码 / 说明面板 / 键盘切换标签 / 复制演示代码", panel_test)
+        run("代码 / 说明面板 / 键盘切换标签 / 复制示例代码", panel_test)
 
-        def tour_test() -> None:
+        def showcase_launch_test() -> None:
             page.locator("#templates").scroll_into_view_if_needed()
             page.wait_for_timeout(200)
-            portal.pause_tour()
-            assert page.locator("#demoTourPlay").get_attribute("aria-pressed") == "false"
-            assert page.locator("#demoTourPlay").inner_text() == "播放巡览"
+            visible_text = page.locator("body").inner_text()
+            assert "DEMO" not in visible_text.upper() and "演示" not in visible_text
+            assert page.locator('#start [data-copy="quickNpm"]').count() == 1
+            assert page.locator("#start .quick-launch__steps .copy-btn").count() == 1
+            assert page.locator("#copyAiPrimary").count() == 1, "AI 接入区应保留独立主复制动作"
+            assert page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags, #demoTourStatus").count() == 0
             assert page.locator("[data-template-tab]").count() == 5
             assert page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0
-            page.locator('[data-template-tab="portal"]').click()
-            assert page.locator("#demoTourStatus").inner_text() == "机器智能门户 · 01 / 05"
-            page.locator("#demoTourNext").click()
-            assert page.locator("#demoTourStatus").inner_text() == "算力控制台 · 02 / 05"
-            assert page.locator('#templateShowcase [data-template-page="console"]').is_visible()
-            page.locator("#demoTourPrevious").click()
-            page.locator("#demoTourPrevious").click()
-            assert page.locator("#demoTourStatus").inner_text() == "玻璃资产平台 · 05 / 05"
-            page.locator("#demoTourNext").click()
-            assert page.locator("#demoTourStatus").inner_text() == "机器智能门户 · 01 / 05"
-            assert page.locator("#demoTourTags button").count() == 3
-            page.locator("#demoTourTags button").first.click()
-            page.wait_for_timeout(500)
-            assert portal.current() == "button" and "component=button" in page.url
-            assert page.locator("#catalogItemTitle").evaluate("el => document.activeElement === el")
-        run("DEMO 巡览：暂停 / 前后循环 / 组件回链直达目录", tour_test)
+            assert page.locator("#templates .section__title").inner_text() == "五种产品形态，一套设计语言。"
+            assert page.locator("#templateCaption").inner_text().startswith("01 / DISCOVER")
+            template_lens = page.locator("#templateShowcase .template-tabs .dg-liquid-selection")
+            assert template_lens.count() == 1 and "is-ready" in template_lens.get_attribute("class")
+            template_lens_before = template_lens.evaluate("el => el.style.getPropertyValue('--dg-liquid-x')")
+            page.locator('[data-template-tab="console"]').click()
+            console = page.locator('#templateShowcase [data-template-page="console"]')
+            assert console.is_visible() and page.locator("#templateCaption").inner_text().startswith("02 / OPERATE")
+            assert console.evaluate("el => el.getAnimations().length > 0"), "作品切换缺少连续进入过渡"
+            page.wait_for_timeout(700)
+            template_liquid = page.evaluate("""() => {
+                const lens = document.querySelector('#templateShowcase .template-tabs .dg-liquid-selection');
+                const tab = document.querySelector('[data-template-tab="console"]');
+                const a = lens.getBoundingClientRect(), b = tab.getBoundingClientRect();
+                return {x:lens.style.getPropertyValue('--dg-liquid-x'), aligned:Math.abs(a.left-b.left)<1 && Math.abs(a.top-b.top)<1};
+            }""")
+            assert template_liquid["x"] != template_lens_before and template_liquid["aligned"], f"作品液态透镜未跟随选择：{template_liquid}"
+            tabs = page.locator("[data-template-tab]")
+            assert tabs.evaluate_all("""els => els.every(el => {
+                const panel = document.getElementById(el.getAttribute('aria-controls'));
+                return el.id && panel && panel.getAttribute('aria-labelledby') === el.id &&
+                    el.tabIndex === (el.getAttribute('aria-selected') === 'true' ? 0 : -1);
+            })""")
+            page.locator('[data-template-tab="console"]').focus()
+            page.keyboard.press("End")
+            assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
+            assert page.evaluate("document.activeElement.dataset.templateTab") == "glass"
+            page.keyboard.press("Home")
+            assert page.locator('#templateShowcase [data-template-page="portal"]').is_visible()
+            page.keyboard.press("ArrowLeft")
+            assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
+            page.keyboard.press("ArrowRight")
+            assert page.locator('#templateShowcase [data-template-page="portal"]').is_visible()
+            page.wait_for_timeout(8500)
+            assert page.locator("#templateShowcase").get_attribute("data-active-template") == "portal", "作品区仍在自动切换"
+        run("完整作品：无自动巡览 / 五套选项卡 / 键盘与 ARIA / 连续过渡 / 发布会文案", showcase_launch_test)
 
         def theme_test() -> None:
             before = page.locator("html").get_attribute("data-theme")
@@ -291,7 +334,12 @@ def main() -> None:
             assert box
             page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
             page.mouse.down()
-            assert button.evaluate("el => getComputedStyle(el).transform") != "none"
+            page.wait_for_function("""() => {
+                const button = document.querySelector('[data-copy="quickNpm"]');
+                return button.matches(':active') && getComputedStyle(button).transform !== 'none';
+            }""", timeout=1000)
+            press_state = button.evaluate("el => ({active: el.matches(':active'), transform: getComputedStyle(el).transform})")
+            assert press_state["active"] and press_state["transform"] != "none", f"按压态未生效：{press_state}"
             page.mouse.up()
             page.wait_for_function("document.querySelector('[data-copy=quickNpm]').classList.contains('is-copied')")
             assert button.locator("use").get_attribute("href") == "#i-check"
@@ -380,8 +428,216 @@ def main() -> None:
             assert "重播" in page.locator("#elementOrbitStatus").inner_text()
         run("12 组界面元素逐个打开 / 滑动 / 选择 / 加载 / 玻璃 / 反馈", interface_elements_test)
 
+        def open_kinetic(slug: str):
+            portal.open_item(slug)
+            stage = page.locator(f"#catalogPreview [data-kinetic='{slug}'] .kinetic-stage")
+            assert stage.count() == 1 and stage.is_visible(), f"{slug} 未进入真实目录预览"
+            return stage
+
+        def kinetic_feedback_general_test() -> None:
+            stage = open_kinetic("merge-drops")
+            toggle = stage.locator(".kinetic-action")
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "false" and "is-paused" in stage.get_attribute("class")
+            assert "继续融合" in toggle.inner_text()
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "true"
+
+            stage = open_kinetic("tide-progress")
+            stage.locator("input").evaluate("el => { el.value='82'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert stage.locator(".kinetic-tide output").inner_text() == "82%"
+            assert stage.locator(".kinetic-tide").evaluate("el => el.style.getPropertyValue('--kinetic-value')") == "82%"
+
+            stage = open_kinetic("dot-revolve")
+            toggle = stage.locator(".kinetic-action")
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "false" and "is-paused" in stage.get_attribute("class")
+
+            stage = open_kinetic("blocks-scale")
+            stage.locator(".kinetic-action").click()
+            assert "is-replaying" in stage.get_attribute("class")
+            assert "已重播" in page.locator("#catalogPreview [data-kinetic-status]").text_content()
+
+            stage = open_kinetic("download-ring")
+            download = stage.locator(".kinetic-download")
+            download.click()
+            page.wait_for_function("document.querySelector('#catalogPreview .kinetic-download').classList.contains('is-complete')")
+            assert download.locator("output").inner_text() == "100%" and download.locator("strong").inner_text() == "已就绪"
+            assert download.get_attribute("aria-label") == "重新下载"
+
+            stage = open_kinetic("squash-play")
+            play = stage.locator(".kinetic-play")
+            play.click()
+            assert play.get_attribute("aria-pressed") == "false" and play.get_attribute("aria-label") == "播放波形"
+            assert "is-paused" in stage.get_attribute("class")
+
+            stage = open_kinetic("ripple-pad")
+            stage.locator(".kinetic-ripple-pad").click()
+            assert stage.locator(".kinetic-ripple").count() == 1
+            assert "涟漪已扩散" in page.locator("#catalogPreview [data-kinetic-status]").text_content()
+
+            stage = open_kinetic("bookmark-pop")
+            bookmark = stage.locator(".kinetic-bookmark")
+            bookmark.click()
+            assert bookmark.get_attribute("aria-pressed") == "true" and bookmark.locator("span").inner_text() == "已收藏"
+            assert bookmark.get_attribute("aria-label") == "取消收藏当前作品"
+
+            stage = open_kinetic("jelly-button")
+            jelly = stage.locator(".kinetic-jelly")
+            jelly.click()
+            jelly.click()
+            assert stage.locator(".kinetic-jelly__count").inner_text() == "2 次触发"
+        run("新增交互 1/3：9 个反馈与通用组件的真实状态和指针操作", kinetic_feedback_general_test)
+
+        def kinetic_form_test() -> None:
+            stage = open_kinetic("swipe-confirm")
+            slider = stage.locator("input[type=range]")
+            slider.focus()
+            page.keyboard.press("End")
+            assert stage.locator(".kinetic-swipe").get_attribute("data-confirmed") == "true"
+            assert stage.locator("output").inner_text() == "确认完成" and slider.input_value() == "100"
+
+            stage = open_kinetic("rocker-switch")
+            rocker = stage.locator(".kinetic-rocker")
+            rocker.click()
+            assert rocker.get_attribute("aria-checked") == "true" and rocker.locator("output").inner_text() == "已开启"
+
+            stage = open_kinetic("stretch-toggle")
+            stretch = stage.locator(".kinetic-stretch")
+            stretch.click()
+            assert stretch.get_attribute("aria-checked") == "false" and stretch.locator("output").inner_text() == "已关闭"
+
+            stage = open_kinetic("checklist-flow")
+            checks = stage.locator("input[type=checkbox]")
+            for index in range(checks.count()):
+                if not checks.nth(index).is_checked():
+                    checks.nth(index).check()
+            assert stage.locator("output").inner_text() == "3 / 3 已完成"
+            assert "全部事项已完成" in page.locator("#catalogPreview [data-kinetic-status]").text_content()
+
+            stage = open_kinetic("elastic-string")
+            stage.locator("input").evaluate("el => { el.value='80'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert stage.locator("path").get_attribute("d") == "M20 70 Q160 150 300 70"
+
+            stage = open_kinetic("scrub-wave")
+            stage.locator("input").evaluate("el => { el.value='20'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert stage.locator(".kinetic-waveform i.is-active").count() == 20
+            assert stage.locator("output").inner_text() == "00:20 / 00:30"
+        run("新增交互 2/3：6 个表单组件的键盘、阈值、开关与计数", kinetic_form_test)
+
+        def kinetic_data_motion_test() -> None:
+            stage = open_kinetic("chart-crosshair")
+            stage.locator("input").evaluate("el => { el.value='5'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert stage.locator("output").inner_text() == "周六 · 82 ms"
+            assert stage.locator(".kinetic-chart__point").get_attribute("cx") == "280"
+
+            for slug in ("gooey-tabs", "worm-dots"):
+                stage = open_kinetic(slug)
+                tabs = stage.locator("[role=tab]")
+                assert tabs.count() == 3 and stage.locator("[role=tabpanel]").count() == 1
+                tabs.first.focus()
+                page.keyboard.press("ArrowRight")
+                assert tabs.nth(1).get_attribute("aria-selected") == "true" and tabs.nth(1).get_attribute("tabindex") == "0"
+                assert stage.locator(".kinetic-tabs__panel strong").inner_text() == "0.872"
+                assert stage.locator("[role=tabpanel]").get_attribute("aria-labelledby") == tabs.nth(1).get_attribute("id")
+                page.keyboard.press("End")
+                assert tabs.nth(2).get_attribute("aria-selected") == "true"
+
+            stage = open_kinetic("radial-menu")
+            toggle = stage.locator(".kinetic-radial__toggle")
+            assert stage.locator(".kinetic-radial__action").first.evaluate("el => getComputedStyle(el).visibility") == "hidden"
+            toggle.click()
+            assert toggle.get_attribute("aria-expanded") == "true"
+            stage.locator(".kinetic-radial__action").first.click()
+            assert stage.locator("output").inner_text() == "新建已就绪" and toggle.get_attribute("aria-expanded") == "false"
+            assert toggle.evaluate("el => document.activeElement === el")
+
+            stage = open_kinetic("contents-follow")
+            stage.locator("nav button").nth(2).click()
+            page.wait_for_timeout(650)
+            assert stage.locator("nav button").nth(2).get_attribute("aria-current") == "true"
+
+            stage = open_kinetic("magnet-grid")
+            magnet = stage.locator(".kinetic-magnet")
+            center_dot = magnet.locator("i").nth(24)
+            before = center_dot.evaluate("el => el.style.transform")
+            magnet.focus()
+            page.keyboard.press("ArrowRight")
+            after = center_dot.evaluate("el => el.style.transform")
+            assert after and after != before and "translate" in after
+
+            stage = open_kinetic("depth-stack")
+            stage.locator(".kinetic-depth__next").click()
+            assert stage.locator(".kinetic-depth article").nth(1).get_attribute("data-depth") == "0"
+            assert "训练收敛已置于最前" in page.locator("#catalogPreview [data-kinetic-status]").text_content()
+
+            stage = open_kinetic("snap-grid")
+            stage.locator(".kinetic-snap__shuffle").click()
+            assert stage.locator(".kinetic-snap i").count() == 9
+            assert "九宫格已重新排列" in page.locator("#catalogPreview [data-kinetic-status]").text_content()
+
+            stage = open_kinetic("rank-change")
+            stage.locator(".kinetic-rank__next").click()
+            first = stage.locator(".kinetic-rank article").first
+            assert first.get_attribute("data-name") == "Beacon" and first.locator("output").inner_text() == "88"
+            assert first.locator("span").inner_text() == "01"
+
+            stage = open_kinetic("donut-drilldown")
+            stage.locator(".kinetic-donut__legend button").nth(1).click()
+            assert stage.locator(".kinetic-donut strong").inner_text() == "34%" and stage.locator(".kinetic-donut span").inner_text() == "推理"
+            assert stage.locator("[data-segment='1']").evaluate("el => el.classList.contains('is-active')")
+
+            stage = open_kinetic("contribution-map")
+            assert stage.locator(".kinetic-heatmap i").count() == 35
+            stage.locator("input").evaluate("el => { el.value='34'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert stage.locator(".kinetic-heatmap i.is-active").count() == 1
+            assert stage.locator("output").inner_text() == "12 月 04 日 · 2 次提交"
+
+            stage = open_kinetic("funnel-flow")
+            stage.locator(".kinetic-funnel button").nth(2).click()
+            assert stage.locator("output").inner_text() == "部署 · 31% 转化"
+            assert stage.locator(".kinetic-funnel button[aria-pressed=true]").count() == 1
+
+            stage = open_kinetic("fare-calendar")
+            stage.locator(".kinetic-fares button").nth(1).click()
+            assert stage.locator("output").inner_text() == "周二 · ¥420 · 已选择"
+            assert stage.locator(".kinetic-fares button[aria-pressed=true]").count() == 1
+
+            stage = open_kinetic("karaoke-lines")
+            karaoke = stage.locator(".kinetic-karaoke__toggle")
+            karaoke.click()
+            assert karaoke.get_attribute("aria-pressed") == "false" and "is-paused" in stage.get_attribute("class")
+
+            stage = open_kinetic("transcript-sync")
+            transcript_toggle = stage.locator(".kinetic-transcript__toggle")
+            if transcript_toggle.get_attribute("aria-pressed") == "true":
+                transcript_toggle.click()
+            assert transcript_toggle.get_attribute("aria-pressed") == "false"
+            stage.locator(".kinetic-transcript__controls input").evaluate("el => { el.value='3'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert stage.locator("[data-word='3']").evaluate("el => el.classList.contains('is-active')")
+            transcript_toggle.click()
+            assert transcript_toggle.get_attribute("aria-pressed") == "true"
+            transcript_toggle.click()
+            assert transcript_toggle.get_attribute("aria-pressed") == "false"
+
+            slugs = page.evaluate("window.DiguaKinetics.items.map(item => item.slug)")
+            assert len(slugs) == KINETIC_ITEMS
+            page.set_viewport_size({"width": 390, "height": 844})
+            for slug in slugs:
+                stage = open_kinetic(slug)
+                small = stage.locator("button, input[type=range]").evaluate_all("""els => els.filter(el => {
+                    const style = getComputedStyle(el), rect = el.getBoundingClientRect();
+                    return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0 &&
+                        (rect.width < 43.5 || rect.height < 43.5);
+                }).map(el => ({className:el.className,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}))""")
+                assert not small, f"{slug} 存在小于 44px 的触控目标：{small}"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), f"{slug} 在 390px 造成横向溢出"
+                if slug == "checklist-flow":
+                    assert stage.locator("label").evaluate_all("els => els.every(el => el.getBoundingClientRect().height >= 43.5)")
+            page.set_viewport_size({"width": 1440, "height": 1000})
+        run("新增交互 3/3：15 个数据与动效组件 / 30 个组件移动触控与溢出", kinetic_data_motion_test)
+
         def template_integrity_test() -> None:
-            portal.pause_tour()
             assert page.locator(".template-overview__scale").count() == 5
             assert page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 5
             assert page.locator(".template-overview__scale [id]").count() == 0
@@ -439,7 +695,6 @@ def main() -> None:
         run("五套模板 / 移动视口 / 全屏 / 过滤 / 玻璃特效联动", template_showcase_test)
 
         def glass_platform_test() -> None:
-            portal.pause_tour()
             page.locator('[data-template-tab="glass"]').click()
             glass = page.locator('#templateShowcase [data-template-page="glass"]')
             assert glass.is_visible() and page.locator("#glassEffects").is_visible()
@@ -610,8 +865,9 @@ def main() -> None:
                 probe.remove();
                 return matches;
             }"""), "减少透明度降级未使用当前主题的 elevated 表面"
+            assert page.locator(".dg-liquid-selection").evaluate_all("els => els.length === 2 && els.every(el => getComputedStyle(el).backdropFilter === 'none' && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)')"), "液态透镜未按减少透明度偏好回退为实色表面"
             cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "no-preference"}]})
-        run("玻璃材质实时渲染 / 三种色调 / 专注计时 / 减少透明度降级", glass_material_timer_test)
+        run("玻璃材质实时渲染 / 三种色调 / 专注计时 / 液态透镜减少透明度降级", glass_material_timer_test)
 
         def glass_tilt_toast_test() -> None:
             page.locator('[data-template-tab="glass"]').click()
@@ -708,7 +964,8 @@ def main() -> None:
                 page.locator("#templates").scroll_into_view_if_needed()
                 page.wait_for_timeout(300)
                 assert_axe("#templates")
-                for slug in ("button", "form", "data-grid", "modal", "micro-status", "node-stepper", "glass-dock", "login"):
+                for slug in ("button", "form", "data-grid", "modal", "micro-status", "node-stepper", "glass-dock", "login",
+                             "merge-drops", "swipe-confirm", "gooey-tabs", "radial-menu", "magnet-grid", "donut-drilldown", "transcript-sync"):
                     portal.open_item(slug)
                     page.wait_for_timeout(150)
                     assert_axe("#library")
@@ -723,7 +980,7 @@ def main() -> None:
             finally:
                 page.emulate_media(reduced_motion="no-preference")
             page.mouse.move(5, 5)
-        run("首屏 / 快速开始 / DEMO 巡览 / 目录工作台（8 个条目）与五套模板 axe 审计", accessibility_test)
+        run("首屏 / 快速开始 / 完整作品 / 目录工作台（15 个条目）与五套模板 axe 审计", accessibility_test)
 
         def table_flip_test() -> None:
             portal.open_item("table")
@@ -909,37 +1166,38 @@ def main() -> None:
 
         def lens_test() -> None:
             portal.open_item("scene-lens")
-            assert page.locator(".dg-lens-brand use").get_attribute("href") == "#dg-brand-mark"
-            assert page.locator("#dg-compute-lab").count() == 1
-            assert page.locator("#dg-robot-lab").count() == 0
-            assert "地瓜机器人" in page.locator(".dg-lens-brand").inner_text()
+            assert page.locator(".dg-lens-brand use").get_attribute("href") == "#dg-brand-mark", "Scene Lens 品牌图形引用错误"
+            assert page.locator("#dg-compute-lab").count() == 1, "算力场景 SVG 数量错误"
+            assert page.locator("#dg-robot-lab").count() == 0, "旧机器人场景仍然存在"
+            assert "地瓜机器人" in page.locator(".dg-lens-brand").inner_text(), "Scene Lens 品牌文字缺失"
             page.locator("#lensRange").evaluate("el => { el.value='50'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
-            assert page.locator("#lensValue").inner_text() == "50"
-            assert page.locator("#lensZone").inner_text().startswith("02")
+            assert page.locator("#lensValue").inner_text() == "50", "Range 输入未同步到 50"
+            assert page.locator("#lensZone").inner_text().startswith("02"), f"50% 场景分区错误：{page.locator('#lensZone').inner_text()}"
             zoom_width = page.locator("#lensZoom").evaluate("el => el.getBoundingClientRect().width")
-            viewport_width = page.locator("#lensViewport").evaluate("el => el.getBoundingClientRect().width")
-            assert abs(zoom_width - viewport_width * 1.35) < 1
+            scene_width = page.locator("#lensViewport .dg-lens__scene").evaluate("el => el.getBoundingClientRect().width")
+            assert abs(zoom_width - scene_width * 1.35) < 1, f"放大倍率错误：zoom={zoom_width}, scene={scene_width}, expected={scene_width * 1.35}"
             page.locator('[data-lens-set="100"]').click()
-            assert page.locator("#lensValue").inner_text() == "100"
-            assert page.locator("#lensZone").inner_text().startswith("03")
-            assert page.locator("#lensSceneIndex").inner_text() == "SCENE 03 / 03"
+            assert page.locator("#lensValue").inner_text() == "100", "100% 快捷定位未同步数值"
+            assert page.locator("#lensZone").inner_text().startswith("03"), f"100% 场景分区错误：{page.locator('#lensZone').inner_text()}"
+            assert page.locator("#lensSceneIndex").inner_text() == "SCENE 03 / 03", f"场景序号错误：{page.locator('#lensSceneIndex').inner_text()}"
             circle_right = page.locator("#lensCircle").evaluate("el => el.getBoundingClientRect().right")
             viewport_right = page.locator("#lensViewport").evaluate("el => el.getBoundingClientRect().right")
-            assert circle_right <= viewport_right + 1
+            assert circle_right <= viewport_right + 1, f"100% 镜头越过右边界：circle={circle_right}, viewport={viewport_right}"
             page.locator("#lensRange").focus()
             page.keyboard.press("Home")
             circle_left = page.locator("#lensCircle").evaluate("el => el.getBoundingClientRect().left")
             viewport_left = page.locator("#lensViewport").evaluate("el => el.getBoundingClientRect().left")
-            assert circle_left >= viewport_left - 1
+            assert circle_left >= viewport_left - 1, f"Home 后镜头越过左边界：circle={circle_left}, viewport={viewport_left}, value={page.locator('#lensValue').inner_text()}"
             page.keyboard.press("ArrowRight")
-            assert page.locator("#lensValue").inner_text() == "1"
+            assert page.locator("#lensValue").inner_text() == "1", f"ArrowRight 后数值错误：{page.locator('#lensValue').inner_text()}"
             box = page.locator("#lensRange").bounding_box()
-            assert box
+            assert box, "Range 没有可拖动区域"
             page.mouse.move(box["x"] + box["width"] * .5, box["y"] + box["height"] / 2)
             page.mouse.down()
             page.mouse.move(box["x"] + box["width"] * .78, box["y"] + box["height"] / 2, steps=8)
             page.mouse.up()
-            assert int(page.locator("#lensValue").inner_text()) > 65
+            dragged_value = int(page.locator("#lensValue").inner_text())
+            assert dragged_value > 65, f"拖动后数值不足：{dragged_value}, range={box}"
             page.locator('[data-lens-set="50"]').click()
         run("Scene Lens 拖动 / 键盘 / 放大对齐", lens_test)
 
@@ -985,10 +1243,9 @@ def main() -> None:
                         assert "package/lib/index.css" in npm_files
         run("页面内完整工程 ZIP 下载", download_test)
 
-        # 关键视觉截图：首屏、快速开始、DEMO 巡览、目录工作台（多个条目）与移动端。
+        # 关键视觉截图：首屏、快速开始、完整作品、目录工作台（多个条目）与移动端。
         if page.locator("html").get_attribute("data-theme") == "dark":
             page.locator("#themeToggle").click()
-        portal.pause_tour()
         page.evaluate("document.getElementById('toastStack').innerHTML='';document.getElementById('notifyStack').innerHTML='';window.scrollTo(0,0)")
         page.wait_for_timeout(400)
         page.screenshot(path=str(ARTIFACTS / "qa-desktop.png"), full_page=False)
@@ -998,9 +1255,10 @@ def main() -> None:
         page.locator("#templates").scroll_into_view_if_needed()
         page.locator('[data-template-tab="console"]').click()
         page.wait_for_timeout(350)
-        page.locator("#templates").screenshot(path=str(ARTIFACTS / "qa-demo-tour.png"))
+        page.locator("#templates").screenshot(path=str(ARTIFACTS / "qa-showcase.png"))
         for slug, name in (("button", "button"), ("form", "form"), ("data-grid", "data"), ("modal", "overlay"), ("micro-status", "micro"),
-                           ("shared-element", "shared"), ("glass-token", "glass"), ("node-stepper", "stepper"), ("login", "login"), ("portal-cards", "portal")):
+                           ("shared-element", "shared"), ("glass-token", "glass"), ("node-stepper", "stepper"), ("login", "login"), ("portal-cards", "portal"),
+                           ("magnet-grid", "kinetic"), ("gooey-tabs", "kinetic-tabs")):
             portal.open_item(slug)
             page.wait_for_timeout(250)
             page.locator("#library").screenshot(path=str(ARTIFACTS / f"qa-catalog-{name}.png"))
@@ -1063,6 +1321,13 @@ def main() -> None:
             assert page.locator("#catalogSidebar").is_visible() and toggle.get_attribute("aria-expanded") == "true"
             assert toggle.inner_text() == "收起目录"
             assert page.evaluate("Math.abs(document.querySelector('.catalog__item[aria-current=\"true\"]').getBoundingClientRect().top - document.querySelector('#catalogSidebar nav').getBoundingClientRect().top) < 220")
+            mobile_liquid = page.evaluate("""() => {
+                const lens=document.querySelector('#catalogSidebar .dg-liquid-selection');
+                const active=document.querySelector('.catalog__item[aria-current="true"]');
+                const a=lens.getBoundingClientRect(),b=active.getBoundingClientRect();
+                return {ready:lens.classList.contains('is-ready'),aligned:Math.abs(a.left-b.left)<1&&Math.abs(a.top-b.top)<1&&Math.abs(a.width-b.width)<1&&Math.abs(a.height-b.height)<1,lens:{x:a.x,y:a.y,w:a.width,h:a.height},active:{x:b.x,y:b.y,w:b.width,h:b.height}};
+            }""")
+            assert mobile_liquid["ready"] and mobile_liquid["aligned"], f"390px 液态透镜未对齐当前项：{mobile_liquid}"
             page.screenshot(path=str(ARTIFACTS / "qa-catalog-mobile-open.png"))
             page.locator('.catalog__item[data-slug="drawer"]').click()
             page.wait_for_timeout(200)
@@ -1085,7 +1350,9 @@ def main() -> None:
             page.emulate_media(reduced_motion="reduce")
             portal.load("?component=micro-status")
             page.wait_for_timeout(500)
-            assert page.locator("#demoTourPlay").get_attribute("aria-pressed") == "false", "减少动态偏好下不应自动巡览"
+            assert page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags").count() == 0
+            assert page.locator("#templateShowcase").get_attribute("data-active-template") == "portal", "减少动态偏好下作品区不应自动切换"
+            assert page.locator(".dg-liquid-selection").evaluate_all("els => els.length === 2 && els.every(el => getComputedStyle(el).transitionDuration === '0s' && getComputedStyle(el).animationName === 'none')"), "液态玻璃未按减少动态偏好降级"
             hero_chars = page.locator("#heroTitle .char")
             assert hero_chars.count() == 13
             assert hero_chars.evaluate_all("""els => els.every(el => {
@@ -1112,15 +1379,25 @@ def main() -> None:
             portal.open_item("typewriter")
             page.locator("#typewriterReplay").click()
             assert page.locator("#typewriterText").inner_text() == "模型已部署，机器人开始理解真实世界。"
+            kinetic_slugs = page.evaluate("window.DiguaKinetics.items.map(item => item.slug)")
+            for slug in kinetic_slugs:
+                stage = open_kinetic(slug)
+                assert stage.locator("*").evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'none')"), f"{slug} 未关闭 CSS 动画"
+                assert page.locator("#catalogPreview .kinetic-component").evaluate("el => el.getAnimations().length === 0"), f"{slug} 仍执行预览进入动画"
             page.locator('[data-template-tab="glass"]').click()
+            assert page.locator('#templateShowcase [data-template-page="glass"]').evaluate("el => el.getAnimations().length === 0")
             page.locator("#glassToastPush").click()
             assert page.locator("#glassEffects").is_visible()
             assert page.locator("#glassToastStage .glass-toast-item").first.evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator("#glassTiltCard").evaluate("el => getComputedStyle(el).transform") == "none"
             assert page.locator("#glassTiltCard .glass-tilt-card__inner").evaluate("el => getComputedStyle(el).transitionDuration") == "0s"
             assert page.locator(".glass-material-stage").evaluate("el => getComputedStyle(el, '::before').animationName") == "none"
+            page.emulate_media(forced_colors="active")
+            page.wait_for_timeout(80)
+            assert page.locator(".dg-liquid-selection").evaluate_all("els => els.every(el => getComputedStyle(el).borderTopWidth === '1px' && getComputedStyle(el).pointerEvents === 'none')"), "强制颜色模式下液态透镜缺少系统边框或拦截了指针"
+            page.emulate_media(forced_colors="none")
             page.emulate_media(reduced_motion="no-preference")
-        run("reduced-motion 动效降级（含巡览、首屏与玻璃特效）", reduced_motion_test)
+        run("reduced-motion 与 forced-colors 降级（含 30 个新增组件、作品切换、首屏与液态透镜）", reduced_motion_test)
 
         run("无未捕获 JavaScript 异常", lambda: not page_errors or (_ for _ in ()).throw(AssertionError("; ".join(page_errors[:3]))))
         # 外部字体/CDN 网络错误单独列出，不与代码异常混淆。

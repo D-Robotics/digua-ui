@@ -1,6 +1,6 @@
 /* 首屏为全宽单行动态文字；排版与回弹规则分别由 premium.css、motion.css 统一管理。 */
 
-/* 三层使用路径：快速开始、Demo 巡览与组件工作台。 */
+/* 三层使用路径：快速开始、完整作品与组件工作台。 */
 .section__index { color: var(--dg-portal-link-text); }
 [hidden] { display: none !important; }
 #motionPrelude, #elements, #featured { display: none !important; }
@@ -55,7 +55,7 @@
   gap: 10px;
   flex: 1;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 13px;
   border: 1px solid var(--dg-color-border);
   border-radius: 11px;
@@ -115,7 +115,7 @@
   align-items: center;
   gap: 9px;
   width: 100%;
-  min-height: 37px;
+  min-height: 44px;
   padding: 8px 10px;
   border: 0;
   border-radius: 9px;
@@ -133,10 +133,10 @@
   background: var(--dg-color-border-strong);
 }
 .catalog__item:hover { color: var(--dg-color-text); background: var(--dg-color-surface); }
-.catalog__item[aria-current="true"] {
+.catalog__item[aria-current="true"], .catalog__item[aria-current="true"]:hover {
   color: var(--dg-color-primary-active);
-  background: var(--dg-color-surface);
-  box-shadow: inset 3px 0 var(--dg-color-primary);
+  background: transparent;
+  box-shadow: none;
 }
 .catalog__item[aria-current="true"] i { background: var(--dg-color-primary); }
 .catalog__item:focus-visible, .catalog__mobile-toggle:focus-visible, .catalog__pager button:focus-visible {
@@ -180,7 +180,8 @@
   flex: none;
 }
 .catalog__detail-actions a {
-  min-height: 40px;
+  min-height: 44px;
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   color: var(--dg-color-muted);
@@ -188,6 +189,7 @@
   text-decoration: none;
 }
 .catalog__detail-actions a:hover { color: var(--dg-color-primary-active); }
+#catalogCopy { min-height: 44px; }
 .catalog__tabs {
   display: flex;
   gap: 24px;
@@ -195,7 +197,7 @@
   border-bottom: 1px solid var(--dg-color-border);
 }
 .catalog__tabs button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 1px 10px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -271,7 +273,7 @@
   margin-top: 17px;
 }
 .catalog__pager button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--dg-color-border);
   border-radius: 9px;
@@ -283,51 +285,78 @@
 .catalog__pager button:hover { color: var(--dg-color-primary-active); border-color: var(--dg-color-primary); }
 .catalog__pager span { color: var(--dg-color-muted); font: 10px var(--dg-font-mono); }
 
-.demo-tour__controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 14px;
+/* 液态玻璃选中：真实共享透镜、细腻折射与短促弹性形变，不改变按钮语义。 */
+.catalog__item { position: relative; overflow: hidden; }
+.catalog__item > span, .catalog__item > i { position: relative; z-index: 1; }
+.has-liquid-selection { isolation: isolate; }
+.dg-liquid-selection {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  width: var(--dg-liquid-width, 0);
+  height: var(--dg-liquid-height, 0);
+  border-radius: var(--dg-liquid-radius, 10px);
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(90% 150% at var(--dg-liquid-light-x, 28%) var(--dg-liquid-light-y, 0%), color-mix(in srgb, var(--dg-sand-0) 38%, transparent), transparent 58%),
+    linear-gradient(135deg, color-mix(in srgb, var(--dg-sand-0) 30%, transparent), color-mix(in srgb, var(--dg-color-primary) 7%, transparent) 52%, color-mix(in srgb, var(--dg-color-surface) 28%, transparent));
+  box-shadow:
+    inset 0 1px color-mix(in srgb, var(--dg-sand-0) 82%, transparent),
+    inset 0 -1px color-mix(in srgb, var(--dg-color-primary) 15%, transparent),
+    0 7px 18px -12px color-mix(in srgb, var(--dg-color-text-strong) 32%, transparent);
+  backdrop-filter: blur(3px) saturate(1.35);
+  -webkit-backdrop-filter: blur(3px) saturate(1.35);
+  backdrop-filter: url(#dgLiquidGlassFilter) blur(1.5px) saturate(1.35);
+  -webkit-backdrop-filter: url(#dgLiquidGlassFilter) blur(1.5px) saturate(1.35);
+  transform: translate3d(var(--dg-liquid-x, 0), var(--dg-liquid-y, 0), 0) scale(var(--dg-liquid-scale-x, 1), var(--dg-liquid-scale-y, 1));
+  transform-origin: center;
+  transition: transform 460ms cubic-bezier(.16,1,.3,1), width 460ms cubic-bezier(.16,1,.3,1), height 460ms cubic-bezier(.16,1,.3,1), opacity 180ms ease-out;
+  will-change: transform;
 }
-.demo-tour__controls > div { display: flex; gap: 8px; }
-.demo-tour__controls button {
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid var(--dg-color-border);
-  border-radius: 10px;
-  color: var(--dg-color-text);
-  background: var(--dg-color-surface);
-  font: 500 11px var(--dg-font-body);
-  cursor: pointer;
+.dg-liquid-selection.is-ready { opacity: 1; }
+.dg-liquid-selection.is-moving { transition-timing-function: cubic-bezier(.2,.8,.2,1); }
+.dg-liquid-selection::before, .dg-liquid-selection::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: inherit;
 }
-.demo-tour__controls button:hover { border-color: var(--dg-color-primary); color: var(--dg-color-primary-active); }
-.demo-tour__controls button:focus-visible { outline: none; box-shadow: var(--dg-focus-ring); }
-.demo-tour__controls > span { color: var(--dg-color-muted); font: 10px var(--dg-font-mono); }
-.demo-tour__components {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  margin-top: 18px;
+.dg-liquid-selection::before {
+  inset: 0;
+  padding: 1px;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--dg-sand-0) 92%, transparent), color-mix(in srgb, var(--dg-color-primary) 24%, transparent) 46%, color-mix(in srgb, var(--dg-color-border-strong) 54%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
 }
-.demo-tour__components > span {
-  flex: none;
-  padding-top: 9px;
-  color: var(--dg-color-muted);
-  font-size: 10px;
+.dg-liquid-selection::after {
+  inset: 1px;
+  background: linear-gradient(112deg, color-mix(in srgb, var(--dg-sand-0) 26%, transparent), transparent 32%, transparent 72%, color-mix(in srgb, var(--dg-color-primary) 8%, transparent));
 }
-.demo-tour__components > div { display: flex; flex-wrap: wrap; gap: 7px; }
-.demo-tour__components button {
-  min-height: 34px;
-  padding: 7px 11px;
-  border: 1px solid var(--dg-color-border);
-  border-radius: 8px;
-  color: var(--dg-color-muted);
-  background: var(--dg-color-surface);
-  font-size: 10px;
-  cursor: pointer;
+[data-theme="dark"] .dg-liquid-selection {
+  background:
+    radial-gradient(90% 150% at var(--dg-liquid-light-x, 28%) var(--dg-liquid-light-y, 0%), color-mix(in srgb, var(--dg-sand-0) 17%, transparent), transparent 58%),
+    linear-gradient(135deg, color-mix(in srgb, var(--dg-sand-0) 10%, transparent), color-mix(in srgb, var(--dg-color-primary) 11%, transparent) 52%, color-mix(in srgb, var(--dg-color-surface) 12%, transparent));
 }
-.demo-tour__components button:hover { color: var(--dg-color-primary-active); border-color: var(--dg-color-primary); }
+@media (prefers-reduced-motion: reduce) {
+  .dg-liquid-selection {
+    --dg-liquid-scale-x: 1 !important;
+    --dg-liquid-scale-y: 1 !important;
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dg-liquid-selection {
+    background: var(--dg-color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .dg-liquid-selection { border: 1px solid Highlight; background: transparent; }
+}
 
 @media (max-width: 1100px) {
   .catalog__head { gap: 30px; }
@@ -348,11 +377,11 @@
     border-radius: 0;
   }
   .catalog__shell.is-sidebar-open .catalog__sidebar { display: block; }
-  .catalog__sidebar nav { position: static; max-height: 55vh; }
+  .catalog__sidebar nav { position: relative; max-height: 55vh; }
   .catalog__mobile-toggle {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 12px;
     border: 1px solid var(--dg-color-border);
     border-radius: 9px;
@@ -362,7 +391,7 @@
   }
   .catalog__mobile-close {
     display: inline-flex;
-    min-height: 42px;
+    min-height: 44px;
     margin: 0 0 12px;
     padding: 8px 12px;
     border: 1px solid var(--dg-color-border);
@@ -376,7 +405,6 @@
   .catalog__count { margin-left: auto; }
   .catalog__mobile-toggle { margin-left: auto; }
   .catalog__count { margin-left: 0; }
-  .demo-tour__controls { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 520px) {
   .catalog { padding-top: 66px; }
@@ -390,7 +418,5 @@
   .catalog__preview { min-height: 280px; padding: 16px; }
   .catalog__pager { gap: 8px; }
   .catalog__pager button { padding-inline: 10px; }
-  .demo-tour__controls > div { flex-wrap: wrap; }
-  .demo-tour__components { flex-direction: column; gap: 8px; }
   .catalog__preview > .micro-launch__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
