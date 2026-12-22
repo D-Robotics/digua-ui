@@ -1237,12 +1237,22 @@ def main() -> None:
         def text_motion_test() -> None:
             portal.open_item("text-scramble")
             page.locator("#scrambleReplay").click()
-            page.wait_for_timeout(900)
-            assert page.locator("#scrambleText").inner_text() == "机器智能，有序进化。"
+            scramble_expected = "机器智能，有序进化。"
+            page.wait_for_function(
+                "expected => document.querySelector('#scrambleText').textContent.trim() === expected",
+                arg=scramble_expected,
+                timeout=6000,
+            )
+            assert page.locator("#scrambleText").inner_text() == scramble_expected
             portal.open_item("typewriter")
             page.locator("#typewriterReplay").click()
-            page.wait_for_timeout(1600)
-            assert page.locator("#typewriterText").inner_text() == "模型已部署，机器人开始理解真实世界。"
+            typewriter_expected = "模型已部署，机器人开始理解真实世界。"
+            page.wait_for_function(
+                "expected => document.querySelector('#typewriterText').textContent.trim() === expected",
+                arg=typewriter_expected,
+                timeout=10000,
+            )
+            assert page.locator("#typewriterText").inner_text() == typewriter_expected
         run("Text Scramble 与 Typewriter 收敛", text_motion_test)
 
         def lens_test() -> None:
