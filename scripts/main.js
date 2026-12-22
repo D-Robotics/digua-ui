@@ -298,47 +298,25 @@
   });
 
   /* ---------- 代码 / 命令 / AI 提示词复制 ---------- */
-  var copySources = { css: '#codeCss', tsx: '#codeTsx', npm: '#codeNpm', quickNpm: '#codeQuickNpm', quickTsx: '#codeQuickTsx', quickVerify: '#codeQuickVerify', download: '#codeDownload', ai: '#codeAi' };
+  var copySources = { quickNpm: '#codeQuickNpm', quickTsx: '#codeQuickTsx', quickVerify: '#codeQuickVerify', ai: '#codeAi' };
   $$('.copy-btn').forEach(function (btn) {
     btn.setAttribute('aria-live', 'polite');
     btn.addEventListener('click', function () {
-      var pre = $(copySources[btn.getAttribute('data-copy')] || '#codeCss');
+      var source = copySources[btn.getAttribute('data-copy')];
+      var pre = source ? $(source) : null;
+      if (!pre) return;
       if (!btn._diguaCopyOriginal) btn._diguaCopyOriginal = btn.innerHTML;
       if (btn._diguaCopyTimer) window.clearTimeout(btn._diguaCopyTimer);
-      copyText(pre.innerText, function () {
+      copyText(pre.textContent, function () {
         btn.classList.add('is-copied');
         btn.innerHTML = '<svg width="13" height="13" aria-hidden="true"><use href="#i-check"/></svg><span>已复制</span>';
         btn._diguaCopyTimer = window.setTimeout(function () {
           btn.classList.remove('is-copied'); btn.innerHTML = btn._diguaCopyOriginal; btn._diguaCopyTimer = null;
         }, 1800);
-        toast('copied', btn.getAttribute('data-copy') === 'download' ? '下载命令已复制。' : btn.getAttribute('data-copy') === 'ai' ? 'AI 接入提示词已复制。' : '代码已复制到剪贴板。');
+        toast('copied', btn.getAttribute('data-copy') === 'ai' ? 'AI 接入提示词已复制。' : '代码已复制到剪贴板。');
       });
     });
   });
-
-  /* ---------- 完整工程 ZIP（构建时内嵌 Base64，无额外请求） ---------- */
-  var packageBtn = $('#downloadPackage');
-  if (packageBtn) {
-    packageBtn.addEventListener('click', function () {
-      var data = ($('#diguaPackage') || {}).textContent || '';
-      if (!data || data.indexOf('__DIGUA_PACKAGE_BASE64__') === 0) {
-        toast('warning', '当前为源码预览，完整 ZIP 请使用发布页或随附构建产物。');
-        return;
-      }
-      try {
-        var binary = atob(data.replace(/\s/g, ''));
-        var bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        var url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
-        var link = document.createElement('a');
-        link.href = url; link.download = 'digua-ui-v1.8.1.zip';
-        document.body.appendChild(link); link.click(); link.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        $('#packageStatus').textContent = '完整工程 ZIP 已开始下载。';
-        toast('success', '完整工程 ZIP 已开始下载。');
-      } catch (e) { toast('error', 'ZIP 解码失败，请重新下载发布页后再试。'); }
-    });
-  }
 
   /* ---------- 低码组件：复制 template 自包含代码 ---------- */
   $$('[data-code]').forEach(function (btn) {

@@ -442,7 +442,8 @@
     console: { url: 'd-cloud / workspace / overview', caption: '02 / OPERATE — 高密度算力控制台' },
     profile: { url: 'developers / account / settings', caption: '03 / PERSONAL — 开发者账号与偏好' },
     platform: { url: 'nodehub / algorithms', caption: '04 / EXPLORE — 机器人算法产品平台' },
-    glass: { url: 'lumina.local / wealth / overview', caption: '05 / REFRACT — 地瓜橙主题玻璃资产平台与透明特效' }
+    glass: { url: 'lumina.local / wealth / overview', caption: '05 / REFRACT — 地瓜橙主题玻璃资产平台' },
+    afterglow: { url: 'digua.local / optics / linked-gallery', caption: '06 / AFTERGLOW — 地瓜橙浮光联动展台' }
   };
   function updateTemplate(name) {
     if (!showcase || !templateMeta[name]) return;
@@ -455,8 +456,6 @@
     });
     if (templateLiquid) templateLiquid.update();
     showcase.setAttribute('data-active-template', name);
-    var glassEffects = $('#glassEffects');
-    if (glassEffects) glassEffects.hidden = name !== 'glass';
     $('#templateUrl').textContent = templateMeta[name].url; $('#templateCaption').textContent = templateMeta[name].caption;
     $('#templateCanvas').scrollTop = 0;
     if (previous !== name && !reduceMotion.matches) {
@@ -516,7 +515,7 @@
     showcase.addEventListener('keydown', function (event) { if (event.key === 'Escape' && showcase.classList.contains('is-fullscreen')) { event.stopPropagation(); setTemplateFullscreen(false); } });
   }
 
-  /* ---------- 五套模板总览：克隆真实 DOM，只读、去 ID、按容器缩放 ---------- */
+  /* ---------- 六套模板总览：克隆真实 DOM，只读、去 ID、按容器缩放 ---------- */
   var templateOverview = $('#templateOverview');
   if (templateOverview && showcase) {
     var overviewStatus = $('#templateOverviewStatus');
@@ -818,7 +817,7 @@
       });
     });
     Object.keys(templateMeta).forEach(function (name) {
-      var labels = { portal: '机器智能门户模板', console: '算力控制台模板', profile: '开发者个人中心模板', platform: '模型产品平台模板', glass: '玻璃资产平台模板' };
+      var labels = { portal: '机器智能门户模板', console: '算力控制台模板', profile: '开发者个人中心模板', platform: '模型产品平台模板', glass: '玻璃资产平台模板', afterglow: '浮光联动展台模板' };
       searchItems.push({ title: labels[name], meta: '完整业务页面 · 支持移动视口与全屏', category: '业务模板', target: 'templates', template: name });
     });
 

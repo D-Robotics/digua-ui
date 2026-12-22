@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digua UI · 地瓜机器人的界面作品集</title>
-<meta name="description" content="一套组件，从安装到完整作品。Digua UI 提供 107 个真实交互条目、5 套完整作品、玻璃拟态平台与特效组件，并支持 React、TypeScript 和 AI 编程工具接入。">
+<meta name="description" content="一套组件，从安装到完整作品。Digua UI 提供 115 个真实交互条目、6 套完整作品、玻璃拟态平台与地瓜橙浮光组件，并支持 React、TypeScript 和 AI 编程工具接入。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="./styles/premium.css">
 <link rel="stylesheet" href="./styles/catalog.css">
 <link rel="stylesheet" href="./styles/kinetic.css">
-<link rel="stylesheet" href="./styles/music.css">
+<link rel="stylesheet" href="./styles/afterglow.css">
 </head>
 <body class="atmosphere grain">
 
@@ -50,7 +50,6 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13 5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 13h6a3 3 0 0 0 6 0h6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 </svg>
 
 <!-- ============ 顶栏 ============ -->
@@ -64,7 +63,7 @@
     <a href="#templates">完整作品</a>
     <a href="#library">组件库</a>
     <a href="#palette">设计基础</a>
-    <a href="#guide">接入指南</a>
+    <a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub 指南 ↗</a>
   </nav>
   <div class="topbar__right">
     <button class="search-trigger" id="componentSearchButton" type="button" aria-haspopup="dialog" aria-controls="componentPalette" aria-keyshortcuts="Meta+K Control+K">
@@ -72,7 +71,7 @@
     </button>
     <button class="install-chip" id="installCopy" type="button" aria-label="复制 npm 安装命令"><span>npm i digua-ui</span><svg width="13" height="13" aria-hidden="true"><use href="#i-copy"/></svg></button>
     <a class="topbar__github" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-    <span class="version-pill">v1.8.1</span>
+    <span class="version-pill">v1.9.0</span>
     <button class="theme-toggle" id="themeToggle" aria-label="切换明暗主题">
       <svg class="icon-moon" width="17" height="17"><use href="#i-moon"/></svg>
       <svg class="icon-sun" width="17" height="17"><use href="#i-sun"/></svg>
@@ -87,7 +86,7 @@
     <h1 class="hero__title dg-split" id="heroTitle" aria-label="一套组件，从安装到完整作品">一套组件，<span class="hero__connector">从安装到</span><span class="accent">完整作品</span></h1>
   </section>
 
-  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.8.1</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
+  <div class="release-strip reveal" aria-label="工程能力"><span>digua-ui / v1.9.0</span><span>TypeScript ready</span><span>ESM + CJS</span><span>Unit + axe verified</span><span>MIT License</span></div>
 
   <!-- ============ 动态序曲：首屏后的轻量状态反馈，不替代真实业务示例 ============ -->
   <section class="micro-launch reveal" id="motionPrelude" aria-labelledby="motionPreludeTitle">
@@ -249,7 +248,7 @@ import 'digua-ui/styles.css';</code></article>
       </div>
       <div class="ai-launch__console">
         <div class="code-block__bar"><span id="aiPresetTitle">任务 01 · 接入现有 React 项目</span><button class="copy-btn" id="copyAiPrimary" type="button" data-copy="ai"><svg width="12" height="12" aria-hidden="true"><use href="#i-copy"/></svg>一键复制 AI 指令</button></div>
-        <pre id="codeAi">请在当前项目中接入 Digua UI v1.8.1，并直接完成修改与验证：
+        <pre id="codeAi">请在当前项目中接入 Digua UI v1.9.0，并直接完成修改与验证：
 1. 先识别 React、antd、包管理器与现有主题，保留项目既有架构；React 18/19 + antd 5.10+/6 使用 npm install digua-ui antd react react-dom。
 2. 引入 digua-ui/styles.css，用 DiguaProvider 包裹应用；正式 API 仅以 src/index.ts 和 docs/components.md 为准，不把门户展示示例冒充稳定包 API。
 3. 颜色、字阶、圆角、阴影和动效统一消费 --dg-* 令牌；优先复用 antd 复杂能力，不重复安装功能重叠的依赖。
@@ -400,7 +399,7 @@ import 'digua-ui/styles.css';</code></article>
       <button class="catbar__item" data-cat="data" aria-pressed="false">数据</button>
       <button class="catbar__item" data-cat="feedback" aria-pressed="false">反馈</button>
       <button class="catbar__item" data-cat="blocks" aria-pressed="false">业务区块</button>
-      <span class="catbar__count" id="catCount">107 个目录条目</span>
+      <span class="catbar__count" id="catCount">115 个目录条目</span>
     </div>
   </div>
 
@@ -1223,7 +1222,7 @@ import 'digua-ui/styles.css';</code></article>
     </div>
     <div class="component-block reveal">
       <div class="component-block__body" style="display:flex;flex-direction:column;gap:var(--dg-space-3)">
-        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI v1.8.1，八组分类、107 个真实交互条目，共享同一组设计令牌。</div></div>
+        <div class="dg-alert dg-alert--brand"><svg width="17" height="17"><use href="#i-info"/></svg><div class="dg-alert__body"><strong>品牌提示：</strong>Digua UI v1.9.0，八组分类、115 个真实交互条目，共享同一组设计令牌。</div></div>
         <div class="dg-alert dg-alert--success"><svg width="17" height="17"><use href="#i-check-c"/></svg><div class="dg-alert__body"><strong>训练完成：</strong>yolo-world-finetune 已收敛，mAP 0.872，可进入评估阶段。</div></div>
         <div class="dg-alert dg-alert--warning"><svg width="17" height="17"><use href="#i-warn"/></svg><div class="dg-alert__body"><strong>资源紧张：</strong>node-c01 温度 71°C，建议降低并发或迁移任务。</div></div>
         <div class="dg-alert dg-alert--error"><svg width="17" height="17"><use href="#i-x-c"/></svg><div class="dg-alert__body"><strong>任务失败：</strong>数据集 keypoint-v2 校验未通过，缺少 3 个标注文件。</div></div>
@@ -1326,12 +1325,12 @@ import 'digua-ui/styles.css';</code></article>
   <section class="section" id="templates">
     <div class="section__head reveal">
       <span class="section__index">12</span>
-      <h2 class="section__title">五种产品形态，一套设计语言。</h2>
+      <h2 class="section__title">六种产品形态，一套设计语言。</h2>
       <p class="section__desc">完整作品，直接操作。</p>
     </div>
 
-    <div class="template-overview reveal" id="templateOverview" aria-label="五套业务模板总览">
-      <div class="template-overview__intro"><span>APPLICATION COLLECTION / 05</span><p>先同时看见五种信息架构，再进入完整作品。缩略预览由下方真实模板生成，内部控件已禁用。</p></div>
+    <div class="template-overview reveal" id="templateOverview" aria-label="六套业务模板总览">
+      <div class="template-overview__intro"><span>APPLICATION COLLECTION / 06</span><p>先同时看见六种信息架构，再进入完整作品。缩略预览由下方真实模板生成，内部控件已禁用。</p></div>
       <div class="template-overview__grid">
         <article class="template-overview-card" data-template-card="portal" aria-labelledby="overviewPortalTitle">
           <div class="template-overview__preview" data-template-preview="portal" aria-hidden="true"><span class="template-overview__loading">正在生成真实模板预览…</span></div>
@@ -1355,8 +1354,13 @@ import 'digua-ui/styles.css';</code></article>
         </article>
         <article class="template-overview-card" data-template-card="glass" aria-labelledby="overviewGlassTitle">
           <div class="template-overview__preview" data-template-preview="glass" aria-hidden="true"><span class="template-overview__loading">正在生成真实模板预览…</span></div>
-          <div class="template-overview-card__body"><span>05 / REFRACT</span><h3 id="overviewGlassTitle">玻璃资产平台</h3><p>地瓜橙主题、完整资产管理与透明特效组件。</p><strong>查看完整玻璃平台 <i aria-hidden="true">↗</i></strong></div>
+          <div class="template-overview-card__body"><span>05 / REFRACT</span><h3 id="overviewGlassTitle">玻璃资产平台</h3><p>地瓜橙主题、完整资产管理与 11 个可切换模块。</p><strong>查看完整玻璃平台 <i aria-hidden="true">↗</i></strong></div>
           <button class="template-overview__open" type="button" data-template-open="glass" aria-label="打开玻璃资产平台完整模板"></button>
+        </article>
+        <article class="template-overview-card" data-template-card="afterglow" aria-labelledby="overviewAfterglowTitle">
+          <div class="template-overview__preview" data-template-preview="afterglow" aria-hidden="true"><span class="template-overview__loading">正在生成真实模板预览…</span></div>
+          <div class="template-overview-card__body"><span>06 / AFTERGLOW</span><h3 id="overviewAfterglowTitle">浮光联动展台</h3><p>光丝播放、图案切换、世界时钟与地瓜橙壁纸导出。</p><strong>查看完整浮光展台 <i aria-hidden="true">↗</i></strong></div>
+          <button class="template-overview__open" type="button" data-template-open="afterglow" aria-label="打开浮光联动展台完整模板"></button>
         </article>
       </div>
       <p class="sr-only" id="templateOverviewStatus" aria-live="polite"></p>
@@ -1370,6 +1374,7 @@ import 'digua-ui/styles.css';</code></article>
           <button type="button" role="tab" aria-selected="false" data-template-tab="profile">个人中心</button>
           <button type="button" role="tab" aria-selected="false" data-template-tab="platform">产品平台</button>
           <button type="button" role="tab" aria-selected="false" data-template-tab="glass">玻璃资产平台</button>
+          <button type="button" role="tab" aria-selected="false" data-template-tab="afterglow">浮光联动展台</button>
         </div>
         <div class="template-toolbar__actions">
           <div class="template-viewports" role="group" aria-label="预览视口"><button type="button" data-viewport-set="desktop" aria-pressed="true">桌面</button><button type="button" data-viewport-set="mobile" aria-pressed="false">移动</button></div>
@@ -1492,14 +1497,51 @@ import 'digua-ui/styles.css';</code></article>
                 </main>
               </div>
             </article>
+
+            <!-- 模板 F：Afterglow 地瓜橙适配；原作版权与 MIT 许可见页尾及发行文件 -->
+            <article class="template-page afterglow-template" data-template-page="afterglow" role="tabpanel" aria-label="浮光联动展台模板" hidden>
+              <header class="afterglow-template__nav">
+                <div class="afterglow-template__brand"><span aria-hidden="true">A</span><div><strong>AFTERGLOW</strong><small>DIGUA OPTICAL INSTRUMENTS</small></div></div>
+                <span>SHARED WEBGL · LOCAL AUDIO · PNG EXPORT</span>
+              </header>
+              <div class="afterglow-template__body">
+                <div class="afterglow-template__heading"><div><span>06 / LINKED AFTERGLOW</span><h3>一束浮光，<br>联动四种状态。</h3></div><p>图案在播放器与导出壁纸之间同步；世界时钟以当地时刻改变日月与山景。全部光色来自地瓜品牌令牌。</p></div>
+                <ag-stage class="afterglow-layout afterglow-stage" id="afterglowStage" palette="digua">
+                  <section class="afterglow-player-panel" aria-label="光丝播放与壁纸控制">
+                    <ag-player id="afterglowPlayer" value="flower"></ag-player>
+                    <div class="afterglow-controls">
+                      <div class="afterglow-control-label"><span>01 / 图案切换</span><output>播放器联动</output></div>
+                      <ag-motifs id="afterglowMotifs" value="flower" label="浮光图案"></ag-motifs>
+                      <div class="afterglow-control-label"><span>02 / 光影亮度</span><output id="afterglowBrightnessValue">72%</output></div>
+                      <ag-slider id="afterglowBrightness" value="72" label="展台光影亮度"></ag-slider>
+                      <div class="afterglow-control-label"><span>03 / 壁纸画幅</span><output>PNG</output></div>
+                      <ag-segment id="afterglowRatio" value="3:4" options="1:1|3:4|16:9|4:3" label="壁纸画幅"></ag-segment>
+                      <ag-export id="afterglowExport" label="导出 PNG 壁纸"></ag-export>
+                    </div>
+                  </section>
+                  <section class="afterglow-time-panel" aria-label="世界时钟与光效设置">
+                    <ag-clock id="afterglowClock" value="Asia/Shanghai" label="上海"></ag-clock>
+                    <div class="afterglow-cities" role="group" aria-label="世界时钟城市">
+                      <button type="button" data-afterglow-city="上海" data-zone="Asia/Shanghai" aria-pressed="true">上海</button>
+                      <button type="button" data-afterglow-city="伦敦" data-zone="Europe/London" aria-pressed="false">伦敦</button>
+                      <button type="button" data-afterglow-city="纽约" data-zone="America/New_York" aria-pressed="false">纽约</button>
+                    </div>
+                    <button class="afterglow-motion-button" id="afterglowMotion" type="button" aria-pressed="true">暂停流动光效</button>
+                    <p class="afterglow-template__status" id="afterglowStatus" aria-live="polite">当前为「绽放」图案。操作播放器、图案、亮度、城市或导出按钮查看联动。</p>
+                  </section>
+                </ag-stage>
+                <footer class="afterglow-template__foot"><span>WEBGL 不可用时自动切换柔光渲染 · 遵循系统减少动态偏好</span><a href="https://github.com/xiaxia-motion/xiaxia-motion-library" target="_blank" rel="noreferrer">Afterglow 原作 © 2026 夏夏的AI灵感 · MIT ↗</a></footer>
+              </div>
+            </article>
           </div>
         </div>
       </div>
       <div class="template-caption"><span id="templateCaption">01 / DISCOVER — 品牌门户与产品生态</span></div>
     </div>
 
-    <section class="glass-effects" id="glassEffects" aria-labelledby="glassEffectsTitle" hidden>
-      <header class="glass-effects__head"><div><span>05 / GLASS INSTRUMENTS</span><h3 id="glassEffectsTitle">透明，亦可操作。</h3></div><p>材质、计时、折光与通知。</p></header>
+    <!-- 四组卡片的目录源节点；完整作品区不直接展示，选择目录条目后移入组件预览。 -->
+    <section class="glass-effects" id="glassEffects" aria-label="玻璃组件目录源节点" hidden>
+      <header class="glass-effects__head" hidden><div><span>05 / GLASS INSTRUMENTS</span><h3 id="glassEffectsTitle">透明，亦可操作。</h3></div><p>材质、计时、折光与通知。</p></header>
       <div class="glass-effects__grid">
         <article class="glass-effect-card glass-effect-card--material" id="glassMaterialLab" data-tone="copper">
           <div class="glass-effect-card__head"><div><span>01 / MATERIAL</span><h4>玻璃材质实验台</h4></div><small>实时渲染</small></div>
@@ -1513,104 +1555,62 @@ import 'digua-ui/styles.css';</code></article>
           <p class="glass-effect-card__status" id="glassMaterialStatus" aria-live="polite">地瓜橙玻璃 · 模糊 22 px · 不透明度 56%</p>
         </article>
 
-        <article class="glass-effect-card glass-effect-card--timer">
+        <article class="glass-effect-card glass-effect-card--timer" id="glassFocusTimer">
           <div class="glass-effect-card__head"><div><span>02 / FOCUS</span><h4>玻璃专注计时</h4></div><small>05 MIN</small></div>
           <div class="glass-timer" id="glassTimer"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="track" cx="70" cy="70" r="58" pathLength="100"/><circle class="value" id="glassTimerRing" cx="70" cy="70" r="58" pathLength="100"/></svg><div><output id="glassTimerValue" aria-label="专注计时剩余时间">05:00</output><span>保持当下，暂离干扰</span></div></div>
           <div class="glass-effect-actions"><button class="glass-button glass-button--gold" id="glassTimerToggle" type="button" aria-pressed="false">开始专注</button><button class="glass-button glass-button--quiet" id="glassTimerReset" type="button">重置</button></div>
           <p class="glass-effect-card__status" id="glassTimerStatus" aria-live="polite">5 分钟示例计时，尚未开始。</p>
         </article>
 
-        <article class="glass-effect-card glass-effect-card--tilt">
+        <article class="glass-effect-card glass-effect-card--tilt" id="glassRefractionCard">
           <div class="glass-effect-card__head"><div><span>03 / REFRACTION</span><h4>折光示例卡</h4></div><small>POINTER + KEYBOARD</small></div>
           <div class="glass-tilt-stage"><button class="glass-tilt-card" id="glassTiltCard" type="button" aria-pressed="false" aria-label="翻转折光示例卡"><span class="glass-tilt-card__inner"><span class="glass-tilt-card__face glass-tilt-card__front"><small>LUMINA / GLASS</small><strong>6428</strong><span>ASSET MEMBER</span><b>点击或按 Enter 翻面 ↗</b></span><span class="glass-tilt-card__face glass-tilt-card__back"><small>LOCAL INTERACTION</small><strong>透明不等于隐形。</strong><span>边缘高光 · 背景折射 · 表面层次</span><b>再次点击返回正面</b></span></span></button></div>
           <p class="glass-effect-card__status" id="glassTiltStatus" aria-live="polite">移动指针查看折光，点击卡片翻面。</p>
         </article>
 
-        <article class="glass-effect-card glass-effect-card--toast">
+        <article class="glass-effect-card glass-effect-card--toast" id="glassToastStack">
           <div class="glass-effect-card__head"><div><span>04 / STACK</span><h4>玻璃通知堆栈</h4></div><small>LOCAL FEEDBACK</small></div>
           <div class="glass-toast-lab"><div class="glass-toast-stage" id="glassToastStage" aria-live="polite"><p id="glassToastEmpty">通知会以透明层级依次堆叠。</p></div><button class="glass-button glass-button--gold" id="glassToastPush" type="button">推送玻璃通知 <span aria-hidden="true">＋</span></button></div>
           <p class="glass-effect-card__status" id="glassToastStatus" aria-live="polite">当前没有通知，最多保留三条。</p>
         </article>
       </div>
     </section>
-  </section>
 
-  <!-- ============ 13 接入指南 ============ -->
-  <section class="section" id="guide">
-    <div class="section__head reveal">
-      <span class="section__index">13</span>
-      <h2 class="section__title">接入指南</h2>
-      <p class="section__desc">正式 React 包、单文件与完整工程，按项目选择接入方式。</p>
-    </div>
-
-    <div class="dg-quickstart reveal">
-      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">React 正式包</span><h3>digua-ui · TypeScript 完整支持</h3><p>React 18/19 + antd 5.10+/6 项目直接从 npm registry 安装。完整工程也内置 tarball，供隔离网络或私有环境使用。正式 API 提供主题、表单、DataGrid、业务反馈和复杂 antd 组件适配层；33 项行为与可访问性测试、ESM/CJS 和类型构建均纳入发布门禁。</p><span class="dg-field__hint">React 与 antd 为 peer dependencies，不重复打入业务包。</span></div>
-      <div class="code-block dg-quickstart__code">
-        <div class="code-block__bar"><span>Terminal · npm / pnpm</span><button class="copy-btn" data-copy="npm"><svg width="12" height="12"><use href="#i-copy"/></svg>复制命令</button></div>
-        <pre id="codeNpm">npm install digua-ui antd react react-dom
-<span class="tok-c"># 或：pnpm add digua-ui antd react react-dom</span>
-<span class="tok-c"># 样式：import 'digua-ui/styles.css'</span></pre>
-      </div>
-    </div>
-
-    <div class="dg-quickstart reveal">
-      <div class="dg-quickstart__intro"><span class="dg-tag dg-tag--solid">完整源码</span><h3>一个命令，拿到整套资源</h3><p>单文件已内联展示站全部 CSS、JS 和工程 ZIP。完整工程包含正式 React 包、TypeScript、测试、组件 API 文档、设计令牌、CI 与 MIT License；不是只有效果截图的示例素材。</p><button class="dg-btn dg-btn--default" id="downloadPackage">下载完整工程 ZIP</button><a class="dg-btn dg-btn--default" href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">GitHub 公共仓库</a><a class="dg-btn dg-btn--default" href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包</a><span class="dg-field__hint" id="packageStatus">ZIP 内不含 node_modules；正式包需安装 peer dependencies。</span></div>
-      <div class="code-block dg-quickstart__code">
-        <div class="code-block__bar"><span>Terminal · macOS / Linux</span><button class="copy-btn" data-copy="download"><svg width="12" height="12"><use href="#i-copy"/></svg>复制命令</button></div>
-        <pre id="codeDownload">curl -fsSL https://digua-ai.d-robotics.cc/p/6prg4uhznd/raw -o digua-ui.html
-python3 -m http.server 8931 --bind 127.0.0.1
-<span class="tok-c"># 浏览器打开 http://127.0.0.1:8931/digua-ui.html</span></pre>
-      </div>
-    </div>
-
-    <div class="guide-ai-link reveal"><div><span>AI-NATIVE WORKFLOW</span><strong>需要 AI 帮你安装、生成页面或迁移现有界面？</strong></div><a class="dg-btn dg-btn--default" href="#ai">返回 AI 接入助手 ↑</a></div>
-
-    <div class="steps">
-      <div class="dg-card step reveal"><div class="step__num">01</div><h3>引入令牌</h3><p>tokens.css 是全库唯一令牌源，任意技术栈直接引入；暗色仅需在根节点挂 data-theme="dark"。</p></div>
-      <div class="dg-card step reveal" data-delay="1"><div class="step__num">02</div><h3>注入 DiguaProvider</h3><p>一次配置 light / dark / system、紧凑算法与主题覆盖，同时获得 antd 上下文反馈和品牌语义变量。</p></div>
-      <div class="dg-card step reveal" data-delay="2"><div class="step__num">03</div><h3>验证再交付</h3><p>业务项目执行类型检查、组件测试与真实浏览器验收；正式包已内置 ESM/CJS、类型和 npm 文件清单检查。</p></div>
-    </div>
-    <div class="code-block reveal">
-      <div class="code-block__bar"><span>路径 A · 任意框架：CSS 令牌</span><button class="copy-btn" data-copy="css"><svg width="12" height="12"><use href="#i-copy"/></svg>复制</button></div>
-      <pre id="codeCss"><span class="tok-c">/* 1. 引入唯一令牌源 */</span>
-<span class="tok-k">@import</span> <span class="tok-s">"./digua-ui/tokens/tokens.css"</span>;
-
-<span class="tok-c">/* 2. 组件只消费变量，禁止硬编码色值 */</span>
-.my-panel {
-  <span class="tok-f">background</span>: <span class="tok-s">var(--dg-color-surface)</span>;
-  <span class="tok-f">border</span>: <span class="tok-s">1px solid var(--dg-color-border)</span>;
-  <span class="tok-f">border-radius</span>: <span class="tok-s">var(--dg-radius-lg)</span>;
-}
-
-<span class="tok-c">/* 3. 暗色：根节点切换属性即可，组件零改动 */</span>
-<span class="tok-c">/* &lt;html data-theme="dark"&gt; */</span></pre>
-    </div>
-    <div class="code-block reveal">
-      <div class="code-block__bar"><span>路径 B · React 18/19 + antd 5/6 正式包</span><button class="copy-btn" data-copy="tsx"><svg width="12" height="12"><use href="#i-copy"/></svg>复制</button></div>
-      <pre id="codeTsx"><span class="tok-k">import</span> { DiguaProvider, Button, Input, DataGrid } <span class="tok-k">from</span> <span class="tok-s">'digua-ui'</span>;
-<span class="tok-k">import</span> <span class="tok-s">'digua-ui/styles.css'</span>;
-
-<span class="tok-c">// 正式包：保留 antd 属性，同时统一标签、错误、空态与主题</span>
-<span class="tok-k">export default function</span> <span class="tok-f">Root</span>() {
-  <span class="tok-k">return</span> (
-    &lt;<span class="tok-f">DiguaProvider</span> defaultMode=<span class="tok-s">"system"</span> compact&gt;
-      &lt;<span class="tok-f">main</span>&gt;
-        &lt;<span class="tok-f">Input</span> label=<span class="tok-s">"集群名称"</span> description=<span class="tok-s">"用于控制台展示"</span> /&gt;
-        &lt;<span class="tok-f">Button</span> variant=<span class="tok-s">"solid"</span>&gt;创建集群&lt;/<span class="tok-f">Button</span>&gt;
-        &lt;<span class="tok-f">DataGrid</span> rowKey=<span class="tok-s">"id"</span> ariaLabel=<span class="tok-s">"集群列表"</span> columns={columns} dataSource={rows} /&gt;
-      &lt;/<span class="tok-f">main</span>&gt;
-    &lt;/<span class="tok-f">DiguaProvider</span>&gt;
-  );
-}</pre>
-    </div>
+    <!-- 四个浮光独立目录源节点；选择后移入组件预览，事件与状态保持。 -->
+    <section class="afterglow-components" id="afterglowComponents" aria-label="浮光组件目录源节点" hidden>
+      <article class="afterglow-component-card" id="afterglowPlayerCard">
+        <header><div><span>01 / SILK PLAYER</span><h4>光丝播放器</h4></div><small>LOCAL AUDIO</small></header>
+        <ag-stage palette="digua"><ag-player id="afterglowPlayerUnit" value="flower"></ag-player></ag-stage>
+        <p class="afterglow-component-card__note">四段短曲在浏览器本地合成。上一首、下一首、进度拖动、随机与循环均可操作。</p>
+        <p class="afterglow-component-card__status" aria-live="polite">点击播放键开始；不会请求外部音频文件。</p>
+      </article>
+      <article class="afterglow-component-card afterglow-component-card--motifs" id="afterglowMotifsCard">
+        <header><div><span>02 / MOTIFS</span><h4>图案切换</h4></div><small>ARROW KEYS</small></header>
+        <ag-stage palette="digua"><ag-motifs id="afterglowMotifsUnit" value="flower" label="独立浮光图案"></ag-motifs></ag-stage>
+        <p class="afterglow-component-card__note"><strong>绽放、星环、潮汐、蝶翼。</strong>点击图标，或聚焦后使用左右方向键切换。</p>
+        <p class="afterglow-component-card__status" aria-live="polite">当前为「绽放」。</p>
+      </article>
+      <article class="afterglow-component-card" id="afterglowClockCard">
+        <header><div><span>03 / WORLD CLOCK</span><h4>世界时钟</h4></div><small>LOCAL TIME</small></header>
+        <ag-stage palette="digua"><ag-clock id="afterglowClockUnit" value="Asia/Shanghai" label="上海"></ag-clock></ag-stage>
+        <p class="afterglow-component-card__note">时间来自浏览器时区数据库；日月、星光与山脊随当地昼夜绘制。</p>
+        <p class="afterglow-component-card__status" aria-live="polite">上海 · Asia/Shanghai · 24 小时制。</p>
+      </article>
+      <article class="afterglow-component-card afterglow-component-card--export" id="afterglowExportCard">
+        <header><div><span>04 / WALLPAPER</span><h4>壁纸导出</h4></div><small>PNG / 3:4</small></header>
+        <ag-stage palette="digua"><ag-export id="afterglowExportUnit" label="导出地瓜橙壁纸" motif="flower" ratio="3:4"></ag-export></ag-stage>
+        <p class="afterglow-component-card__note">独立示例导出「绽放 · 3:4」PNG；完整展台可联动当前图案与画幅。</p>
+        <p class="afterglow-component-card__status" aria-live="polite">点击按钮生成并下载无文字壁纸。</p>
+      </article>
+    </section>
   </section>
 
   <footer class="footer" id="brandLegal">
     <div class="footer__brand"><img class="brand__official-logo logo-variant--light" src="./assets/d-robotics-official-transparent.png" alt="地瓜机器人"><img class="brand__official-logo logo-variant--dark" src="./assets/d-robotics-official-transparent-white.png" alt="" aria-hidden="true"><span class="brand__name">Digua<em>UI</em></span><p>让机器的复杂，落成指尖的清澈。</p></div>
     <div class="footer__links"><strong>开始使用</strong><a href="#start">快速开始</a><a href="#ai">AI 接入助手</a><a href="#library">组件示例</a><a href="#templates">业务模板</a></div>
     <div class="footer__links"><strong>官方资源</strong><a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">地瓜机器人官网 ↗</a><a href="https://developer.d-robotics.cc/" target="_blank" rel="noreferrer">开发者社区 ↗</a><a href="https://github.com/D-Robotics/digua-ui" target="_blank" rel="noreferrer">Digua UI 源码 ↗</a><a href="https://www.npmjs.com/package/digua-ui" target="_blank" rel="noreferrer">npm 正式包 ↗</a></div>
-    <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>《知我》的歌曲、录音与相关权利归原权利方所有；门户嵌入的哔哩哔哩公开视频 BV1T5MXzAEkr 由 UP 主「禅贝斯-东旭」发布，视频、播放器及对应页面的权利归原权利方、上传者或服务方所有。门户仅在用户主动打开后加载该公开嵌入源，不托管音频或视频文件，相关内容不在 MIT 许可范围内。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
-    <div class="footer__bottom"><span>digua-ui / v1.8.1 · React + TypeScript · ESM/CJS</span><span>107 个交互条目 · 5 套完整作品 · 4 组玻璃特效 · AI-ready</span></div>
+    <div class="footer__legal"><strong>品牌与知识产权声明</strong><p>地瓜机器人、D-Robotics、旭日、RDK、官方 Logo 及相关标识的权利归深圳地瓜机器人有限公司或相关权利方所有，不在 Digua UI 代码的 MIT 许可范围内。官方 Logo 来源于 <a href="https://d-robotics.cc/" target="_blank" rel="noreferrer">d-robotics.cc</a>，本门户仅用于地瓜机器人内部产品设计与授权展示；未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。</p><p>浮光功能适配自 <a href="https://github.com/xiaxia-motion/xiaxia-motion-library" target="_blank" rel="noreferrer">Afterglow</a>，原作 Copyright © 2026 夏夏的AI灵感，遵循 MIT License；完整许可随发行物中的 AFTERGLOW-LICENSE.txt 提供。</p><p>Copyright © 2023–2026 深圳地瓜机器人有限公司。Digua UI 代码采用 MIT License；品牌资产保留全部权利。</p></div>
+    <div class="footer__bottom"><span>digua-ui / v1.9.0 · React + TypeScript · ESM/CJS</span><span>115 个交互条目 · 6 套完整作品 · 4 组玻璃特效 · 4 个浮光组件 · AI-ready</span></div>
   </footer>
 </main>
 
@@ -1618,28 +1618,6 @@ python3 -m http.server 8931 --bind 127.0.0.1
 <div class="dg-toast-stack" id="toastStack" aria-live="polite"></div>
 <div class="dg-notify-stack" id="notifyStack" aria-live="polite"></div>
 <button class="dg-backtop" id="backTop" aria-label="回到顶部">↑</button>
-
-<!-- ============ 背景音乐：哔哩哔哩公开嵌入视频，主动打开后才加载并尝试播放 ============ -->
-<aside class="music-dock" id="musicDock" data-open="false" data-state="idle" aria-label="背景音乐">
-  <div class="music-panel" id="musicPanel" role="dialog" aria-modal="false" aria-labelledby="musicTitle" hidden>
-    <div class="music-panel__head">
-      <div><span class="music-panel__eyebrow">BACKGROUND MUSIC</span><strong id="musicTitle">知我</strong><small>国风堂 / 哦漏 · 动画《剑来》片尾曲</small></div>
-      <button class="music-panel__close" id="musicClose" type="button" aria-label="关闭并停止背景音乐"><svg width="17" height="17" aria-hidden="true"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="music-panel__body">
-      <iframe class="music-panel__frame" id="musicFrame" data-src="https://player.bilibili.com/player.html?bvid=BV1T5MXzAEkr&amp;autoplay=1&amp;high_quality=1" title="哔哩哔哩公开嵌入播放器：知我，国风堂 / 哦漏" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      <span class="music-panel__loading" aria-hidden="true">正在接入哔哩哔哩</span>
-      <div class="music-panel__error" id="musicError" role="alert" hidden><span>公开嵌入播放器暂未加载完成</span><button class="music-panel__retry" id="musicRetry" type="button">重试</button></div>
-    </div>
-    <div class="music-panel__foot"><span>打开后尝试播放，可使用播放器控制条</span><a class="music-panel__source" href="https://www.bilibili.com/video/BV1T5MXzAEkr/" target="_blank" rel="noreferrer">哔哩哔哩 ↗</a></div>
-  </div>
-  <button class="music-toggle" id="musicToggle" type="button" aria-expanded="false" aria-controls="musicPanel" aria-label="打开背景音乐《知我》">
-    <span class="music-toggle__icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-music"/></svg></span>
-    <span class="music-toggle__copy"><strong>知我</strong><small id="musicToggleState">点击开启</small></span>
-    <span class="music-toggle__wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  </button>
-  <span class="sr-only" id="musicStatus" aria-live="polite">背景音乐播放器已关闭</span>
-</aside>
 
 <div class="command-palette" id="componentPalette" hidden>
   <div class="command-palette__backdrop" data-command-close></div>
@@ -1821,11 +1799,11 @@ const io = new IntersectionObserver(es => {
 io.observe(n);
 </script></template>
 
-<script type="application/octet-stream" id="diguaPackage">__DIGUA_PACKAGE_BASE64__</script>
 <script src="./scripts/main.js"></script>
+<script src="./scripts/afterglow.js"></script>
 <script src="./scripts/premium.js"></script>
+<script src="./scripts/afterglow-gallery.js"></script>
 <script src="./scripts/kinetic.js"></script>
 <script src="./scripts/catalog.js"></script>
-<script src="./scripts/music.js"></script>
 </body>
 </html>

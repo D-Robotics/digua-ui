@@ -16,7 +16,15 @@
   var titleOverrides = { 'glass-token': 'Glass Token 毛玻璃配方', 'description-list': 'DescriptionList 描述列表', login: 'Login 登录卡', 'portal-cards': 'Portal Cards 门户卡片', 'magnetic-button': 'Magnetic Button 磁吸按钮', 'border-beam': 'Border Beam 流光边框' };
   // 不属于 component-block / element-card 的示例：按选择器整体进入目录，保持原有事件与内部结构。
   var selectorItems = [
-    { slug: 'micro-status', title: 'Micro Tiles 状态微动效', meta: '节点脉冲 · 吞吐声波 · 任务计数 · Epoch 进度环 · 自动缩放开关 · 部署状态机', group: 'motion', selector: '#motionPrelude .micro-launch__grid' }
+    { slug: 'micro-status', title: 'Micro Tiles 状态微动效', meta: '节点脉冲 · 吞吐声波 · 任务计数 · Epoch 进度环 · 自动缩放开关 · 部署状态机', group: 'motion', selector: '#motionPrelude .micro-launch__grid' },
+    { slug: 'glass-material-lab', title: 'Glass Material 玻璃材质实验台', meta: '背景模糊 · 表面不透明度 · 边缘高光 · 地瓜橙 / 香槟 / 烟灰材质', group: 'spatial', selector: '#glassMaterialLab' },
+    { slug: 'glass-focus-timer', title: 'Glass Focus 玻璃专注计时', meta: '五分钟专注 · 开始 · 暂停 · 继续 · 重置', group: 'spatial', selector: '#glassFocusTimer' },
+    { slug: 'glass-refraction-card', title: 'Glass Refraction 折光卡片', meta: '指针折光 · 点击或 Enter 翻面 · 减少动态降级', group: 'spatial', selector: '#glassRefractionCard' },
+    { slug: 'glass-toast-stack', title: 'Glass Toast 玻璃通知堆栈', meta: '透明通知层级 · 最多三条 · 逐条关闭', group: 'spatial', selector: '#glassToastStack' },
+    { slug: 'afterglow-player', title: 'Afterglow Player 光丝播放器', meta: '本地合成短曲 · 四段光丝图案 · 播放进度 · 随机与循环', group: 'spatial', selector: '#afterglowPlayerCard' },
+    { slug: 'afterglow-motifs', title: 'Afterglow Motifs 图案切换', meta: '绽放 · 星环 · 潮汐 · 蝶翼 · 方向键切换 · 地瓜橙浮光', group: 'spatial', selector: '#afterglowMotifsCard' },
+    { slug: 'afterglow-clock', title: 'Afterglow Clock 世界时钟', meta: '浏览器时区数据库 · 当地时间 · 昼夜日月与山景', group: 'spatial', selector: '#afterglowClockCard' },
+    { slug: 'afterglow-export', title: 'Afterglow Export 壁纸导出', meta: '地瓜橙 PNG · 无文字壁纸 · 当前图案与画幅联动', group: 'spatial', selector: '#afterglowExportCard' }
   ];
   var splitItems = {
     1: [
@@ -62,6 +70,7 @@
   var bySlug = {};
   var current = '';
   var currentBlock = null;
+  var currentCode = '';
   var homes = new WeakMap();
   var catalog = null;
   var liquidSelection = null;
@@ -114,7 +123,7 @@
     selectorItems.forEach(function (part) {
       var node = $(part.selector);
       if (!node) return;
-      addItem({ slug: part.slug, title: part.title, meta: part.meta, category: 'motion', group: part.group, selector: part.selector });
+      addItem({ slug: part.slug, title: part.title, meta: part.meta, category: part.group, group: part.group, selector: part.selector });
       bySlug[part.slug].node = node;
     });
     $$('.element-card').forEach(function (card, index) {
@@ -144,7 +153,7 @@
     library.innerHTML = '';
     var head = document.createElement('header');
     head.className = 'catalog__head';
-    head.innerHTML = '<div><span>COMPONENT LIBRARY / 107</span><h2 id="catalogTitle">107 种可能，随取随用。</h2></div><p>八组分类，搜索即达。</p>';
+    head.innerHTML = '<div><span>COMPONENT LIBRARY / ' + items.length + '</span><h2 id="catalogTitle">' + items.length + ' 种可能，随取随用。</h2></div><p>八组分类，搜索即达。</p>';
     library.appendChild(head);
     catalog = document.createElement('div');
     catalog.className = 'catalog__shell';
@@ -200,7 +209,7 @@
     var detail = document.createElement('article');
     detail.className = 'catalog__detail';
     detail.setAttribute('aria-labelledby', 'catalogItemTitle');
-    detail.innerHTML = '<div class="catalog__detail-head"><div><span id="catalogItemGroup"></span><h3 id="catalogItemTitle" tabindex="-1"></h3><p id="catalogItemMeta"></p></div><div class="catalog__detail-actions"><button class="copy-btn" id="catalogCopy" type="button">复制当前代码</button><a id="catalogDoc" href="https://github.com/D-Robotics/digua-ui/blob/main/docs/components.md" target="_blank" rel="noreferrer">组件文档 ↗</a></div></div><div class="catalog__tabs" role="tablist" aria-label="组件详情视图"><button id="catalogPreviewTab" type="button" role="tab" aria-selected="true" aria-controls="catalogPreview" data-catalog-tab="preview">预览</button><button id="catalogCodeTab" type="button" role="tab" aria-selected="false" aria-controls="catalogCode" data-catalog-tab="code" tabindex="-1">代码</button><button id="catalogApiTab" type="button" role="tab" aria-selected="false" aria-controls="catalogApi" data-catalog-tab="api" tabindex="-1">说明</button></div><div id="catalogPreview" class="catalog__preview" role="tabpanel" aria-labelledby="catalogPreviewTab"></div><div id="catalogCode" class="catalog__code" role="tabpanel" aria-labelledby="catalogCodeTab" hidden><pre id="catalogCodeText"></pre></div><div id="catalogApi" class="catalog__api" role="tabpanel" aria-labelledby="catalogApiTab" hidden><strong id="catalogApiTitle"></strong><p id="catalogApiText"></p><p>门户示例用于展示组合方式；React 正式导出与属性以组件文档和 <code>src/index.ts</code> 为准。</p></div><div class="catalog__pager"><button id="catalogPrevious" type="button" aria-label="上一个组件">← 上一个</button><span id="catalogPosition" aria-live="polite"></span><button id="catalogNext" type="button" aria-label="下一个组件">下一个 →</button></div>';
+    detail.innerHTML = '<div class="catalog__detail-head"><div><span id="catalogItemGroup"></span><h3 id="catalogItemTitle" tabindex="-1"></h3><p id="catalogItemMeta"></p></div><div class="catalog__detail-actions"><button class="copy-btn" id="catalogCopy" type="button">复制当前代码</button><a id="catalogDoc" href="https://github.com/D-Robotics/digua-ui/blob/main/docs/components.md" target="_blank" rel="noreferrer">组件文档 ↗</a></div></div><div class="catalog__tabs" role="tablist" aria-label="组件详情视图"><button id="catalogPreviewTab" type="button" role="tab" aria-selected="true" aria-controls="catalogPreview" data-catalog-tab="preview">预览</button><button id="catalogCodeTab" type="button" role="tab" aria-selected="false" aria-controls="catalogCode" data-catalog-tab="code" tabindex="-1">代码</button><button id="catalogApiTab" type="button" role="tab" aria-selected="false" aria-controls="catalogApi" data-catalog-tab="api" tabindex="-1">说明</button></div><div id="catalogPreview" class="catalog__preview" role="tabpanel" aria-labelledby="catalogPreviewTab"></div><div id="catalogCode" class="catalog__code" role="tabpanel" aria-labelledby="catalogCodeTab" hidden><pre><code id="catalogCodeText"></code></pre></div><div id="catalogApi" class="catalog__api" role="tabpanel" aria-labelledby="catalogApiTab" hidden><strong id="catalogApiTitle"></strong><p id="catalogApiText"></p><p>门户示例用于展示组合方式；React 正式导出与属性以组件文档和 <code>src/index.ts</code> 为准。</p></div><div class="catalog__pager"><button id="catalogPrevious" type="button" aria-label="上一个组件">← 上一个</button><span id="catalogPosition" aria-live="polite"></span><button id="catalogNext" type="button" aria-label="下一个组件">下一个 →</button></div>';
     layout.appendChild(detail);
 
     $('#catalogSearch').addEventListener('input', filterItems);
@@ -375,16 +384,75 @@
     $('#catalogMobileToggle').setAttribute('aria-expanded', String(open));
     $('#catalogMobileToggle').textContent = open ? '收起目录' : '选择组件';
     if (open) {
-      // 侧栏从 display:none 恢复后立即重新测量，当前项在 107 项目录中仍保持可见。
+      // 侧栏从 display:none 恢复后立即重新测量，当前项在长目录中仍保持可见。
       positionActiveItem(true);
       var active = $('.catalog__item[aria-current="true"]', catalog);
       if (active) active.focus({ preventScroll: true });
     } else $('#catalogMobileToggle').focus({ preventScroll: true });
   }
 
+  function escapeCode(value) {
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  var voidCodeElements = { area: true, base: true, br: true, col: true, embed: true, hr: true, img: true, input: true, link: true, meta: true, param: true, source: true, track: true, wbr: true };
+
+  function formatCodeNode(node, depth) {
+    var indent = new Array(depth + 1).join('  ');
+    if (node.nodeType === Node.TEXT_NODE) {
+      var text = node.textContent.replace(/\s+/g, ' ').trim();
+      return text ? indent + escapeCode(text) : '';
+    }
+    if (node.nodeType === Node.COMMENT_NODE) return indent + '<!--' + node.textContent + '-->';
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+    var tag = node.tagName.toLowerCase();
+    var attributes = Array.prototype.map.call(node.attributes, function (attribute) {
+      return ' ' + attribute.name + '="' + escapeCode(attribute.value).replace(/"/g, '&quot;') + '"';
+    }).join('');
+    var opening = '<' + tag + attributes + '>';
+    var closing = '</' + tag + '>';
+    if (voidCodeElements[tag]) return indent + opening;
+    var childElements = $$(':scope > *', node);
+    if (!childElements.length) return indent + opening + escapeCode(node.textContent.trim()) + closing;
+    var lines = [indent + opening];
+    Array.prototype.forEach.call(node.childNodes, function (child) {
+      var formatted = formatCodeNode(child, depth + 1);
+      if (formatted) lines.push(formatted);
+    });
+    lines.push(indent + closing);
+    return lines.join('\n');
+  }
+
+  function highlightTag(tag) {
+    var tokens = /("[^"]*"|'[^']*')|(<\/?[a-zA-Z][\w:-]*|\/?>)|(\s+[a-zA-Z_:][\w:.-]*(?=\s|=|\/?>))/g;
+    var output = '', position = 0, match;
+    while ((match = tokens.exec(tag))) {
+      output += escapeCode(tag.slice(position, match.index));
+      var className = match[1] ? 'catalog-code__value' : match[2] ? 'catalog-code__tag' : 'catalog-code__attr';
+      output += '<span class="' + className + '">' + escapeCode(match[0]) + '</span>';
+      position = match.index + match[0].length;
+    }
+    return output + escapeCode(tag.slice(position));
+  }
+
+  function highlightMarkup(code) {
+    var tags = /<!--[\s\S]*?-->|<\/?[a-zA-Z](?:[^>"']|"[^"]*"|'[^']*')*>/g;
+    var output = '', position = 0, match;
+    while ((match = tags.exec(code))) {
+      output += escapeCode(code.slice(position, match.index));
+      output += match[0].indexOf('<!--') === 0
+        ? '<span class="catalog-code__comment">' + escapeCode(match[0]) + '</span>'
+        : highlightTag(match[0]);
+      position = match.index + match[0].length;
+    }
+    return output + escapeCode(code.slice(position));
+  }
+
   function renderCode() {
     var item = bySlug[current];
-    $('#catalogCodeText').textContent = currentBlock ? currentBlock.outerHTML : '';
+    currentCode = currentBlock ? formatCodeNode(currentBlock, 0) : '';
+    // currentCode 是可复制的 HTML 源码；高亮时再做一次 DOM 转义，界面仍显示源码中的实体原文。
+    $('#catalogCodeText').innerHTML = highlightMarkup(currentCode);
     $('#catalogCopy').textContent = '复制 ' + item.title + ' 代码';
   }
 
@@ -401,7 +469,7 @@
 
   function copyCurrentCode() {
     renderCode();
-    copyText($('#catalogCodeText').textContent).then(function () {
+    copyText(currentCode).then(function () {
       var button = $('#catalogCopy');
       var previous = button.textContent;
       button.textContent = '已复制';
@@ -435,7 +503,7 @@
     if (!section || !showcase) return;
     if (overview) overview.hidden = true;
     var head = $('.section__head', section);
-    $('.section__title', head).textContent = '五种产品形态，一套设计语言。';
+    $('.section__title', head).textContent = '六种产品形态，一套设计语言。';
     $('.section__index', head).textContent = '02';
     $('.section__desc', head).textContent = '完整作品，直接操作。';
     showcase.classList.add('is-launch-ready');
@@ -445,12 +513,11 @@
     var cursor = $('.hero');
     [document.getElementById('start'), document.getElementById('templates'), library].forEach(function (element) { if (element) cursor = after(cursor, element); });
     ['basic', 'form', 'layout', 'spatial', 'glass', 'motion', 'data', 'feedback', 'blocks'].forEach(function (id) { var section = document.getElementById(id); if (section) { section.hidden = true; cursor = after(cursor, section); } });
-    ['palette', 'tokens', 'guide'].forEach(function (id) { var section = document.getElementById(id); if (section) cursor = after(cursor, section); });
+    ['palette', 'tokens'].forEach(function (id) { var section = document.getElementById(id); if (section) cursor = after(cursor, section); });
     var context = $('.robotics-context');
     if (context) {
       context.classList.add('robotics-context--standalone');
-      var guide = document.getElementById('guide');
-      if (guide) guide.parentNode.insertBefore(context, guide);
+      cursor = after(cursor, context);
     }
     ['motionPrelude', 'elements', 'featured'].forEach(hideLegacySection);
     var strip = $('.release-strip');

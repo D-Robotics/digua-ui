@@ -6,20 +6,20 @@
 """
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 import tarfile
 import tempfile
 import zipfile
 
+from PIL import Image
 from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = os.environ.get("DIGUA_TEST_URL", "http://127.0.0.1:8931/dist/digua-ui.html")
 ARTIFACTS = ROOT / "dist"
-VERSION = "1.8.1"
-CATALOG_ITEMS = 107
+VERSION = "1.9.0"
+CATALOG_ITEMS = 115
 KINETIC_ITEMS = 30
 results: list[tuple[str, bool, str]] = []
 
@@ -93,14 +93,14 @@ def main() -> None:
             assert f"digua-ui / v{VERSION}" in page.locator(".release-strip").inner_text().lower()
         run(f"页面标题与 v{VERSION} 版本", version_test)
         run("正式 React 包安装命令与 Provider 示例", lambda: (
-            "npm install digua-ui antd react react-dom" in page.locator("#codeNpm").inner_text() and
+            "npm install digua-ui antd react react-dom" in page.locator("#codeQuickNpm").inner_text() and
             page.locator('a[href="https://github.com/D-Robotics/digua-ui"]').count() >= 2 and
-            "DiguaProvider" in page.locator("#codeTsx").inner_text() and
-            "digua-ui/styles.css" in page.locator("#codeTsx").inner_text()
+            "DiguaProvider" in page.locator("#codeQuickTsx").inner_text() and
+            "digua-ui/styles.css" in page.locator("#codeQuickTsx").inner_text()
         ) or (_ for _ in ()).throw(AssertionError("正式包接入信息不完整")))
 
         def order_test() -> None:
-            order = page.evaluate("""['start','templates','library','palette','tokens','guide'].map(id => {
+            order = page.evaluate("""['start','templates','library','palette','tokens'].map(id => {
                 const el = document.getElementById(id);
                 return el ? Math.round(el.getBoundingClientRect().top + scrollY) : null;
             })""")
@@ -108,147 +108,19 @@ def main() -> None:
             assert order[0] < 1800, f"快速开始出现过晚：{order[0]}px"
             assert page.locator("#motionPrelude, #elements, #featured").evaluate_all("els => els.every(el => getComputedStyle(el).display === 'none')")
             nav = page.locator(".topbar__nav a").evaluate_all("els => els.map(el => el.getAttribute('href'))")
-            assert nav == ["#start", "#templates", "#library", "#palette", "#guide"], nav
+            assert nav == ["#start", "#templates", "#library", "#palette", "https://github.com/D-Robotics/digua-ui"], nav
         run("三层阅读顺序与导航：快速开始 → 完整作品 → 组件库", order_test)
 
-        def music_test() -> None:
-            music_requests: list[str] = []
-
-            def serve_music(route) -> None:
-                music_requests.append(route.request.url)
-                route.fulfill(
-                    status=200,
-                    content_type="text/html; charset=utf-8",
-                    body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'></head><body>知我 - 国风堂/哦漏<video controls aria-label='知我播放器'></video></body></html>",
-                )
-
-            music_pattern = "https://player.bilibili.com/player.html**"
-            page.route(music_pattern, serve_music)
-            dock = page.locator("#musicDock")
-            toggle = page.locator("#musicToggle")
-            panel = page.locator("#musicPanel")
-            frame = page.locator("#musicFrame")
-            assert panel.is_hidden() and frame.get_attribute("src") is None
-            assert music_requests == [], "页面加载时不得请求第三方音乐资源"
-            assert toggle.get_attribute("aria-expanded") == "false"
-            toggle.click()
-            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
-            assert panel.is_visible() and toggle.get_attribute("aria-expanded") == "true"
-            assert len(music_requests) == 1 and "bvid=BV1T5MXzAEkr" in music_requests[0] and "autoplay=1" in music_requests[0]
-            assert "知我" in page.frame_locator("#musicFrame").locator("body").inner_text()
-            assert "播放器已加载" in page.locator("#musicStatus").inner_text()
-            assert "正在尝试播放" in page.locator("#musicStatus").inner_text()
-            assert page.evaluate("document.activeElement.id") == "musicClose"
-            page.keyboard.press("Escape")
-            assert panel.is_hidden() and frame.get_attribute("src") is None
-            assert page.evaluate("document.activeElement.id") == "musicToggle"
-            toggle.click()
-            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
-            frame.dispatch_event("error")
-            assert page.locator("#musicError").is_visible() and dock.get_attribute("data-state") == "error"
-            page.locator("#musicRetry").click()
-            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
-            assert page.locator("#musicError").is_hidden() and len(music_requests) == 3
-            toggle.click()
-            assert panel.is_hidden() and frame.get_attribute("src") is None
-            page.set_viewport_size({"width": 390, "height": 844})
-            toggle.click()
-            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
-            page.wait_for_timeout(400)
-            mobile = page.evaluate("""() => {
-                const panel = document.querySelector('#musicPanel').getBoundingClientRect();
-                const body = document.querySelector('.music-panel__body').getBoundingClientRect();
-                const toggle = document.querySelector('#musicToggle').getBoundingClientRect();
-                const close = document.querySelector('#musicClose').getBoundingClientRect();
-                return {left: panel.left, right: panel.right, viewport: innerWidth,
-                    playerRatio: body.width / body.height,
-                    toggleSize: [toggle.width, toggle.height], closeSize: [close.width, close.height],
-                    copyHidden: getComputedStyle(document.querySelector('.music-toggle__copy')).display === 'none'};
-            }""")
-            assert mobile["left"] >= 0 and mobile["right"] <= mobile["viewport"], mobile
-            assert abs(mobile["playerRatio"] - 16 / 9) < 0.02, mobile
-            assert min(mobile["toggleSize"] + mobile["closeSize"]) >= 44 and mobile["copyHidden"], mobile
-            page.locator("#musicDock").screenshot(path=str(ARTIFACTS / "qa-music-mobile.png"))
-            page.locator("#musicClose").click()
-            page.set_viewport_size({"width": 1440, "height": 1000})
-            toggle.click()
-            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
-            page.wait_for_timeout(400)
-            page.locator("#musicDock").screenshot(path=str(ARTIFACTS / "qa-music-desktop.png"))
-            page.locator("#musicClose").click()
-            page.unroute(music_pattern, serve_music)
-        run("《知我》背景音乐：按需加载 / 关闭停止 / 重试 / 键盘 / 移动触控", music_test)
-
-        def live_music_test() -> None:
-            """真实媒体验收：iframe 加载不算通过，必须有非静音播放进度与媒体请求。"""
-            media_requests: list[str] = []
-
-            def capture_media_request(request) -> None:
-                url = request.url
-                if request.resource_type == "media" or ".m4s" in url or "bilivideo." in url:
-                    media_requests.append(url)
-
-            page.on("request", capture_media_request)
-            toggle = page.locator("#musicToggle")
-            panel = page.locator("#musicPanel")
-            frame = page.locator("#musicFrame")
-            report = {"url": BASE_URL, "videoId": "BV1T5MXzAEkr", "passed": False}
-            try:
-                assert panel.is_hidden() and frame.get_attribute("src") is None
-                toggle.click()
-                page.wait_for_function(
-                    "document.querySelector('#musicDock').dataset.state === 'ready'",
-                    timeout=45000,
-                )
-                player_frame = next(
-                    (item for item in page.frames if "player.bilibili.com/player.html" in item.url),
-                    None,
-                )
-                assert player_frame is not None, "未找到哔哩哔哩真实播放器 Frame"
-                player_frame.wait_for_selector("video", timeout=60000)
-                player_frame.wait_for_function(
-                    "document.querySelector('video')?.currentTime > 2",
-                    timeout=90000,
-                )
-                state = player_frame.locator("video").evaluate(
-                    """v => ({currentTime:v.currentTime, paused:v.paused,
-                    muted:v.muted, readyState:v.readyState, duration:v.duration,
-                    currentSrc:v.currentSrc})"""
-                )
-                assert state["currentTime"] > 2, state
-                assert not state["paused"], state
-                assert not state["muted"], state
-                assert state["readyState"] >= 3, state
-                assert state["duration"] > 0 and state["currentSrc"], state
-                first_time = state["currentTime"]
-                page.wait_for_timeout(1200)
-                second_time = player_frame.locator("video").evaluate("v => v.currentTime")
-                assert second_time > first_time, (first_time, second_time)
-                assert media_requests, "未观察到真实媒体流请求"
-                report.update({
-                    "initialState": state,
-                    "currentTimeAfter1200ms": second_time,
-                    "mediaRequestCount": len(media_requests),
-                    "mediaRequestSamples": [url.split("?", 1)[0] for url in media_requests[:6]],
-                })
-                page.locator("#musicClose").click()
-                assert panel.is_hidden() and frame.get_attribute("src") is None
-                report["closedAndUnloaded"] = True
-                report["passed"] = True
-            except Exception as exc:
-                report["error"] = str(exc)
-                raise
-            finally:
-                if panel.is_visible():
-                    page.locator("#musicClose").click()
-                page.remove_listener("request", capture_media_request)
-                (ARTIFACTS / "music-live.json").write_text(
-                    json.dumps(report, ensure_ascii=False, indent=2),
-                    encoding="utf-8",
-                )
-
-        if os.environ.get("DIGUA_LIVE_MUSIC") == "1":
-            run("真实媒体：非静音播放进度持续增长 / 媒体流请求 / 关闭卸载", live_music_test)
+        def removed_features_test() -> None:
+            assert page.locator("#musicDock, #musicToggle, #musicPanel, #musicFrame, #guide, #downloadPackage, #diguaPackage").count() == 0
+            assert page.locator("audio, video, iframe").count() == 0
+            assert "知我" not in page.locator("body").inner_text()
+            assert "BV1T5MXzAEkr" not in page.content()
+            guide = page.locator('.topbar__nav a[href="https://github.com/D-Robotics/digua-ui"]')
+            assert guide.count() == 1 and guide.get_attribute("target") == "_blank"
+            assert "noreferrer" in (guide.get_attribute("rel") or "")
+            assert page.locator('a[href="#guide"]').count() == 0
+        run("旧《知我》与页内详细指南完整移除 / GitHub 指南直达", removed_features_test)
 
         def catalog_test() -> None:
             assert page.locator("section[data-cat]").count() == 9
@@ -361,15 +233,51 @@ def main() -> None:
             assert page.locator("#catalogCode").is_visible() and not page.locator("#catalogPreview").is_visible()
             code = page.locator("#catalogCodeText").inner_text()
             assert len(code) > 500 and 'id="demoGrid"' in code, len(code)
+            assert page.locator("#catalogCodeText").evaluate("el => el.tagName === 'CODE' && el.parentElement.tagName === 'PRE'")
             page.locator("#catalogCodeTab").press("ArrowRight")
             assert page.locator("#catalogApi").is_visible() and page.locator("#catalogApiTab").get_attribute("aria-selected") == "true"
             assert "DataGrid" in page.locator("#catalogApiTitle").inner_text()
+
+            portal.open_item("ripple-pad")
+            page.locator("#catalogCodeTab").click()
+            ripple_code = page.locator("#catalogCodeText").inner_text()
+            assert len(ripple_code.splitlines()) >= 10 and "\n  <" in ripple_code, ripple_code
+            assert 'class="kinetic-ripple-pad"' in ripple_code and 'type="button"' in ripple_code
+            assert page.locator("#catalogCodeText .catalog-code__tag").count() >= 4
+            assert page.locator("#catalogCodeText .catalog-code__attr").count() >= 2
+            assert page.locator("#catalogCodeText .catalog-code__value").count() >= 2
+            assert page.locator("#catalogCode pre").evaluate("el => getComputedStyle(el).whiteSpace === 'pre' && el.scrollWidth >= el.clientWidth")
             page.locator("#catalogCopy").click()
             page.wait_for_function("document.querySelector('#catalogCopy').textContent === '已复制'")
-            page.wait_for_function("document.querySelector('#catalogCopy').textContent !== '已复制'", timeout=4000)
+            copied = page.evaluate("navigator.clipboard.readText()")
+            assert copied == ripple_code and 'catalog-code__tag' not in copied
+
+            portal.open_item("button")
+            page.locator("#catalogCodeTab").click()
+            page.evaluate("""() => {
+                const block = document.querySelector('#catalogPreview .component-block');
+                const fixture = document.createElement('div');
+                fixture.id = 'codeFormatFixture';
+                fixture.innerHTML = '<!--format-check--><span data-note="R&amp;D">A &amp; B</span><input type="checkbox" checked disabled>';
+                block.appendChild(fixture);
+                document.querySelector('#catalogCodeTab').click();
+            }""")
+            fixture_code = page.locator("#catalogCodeText").inner_text()
+            assert "<!--format-check-->" in fixture_code
+            assert 'data-note="R&amp;D"' in fixture_code and "A &amp; B" in fixture_code
+            assert "&amp;amp;" not in fixture_code
+            assert 'checked=""' in fixture_code and 'disabled=""' in fixture_code
+            assert page.locator("#catalogCodeText .catalog-code__comment").count() == 1
+            page.locator("#catalogCopy").click()
+            page.wait_for_function("document.querySelector('#catalogCopy').textContent === '已复制'")
+            assert page.evaluate("navigator.clipboard.readText()") == fixture_code
+            page.evaluate("""() => {
+                document.querySelector('#codeFormatFixture').remove();
+                document.querySelector('#catalogCodeTab').click();
+            }""")
             page.locator("#catalogPreviewTab").click()
-            assert page.locator("#catalogPreview #demoGrid").is_visible()
-        run("代码 / 说明面板 / 键盘切换标签 / 复制示例代码", panel_test)
+            assert page.locator("#catalogPreview #loadingDemo").is_visible()
+        run("多行代码 / 高亮 / 注释 / 布尔属性 / 实体 / 干净复制 / 键盘标签", panel_test)
 
         def showcase_launch_test() -> None:
             page.locator("#templates").scroll_into_view_if_needed()
@@ -380,9 +288,9 @@ def main() -> None:
             assert page.locator("#start .quick-launch__steps .copy-btn").count() == 1
             assert page.locator("#copyAiPrimary").count() == 1, "AI 接入区应保留独立主复制动作"
             assert page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags, #demoTourStatus").count() == 0
-            assert page.locator("[data-template-tab]").count() == 5
+            assert page.locator("[data-template-tab]").count() == 6
             assert page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0
-            assert page.locator("#templates .section__title").inner_text() == "五种产品形态，一套设计语言。"
+            assert page.locator("#templates .section__title").inner_text() == "六种产品形态，一套设计语言。"
             assert page.locator("#templateCaption").inner_text().startswith("01 / DISCOVER")
             template_lens = page.locator("#templateShowcase .template-tabs .dg-liquid-selection")
             assert template_lens.count() == 1 and "is-ready" in template_lens.get_attribute("class")
@@ -407,17 +315,17 @@ def main() -> None:
             })""")
             page.locator('[data-template-tab="console"]').focus()
             page.keyboard.press("End")
-            assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
-            assert page.evaluate("document.activeElement.dataset.templateTab") == "glass"
+            assert page.locator('#templateShowcase [data-template-page="afterglow"]').is_visible()
+            assert page.evaluate("document.activeElement.dataset.templateTab") == "afterglow"
             page.keyboard.press("Home")
             assert page.locator('#templateShowcase [data-template-page="portal"]').is_visible()
             page.keyboard.press("ArrowLeft")
-            assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
+            assert page.locator('#templateShowcase [data-template-page="afterglow"]').is_visible()
             page.keyboard.press("ArrowRight")
             assert page.locator('#templateShowcase [data-template-page="portal"]').is_visible()
             page.wait_for_timeout(8500)
             assert page.locator("#templateShowcase").get_attribute("data-active-template") == "portal", "作品区仍在自动切换"
-        run("完整作品：无自动巡览 / 五套选项卡 / 键盘与 ARIA / 连续过渡 / 发布会文案", showcase_launch_test)
+        run("完整作品：无自动巡览 / 六套选项卡 / 键盘与 ARIA / 连续过渡 / 发布会文案", showcase_launch_test)
 
         def theme_test() -> None:
             before = page.locator("html").get_attribute("data-theme")
@@ -778,8 +686,8 @@ def main() -> None:
         run("新增交互 3/3：15 个数据与动效组件 / 30 个组件移动触控与溢出", kinetic_data_motion_test)
 
         def template_integrity_test() -> None:
-            assert page.locator(".template-overview__scale").count() == 5
-            assert page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 5
+            assert page.locator(".template-overview__scale").count() == 6
+            assert page.locator(".template-overview__scale[inert][aria-hidden='true']").count() == 6
             assert page.locator(".template-overview__scale [id]").count() == 0
             assert page.locator("#templateOverview [data-template-page='console']").count() == 1
             ids = page.evaluate("[...document.querySelectorAll('[id]')].map(e => e.id)")
@@ -816,15 +724,16 @@ def main() -> None:
             page.locator('#templateShowcase [data-platform-filter="all"]').click()
             page.locator('[data-viewport-set="mobile"]').click()
             assert page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile"
-            for name in ("portal", "console", "profile", "platform", "glass"):
+            for name in ("portal", "console", "profile", "platform", "glass", "afterglow"):
                 page.locator(f'[data-template-tab="{name}"]').click()
                 page.wait_for_timeout(120)
                 metrics = page.locator("#templateCanvas").evaluate("el => ({client: el.clientWidth, scroll: el.scrollWidth})")
                 assert metrics["scroll"] <= metrics["client"] + 1, f"{name} 移动模板横向溢出：{metrics}"
                 if name == "glass":
-                    assert page.locator("#glassEffects").is_visible()
-                    effects_metrics = page.locator("#glassEffects").evaluate("el => ({client: el.clientWidth, scroll: el.scrollWidth})")
-                    assert effects_metrics["scroll"] <= effects_metrics["client"] + 1, f"玻璃特效区横向溢出：{effects_metrics}"
+                    assert page.locator("#glassEffects").is_hidden()
+                if name == "afterglow":
+                    assert page.locator("#afterglowComponents").is_hidden()
+                    assert page.locator("#afterglowStage").evaluate("el => el.palette === 'digua'")
             page.locator("#templateFullscreen").click()
             assert page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
             page.keyboard.press("Escape")
@@ -832,12 +741,12 @@ def main() -> None:
             page.locator('[data-viewport-set="desktop"]').click()
             page.locator('[data-template-tab="portal"]').click()
             assert page.locator("#glassEffects").is_hidden()
-        run("五套模板 / 移动视口 / 全屏 / 过滤 / 玻璃特效联动", template_showcase_test)
+        run("六套模板 / 移动视口 / 全屏 / 过滤 / 玻璃与浮光组件源节点始终隐藏", template_showcase_test)
 
         def glass_platform_test() -> None:
             page.locator('[data-template-tab="glass"]').click()
             glass = page.locator('#templateShowcase [data-template-page="glass"]')
-            assert glass.is_visible() and page.locator("#glassEffects").is_visible()
+            assert glass.is_visible() and page.locator("#glassEffects").is_hidden()
             assert page.locator("#templateShowcase").get_attribute("data-active-template") == "glass"
             nav = glass.locator("[data-glass-nav]")
             assert nav.count() == 11
@@ -906,9 +815,7 @@ def main() -> None:
                     )
                 return page.evaluate("""theme => {
                     const glass = document.querySelector('#templateShowcase [data-template-page="glass"]');
-                    const effects = document.querySelector('#glassEffects');
                     const panel = glass.querySelector('.glass-panel');
-                    const sample = document.querySelector('#glassMaterialSample');
                     const resolve = value => {
                         const probe = document.createElement('span');
                         probe.style.color = value;
@@ -922,19 +829,15 @@ def main() -> None:
                     return {
                         theme,
                         scheme: getComputedStyle(glass).colorScheme,
-                        effectsScheme: getComputedStyle(effects).colorScheme,
                         background: getComputedStyle(glass).backgroundColor,
-                        effectsBackground: getComputedStyle(effects).backgroundColor,
                         expectedBackground: resolve('var(--dg-color-bg)'),
                         text: getComputedStyle(glass.querySelector('.glass-heading h3')).color,
-                        effectsText: getComputedStyle(effects.querySelector('h3')).color,
                         expectedText: resolve('var(--dg-color-text-strong)'),
                         accent: getComputedStyle(glass.querySelector('.glass-chart__line')).stroke,
                         chartFill: getComputedStyle(glass.querySelector('.glass-chart__fill-start')).stopColor,
                         expectedPrimary: resolve('var(--dg-color-primary)'),
                         panelBackground: getComputedStyle(panel).backgroundImage,
                         panelFilter: getComputedStyle(panel).backdropFilter,
-                        material: getComputedStyle(sample).getPropertyValue('--glass-material-rgb').trim().replace(/\\s+/g, ' '),
                     };
                 }""", theme)
 
@@ -942,14 +845,12 @@ def main() -> None:
             try:
                 light = themed_glass("light")
                 dark = themed_glass("dark")
-                for snapshot, scheme, material in ((light, "light", "255 255 255"), (dark, "dark", "28 28 30")):
-                    assert snapshot["theme"] == scheme
-                    assert snapshot["scheme"] == snapshot["effectsScheme"] == scheme
-                    assert snapshot["background"] == snapshot["effectsBackground"] == snapshot["expectedBackground"]
-                    assert snapshot["text"] == snapshot["effectsText"] == snapshot["expectedText"]
+                for snapshot, scheme in ((light, "light"), (dark, "dark")):
+                    assert snapshot["theme"] == snapshot["scheme"] == scheme
+                    assert snapshot["background"] == snapshot["expectedBackground"]
+                    assert snapshot["text"] == snapshot["expectedText"]
                     assert snapshot["accent"] == snapshot["chartFill"] == snapshot["expectedPrimary"]
                     assert "blur" in snapshot["panelFilter"]
-                    assert snapshot["material"] == material
                 assert light["background"] != dark["background"], "玻璃背景未随明暗主题变化"
                 assert light["text"] != dark["text"], "玻璃文字未随明暗主题变化"
                 assert light["panelBackground"] != dark["panelBackground"], "玻璃面板未随明暗主题变化"
@@ -962,8 +863,9 @@ def main() -> None:
         run("玻璃总览：金额隐私 / 趋势 / 明暗主题 / 精简操作层级", glass_overview_interaction_test)
 
         def glass_material_timer_test() -> None:
-            page.locator('[data-template-tab="glass"]').click()
-            page.locator("#glassEffects").scroll_into_view_if_needed()
+            portal.open_item("glass-material-lab")
+            assert page.locator("#catalogPreview > #glassMaterialLab").is_visible()
+            assert page.locator("#glassEffects").is_hidden()
             for selector, value in (("#glassBlurRange", "30"), ("#glassOpacityRange", "72"), ("#glassLightRange", "81")):
                 page.locator(selector).evaluate("(el, value) => { el.value = value; el.dispatchEvent(new Event('input', {bubbles:true})); }", value)
             assert page.locator("#glassBlurValue").inner_text() == "30 px"
@@ -977,6 +879,8 @@ def main() -> None:
             assert page.locator("#glassMaterialLab").get_attribute("data-tone") == "smoke"
             assert page.locator('[data-glass-tone="smoke"]').get_attribute("aria-pressed") == "true"
             assert "烟灰玻璃" in page.locator("#glassMaterialStatus").inner_text()
+            portal.open_item("glass-focus-timer")
+            assert page.locator("#catalogPreview > #glassFocusTimer").is_visible()
             timer_toggle = page.locator("#glassTimerToggle")
             timer_toggle.click()
             page.wait_for_timeout(1150)
@@ -991,6 +895,33 @@ def main() -> None:
             assert page.locator("#glassTimerValue").inner_text() == "05:00"
             assert page.locator("#glassTimerRing").evaluate("el => el.style.strokeDashoffset") == "0"
             assert "已重置" in page.locator("#glassTimerStatus").inner_text()
+
+            original_theme = page.locator("html").get_attribute("data-theme")
+            themed_cards: dict[tuple[str, str], dict] = {}
+            try:
+                for theme in ("light", "dark"):
+                    if page.locator("html").get_attribute("data-theme") != theme:
+                        page.locator("#themeToggle").click()
+                        page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=theme)
+                    for slug in ("glass-material-lab", "glass-focus-timer", "glass-refraction-card", "glass-toast-stack"):
+                        portal.open_item(slug)
+                        card = page.locator("#catalogPreview > .glass-effect-card")
+                        assert card.count() == 1 and card.is_visible()
+                        snapshot = card.evaluate(r"""el => ({
+                            scheme: getComputedStyle(el).colorScheme,
+                            text: getComputedStyle(el).color,
+                            material: getComputedStyle(el).getPropertyValue('--glass-material-rgb').trim().replace(/\s+/g, ' ')
+                        })""")
+                        expected_material = "255 255 255" if theme == "light" else "28 28 30"
+                        assert snapshot["scheme"] == theme and snapshot["material"] == expected_material, (slug, theme, snapshot)
+                        themed_cards[(theme, slug)] = snapshot
+                for slug in ("glass-material-lab", "glass-focus-timer", "glass-refraction-card", "glass-toast-stack"):
+                    assert themed_cards[("light", slug)]["text"] != themed_cards[("dark", slug)]["text"], slug
+            finally:
+                if page.locator("html").get_attribute("data-theme") != original_theme:
+                    page.locator("#themeToggle").click()
+                    page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=original_theme)
+            portal.open_item("glass-material-lab")
             cdp = context.new_cdp_session(page)
             cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "reduce"}]})
             page.wait_for_timeout(100)
@@ -1007,10 +938,12 @@ def main() -> None:
             }"""), "减少透明度降级未使用当前主题的 elevated 表面"
             assert page.locator(".dg-liquid-selection").evaluate_all("els => els.length === 2 && els.every(el => getComputedStyle(el).backdropFilter === 'none' && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)')"), "液态透镜未按减少透明度偏好回退为实色表面"
             cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-transparency", "value": "no-preference"}]})
-        run("玻璃材质实时渲染 / 三种色调 / 专注计时 / 液态透镜减少透明度降级", glass_material_timer_test)
+        run("目录内材质与计时 / 四组玻璃明暗主题 / 减少透明度降级", glass_material_timer_test)
 
         def glass_tilt_toast_test() -> None:
-            page.locator('[data-template-tab="glass"]').click()
+            portal.open_item("glass-refraction-card")
+            assert page.locator("#catalogPreview > #glassRefractionCard").is_visible()
+            assert page.locator("#glassEffects").is_hidden()
             card = page.locator("#glassTiltCard")
             card.scroll_into_view_if_needed()
             card.focus()
@@ -1025,6 +958,8 @@ def main() -> None:
             page.wait_for_timeout(100)
             assert card.evaluate("el => el.style.getPropertyValue('--tilt-y')") not in ("", "0.00deg", "0deg")
             page.mouse.move(5, 5)
+            portal.open_item("glass-toast-stack")
+            assert page.locator("#catalogPreview > #glassToastStack").is_visible()
             push = page.locator("#glassToastPush")
             for _ in range(4):
                 push.click()
@@ -1037,12 +972,12 @@ def main() -> None:
                 page.locator("#glassToastStage .glass-toast-item button").first.click()
             assert page.locator("#glassToastEmpty").is_visible()
             assert "当前没有通知" in page.locator("#glassToastStatus").inner_text()
-        run("折光卡片指针与 Enter 翻面 / 通知三条上限与逐条关闭", glass_tilt_toast_test)
+        run("目录内折光卡片指针与 Enter 翻面 / 通知三条上限与逐条关闭", glass_tilt_toast_test)
 
         def command_palette_test() -> None:
             page.locator("#componentSearchButton").click()
             assert page.locator("#componentPalette").is_visible()
-            assert f"{CATALOG_ITEMS + 5} 个可检索示例" in page.locator("#commandResultCount").inner_text()
+            assert f"{CATALOG_ITEMS + 6} 个可检索示例" in page.locator("#commandResultCount").inner_text()
             page.locator("#componentSearchInput").fill("DataGrid")
             assert page.locator("#componentResults .command-result").count() > 0
             page.locator("#componentSearchInput").press("Enter")
@@ -1061,7 +996,13 @@ def main() -> None:
             page.locator("#componentSearchInput").press("Enter")
             page.wait_for_timeout(150)
             assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
-            assert page.locator("#glassEffects").is_visible()
+            assert page.locator("#glassEffects").is_hidden()
+            page.keyboard.press("Control+k")
+            page.locator("#componentSearchInput").fill("浮光联动展台")
+            page.locator("#componentSearchInput").press("Enter")
+            page.wait_for_timeout(150)
+            assert page.locator('#templateShowcase [data-template-page="afterglow"]').is_visible()
+            assert page.locator("#afterglowComponents").is_hidden()
             page.locator("#componentSearchButton").click()
             page.locator("#componentSearchInput").fill("节点步进器")
             page.locator("#componentSearchInput").press("Enter")
@@ -1105,22 +1046,22 @@ def main() -> None:
                 page.wait_for_timeout(300)
                 assert_axe("#templates")
                 for slug in ("button", "form", "data-grid", "modal", "micro-status", "node-stepper", "glass-dock", "login",
+                             "glass-material-lab", "glass-focus-timer", "glass-refraction-card", "glass-toast-stack",
+                             "afterglow-player", "afterglow-motifs", "afterglow-clock", "afterglow-export",
                              "merge-drops", "swipe-confirm", "gooey-tabs", "radial-menu", "magnet-grid", "donut-drilldown", "transcript-sync"):
                     portal.open_item(slug)
                     page.wait_for_timeout(150)
                     assert_axe("#library")
                 page.locator("#templateShowcase").scroll_into_view_if_needed()
                 page.wait_for_timeout(700)
-                for template_name in ("portal", "console", "profile", "platform", "glass"):
+                for template_name in ("portal", "console", "profile", "platform", "glass", "afterglow"):
                     page.locator(f'[data-template-tab="{template_name}"]').click()
                     page.wait_for_timeout(500)
                     assert_axe("#templateShowcase")
-                    if template_name == "glass":
-                        assert_axe("#glassEffects")
             finally:
                 page.emulate_media(reduced_motion="no-preference")
             page.mouse.move(5, 5)
-        run("首屏 / 快速开始 / 完整作品 / 目录工作台（15 个条目）与五套模板 axe 审计", accessibility_test)
+        run("首屏 / 快速开始 / 完整作品 / 目录工作台（23 个条目）与六套模板 axe 审计", accessibility_test)
 
         def table_flip_test() -> None:
             portal.open_item("table")
@@ -1354,12 +1295,206 @@ def main() -> None:
             page.set_viewport_size({"width": 1440, "height": 1000})
         run("Glass Token 在目录预览内桌面 / 移动端无内容溢出", glass_layout_test)
 
+        def afterglow_gallery_test() -> None:
+            page.set_viewport_size({"width": 1440, "height": 1000})
+            page.locator('[data-template-tab="afterglow"]').click()
+            stage = page.locator("#afterglowStage")
+            stage.scroll_into_view_if_needed()
+            page.wait_for_function("document.querySelector('#afterglowStage').pool && document.querySelector('#afterglowStage').pool.items.size >= 6")
+            assert stage.evaluate("el => el.palette === 'digua' && el.brightness === 72")
+            assert stage.evaluate("el => getComputedStyle(el).getPropertyValue('--ag-accent').trim().toUpperCase()") == "#FF5125"
+            player = page.locator("#afterglowPlayer")
+            motifs = page.locator("#afterglowMotifs")
+            assert player.evaluate("el => el.value") == "flower" and motifs.evaluate("el => el.value") == "flower"
+
+            motifs.locator('button[aria-label="星环"]').click()
+            page.wait_for_function("document.querySelector('#afterglowPlayer').value === 'orbit'")
+            assert "播放器与导出壁纸同步更新" in page.locator("#afterglowStatus").inner_text()
+            player.locator("button.forward").click()
+            page.wait_for_function("document.querySelector('#afterglowMotifs').value === 'water'")
+            assert player.evaluate("el => el.value") == "water"
+            assert "播放器已切换为「潮汐」" in page.locator("#afterglowStatus").inner_text()
+
+            page.locator("#afterglowBrightness input[type=range]").evaluate("el => { el.value='81'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
+            assert stage.evaluate("el => el.brightness") == 81
+            assert page.locator("#afterglowBrightnessValue").inner_text() == "81%"
+            page.locator('#afterglowRatio button[aria-label="16:9"]').click()
+            assert page.locator("#afterglowRatio").evaluate("el => el.value") == "16:9"
+            stage.locator('[data-afterglow-city="伦敦"]').click()
+            assert page.locator("#afterglowClock").evaluate("el => el.value === 'Europe/London' && el.getAttribute('label') === '伦敦'")
+            assert stage.locator('[data-afterglow-city="伦敦"]').get_attribute("aria-pressed") == "true"
+            assert "Europe/London" in page.locator("#afterglowStatus").inner_text()
+
+            page.evaluate("window.scrollTo(0,0)")
+            page.wait_for_function("document.querySelector('#afterglowStage').pool.onscreen === false")
+            stage.scroll_into_view_if_needed()
+            page.wait_for_function("document.querySelector('#afterglowStage').pool.onscreen === true")
+            page.evaluate("""() => {
+                Object.defineProperty(document, 'hidden', {configurable:true, get:() => true});
+                document.dispatchEvent(new Event('visibilitychange'));
+            }""")
+            page.wait_for_function("document.querySelector('#afterglowStage').pool.request === 0")
+            page.evaluate("""() => {
+                delete document.hidden;
+                document.dispatchEvent(new Event('visibilitychange'));
+            }""")
+            page.wait_for_function("document.querySelector('#afterglowStage').pool.request !== 0")
+        run("浮光展台：地瓜橙 / 图案与播放器双向联动 / 亮度 / 时钟 / 离屏与后台暂停", afterglow_gallery_test)
+
+        def afterglow_components_test() -> None:
+            external_media: list[str] = []
+            def capture_media(request) -> None:
+                if request.url.startswith("http") and request.resource_type == "media":
+                    external_media.append(request.url)
+            page.on("request", capture_media)
+            try:
+                portal.open_item("afterglow-player")
+                card = page.locator("#catalogPreview > #afterglowPlayerCard")
+                unit = page.locator("#afterglowPlayerUnit")
+                assert card.is_visible() and unit.evaluate("el => el.palette === 'digua' && !el.running")
+                assert unit.locator("xpath=..").evaluate("el => el.pool.items.size === 1")
+                page.evaluate("window.__afterglowPlayerNode = document.querySelector('#afterglowPlayerUnit')")
+                unit.locator("button.play").click()
+                page.wait_for_function("""() => {
+                    const el = document.querySelector('#afterglowPlayerUnit');
+                    return el.running && el.media && !el.media.paused && el.media.readyState >= 2 && el.currentTime > .15;
+                }""", timeout=60000)
+                assert "正在播放" in card.locator(".afterglow-component-card__status").inner_text()
+                assert unit.locator("button.play").get_attribute("aria-label") == "暂停"
+                unit.locator("button.play").click()
+                assert not unit.evaluate("el => el.running") and unit.evaluate("el => el.currentTime") > 0
+                assert "播放已暂停" in card.locator(".afterglow-component-card__status").inner_text()
+
+                portal.open_item("afterglow-motifs")
+                assert page.locator("#afterglowComponents #afterglowPlayerCard").count() == 1
+                assert page.evaluate("window.__afterglowPlayerNode.running === false")
+                motif_unit = page.locator("#afterglowMotifsUnit")
+                motif_unit.locator('button[aria-label="蝶翼"]').click()
+                assert motif_unit.evaluate("el => el.value") == "butterfly"
+                motif_card = page.locator("#catalogPreview > #afterglowMotifsCard")
+                assert "当前为「蝶翼」" in motif_card.locator(".afterglow-component-card__status").inner_text()
+                motif_unit.locator('button[aria-label="蝶翼"]').focus()
+                page.keyboard.press("ArrowLeft")
+                assert motif_unit.evaluate("el => el.value") == "water"
+
+                portal.open_item("afterglow-clock")
+                clock_unit = page.locator("#afterglowClockUnit")
+                assert clock_unit.is_visible()
+                assert clock_unit.evaluate("el => el.value === 'Asia/Shanghai' && el.formatter.resolvedOptions().timeZone === 'Asia/Shanghai'")
+                assert clock_unit.locator(".clock-face").inner_text().strip()
+
+                portal.open_item("afterglow-player")
+                assert page.evaluate("window.__afterglowPlayerNode === document.querySelector('#afterglowPlayerUnit')")
+                assert unit.locator("xpath=..").evaluate("el => el.pool.items.size === 1") and not unit.evaluate("el => el.running")
+            finally:
+                page.evaluate("() => { document.querySelector('#afterglowPlayerUnit')?.pause(); delete window.__afterglowPlayerNode; }")
+                page.remove_listener("request", capture_media)
+            assert not external_media, f"浮光播放器产生外部媒体请求：{external_media}"
+        run("四个浮光目录源节点 / 本地音频真实进度 / 图案键盘 / 时钟 / 重连无残留", afterglow_components_test)
+
+        def afterglow_export_test() -> None:
+            def verify_download(download, expected_name: str, expected_size: tuple[int, int]) -> None:
+                assert download.suggested_filename == expected_name, download.suggested_filename
+                target = ARTIFACTS / expected_name
+                download.save_as(str(target))
+                with Image.open(target) as image:
+                    assert image.format == "PNG" and image.size == expected_size, (image.format, image.size)
+                    sample = image.convert("RGB").resize((96, 96))
+                    orange = sum(1 for red, green, blue in sample.getdata() if red > 120 and red > green * 1.25 and green > blue * 1.05)
+                    assert orange > 20, f"导出图缺少地瓜橙光丝：{orange} 个采样像素"
+
+            page.locator('[data-template-tab="afterglow"]').click()
+            page.locator('#afterglowMotifs button[aria-label="潮汐"]').click()
+            page.locator('#afterglowRatio button[aria-label="16:9"]').click()
+            with page.expect_download(timeout=60000) as main_download_info:
+                page.locator("#afterglowExport button.save").click()
+            verify_download(main_download_info.value, "Digua-Afterglow-Tidal-Glow-digua-3840x2160.png", (3840, 2160))
+            page.wait_for_function("document.querySelector('#afterglowStatus').textContent.includes('PNG 壁纸已生成')")
+
+            portal.open_item("afterglow-export")
+            card = page.locator("#catalogPreview > #afterglowExportCard")
+            assert card.is_visible()
+            with page.expect_download(timeout=60000) as unit_download_info:
+                page.locator("#afterglowExportUnit button.save").click()
+            verify_download(unit_download_info.value, "Digua-Afterglow-Silk-Bloom-digua-2160x2880.png", (2160, 2880))
+            page.wait_for_function("document.querySelector('#afterglowExportCard .afterglow-component-card__status').textContent.includes('PNG 壁纸已生成')")
+        run("浮光壁纸：联动 16:9 与独立 3:4 PNG / 尺寸 / 文件名 / 地瓜橙像素", afterglow_export_test)
+
+        def afterglow_resilience_test() -> None:
+            fallback = None
+            try:
+                page.set_viewport_size({"width": 390, "height": 844})
+                page.locator('[data-template-tab="afterglow"]').click()
+                stage = page.locator("#afterglowStage")
+                stage.scroll_into_view_if_needed()
+                page.wait_for_timeout(150)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+                assert stage.evaluate("el => { const r=el.getBoundingClientRect(); return r.width>0 && r.left>=0 && r.right<=innerWidth+1; }")
+                stage.locator(".afterglow-cities button, #afterglowMotion").evaluate_all("""els => els.forEach(el => {
+                    const r=el.getBoundingClientRect();
+                    if (r.width<43.5 || r.height<43.5) throw new Error('浮光展台存在小于 44px 的触控目标');
+                })""")
+                for slug in ("afterglow-player", "afterglow-motifs", "afterglow-clock", "afterglow-export"):
+                    portal.open_item(slug)
+                    card = page.locator("#catalogPreview > .afterglow-component-card")
+                    assert card.count() == 1 and card.is_visible(), slug
+                    # 共享 WebGL 画布会向视口两侧绘制光晕，并由卡片裁切；scrollWidth 会把这部分装饰面积计入。
+                    # 布局验收应覆盖所有可见内容及其 Shadow DOM，而不是把不可见的画布延伸误判为内容溢出。
+                    offenders = card.evaluate("""el => {
+                        const outer = el.getBoundingClientRect(), found = [];
+                        const visit = root => {
+                            for (const child of root.querySelectorAll('*')) {
+                                if (child.tagName === 'CANVAS') continue;
+                                const r = child.getBoundingClientRect(), style = getComputedStyle(child);
+                                if (r.width > 0 && r.height > 0 && style.visibility !== 'hidden' &&
+                                    (r.left < outer.left - 1 || r.right > outer.right + 1)) {
+                                    found.push({tag: child.tagName, left: r.left, right: r.right});
+                                }
+                                if (child.shadowRoot) visit(child.shadowRoot);
+                            }
+                        };
+                        visit(el);
+                        return found;
+                    }""")
+                    assert not offenders, f"{slug} 在 390px 存在可见内容越界：{offenders}"
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), slug
+
+                page.emulate_media(reduced_motion="reduce")
+                page.wait_for_function("document.querySelector('#afterglowStage').motion === false")
+                assert stage.evaluate("el => el.hasAttribute('data-still') && getComputedStyle(el).getPropertyValue('--ag-drift').trim() === 'paused'")
+                assert page.locator("#afterglowMotion").get_attribute("aria-pressed") == "false"
+
+                fallback = browser.new_context(viewport={"width": 1440, "height": 1000}, reduced_motion="reduce")
+                soft_page = fallback.new_page()
+                soft_errors: list[str] = []
+                soft_page.on("pageerror", lambda exc: soft_errors.append(str(exc)))
+                soft_page.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
+                soft_page.add_init_script("""(() => {
+                    const original = HTMLCanvasElement.prototype.getContext;
+                    HTMLCanvasElement.prototype.getContext = function(type) {
+                        if (['webgl','webgl2','experimental-webgl'].includes(type)) return null;
+                        return original.apply(this, arguments);
+                    };
+                })()""")
+                soft_page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
+                soft_page.wait_for_function("document.documentElement.getAttribute('data-catalog-ready') === 'true'")
+                soft_page.locator('[data-template-tab="afterglow"]').click()
+                soft_stage = soft_page.locator("#afterglowStage")
+                soft_page.wait_for_function("document.querySelector('#afterglowStage').pool")
+                assert soft_stage.get_attribute("data-soft") is not None
+                assert soft_page.locator("#afterglowPlayer").get_attribute("data-soft") is not None
+                assert soft_page.locator("#afterglowPlayer button.play").is_visible()
+                assert not soft_errors, "; ".join(soft_errors[:3])
+            finally:
+                if fallback:
+                    fallback.close()
+                page.emulate_media(reduced_motion="no-preference")
+                page.set_viewport_size({"width": 1440, "height": 1000})
+        run("浮光 390px / 四个独立组件移动布局 / reduced-motion / WebGL 柔光降级", afterglow_resilience_test)
+
         def download_test() -> None:
-            with page.expect_download() as info:
-                page.locator("#downloadPackage").click()
-            download = info.value
-            target = Path(tempfile.gettempdir()) / "digua-ui-e2e.zip"
-            download.save_as(target)
+            target = ARTIFACTS / f"digua-ui-v{VERSION}.zip"
+            assert target.is_file(), f"发行 ZIP 不存在：{target}"
             with zipfile.ZipFile(target) as bundle:
                 assert bundle.testzip() is None
                 assert "digua-ui/theme/diguaTheme.ts" in bundle.namelist()
@@ -1371,8 +1506,17 @@ def main() -> None:
                 assert "digua-ui/.github/workflows/ci.yml" in bundle.namelist()
                 assert "digua-ui/scripts/catalog.js" in bundle.namelist()
                 assert "digua-ui/styles/catalog.css" in bundle.namelist()
+                assert "digua-ui/scripts/afterglow.js" in bundle.namelist()
+                assert "digua-ui/scripts/afterglow-gallery.js" in bundle.namelist()
+                assert "digua-ui/styles/afterglow.css" in bundle.namelist()
+                assert "digua-ui/AFTERGLOW-LICENSE.txt" in bundle.namelist()
+                license_text = bundle.read("digua-ui/AFTERGLOW-LICENSE.txt").decode("utf-8")
+                assert "Copyright (c) 2026 夏夏的AI灵感" in license_text and "MIT License" in license_text
                 assert "digua-ui/scripts/globe.js" not in bundle.namelist()
                 assert "digua-ui/styles/globe.css" not in bundle.namelist()
+                assert "digua-ui/scripts/music.js" not in bundle.namelist()
+                assert "digua-ui/styles/music.css" not in bundle.namelist()
+                assert "digua-ui/assets/zhiwo.m4a" not in bundle.namelist()
                 assert f"digua-ui/release/digua-ui-{VERSION}.tgz" in bundle.namelist()
                 with bundle.open(f"digua-ui/release/digua-ui-{VERSION}.tgz") as tarball:
                     with tarfile.open(fileobj=tarball, mode="r:gz") as npm_bundle:
@@ -1381,7 +1525,10 @@ def main() -> None:
                         assert "package/lib/index.cjs" in npm_files
                         assert "package/lib/index.d.ts" in npm_files
                         assert "package/lib/index.css" in npm_files
-        run("页面内完整工程 ZIP 下载", download_test)
+                        assert "package/AFTERGLOW-LICENSE.txt" in npm_files
+                        npm_license = npm_bundle.extractfile("package/AFTERGLOW-LICENSE.txt")
+                        assert npm_license and "Copyright (c) 2026 夏夏的AI灵感" in npm_license.read().decode("utf-8")
+        run("完整工程 ZIP 与 npm tarball 发行物（浮光运行时与 MIT 许可齐全，无旧音乐资产）", download_test)
 
         # 关键视觉截图：首屏、快速开始、完整作品、目录工作台（多个条目）与移动端。
         if page.locator("html").get_attribute("data-theme") == "dark":
@@ -1402,15 +1549,16 @@ def main() -> None:
             portal.open_item(slug)
             page.wait_for_timeout(250)
             page.locator("#library").screenshot(path=str(ARTIFACTS / f"qa-catalog-{name}.png"))
-        for template_name in ("portal", "console", "profile", "platform", "glass"):
+        for template_name in ("portal", "console", "profile", "platform", "glass", "afterglow"):
             page.locator(f'[data-template-tab="{template_name}"]').click()
             page.locator("#templateShowcase").scroll_into_view_if_needed()
             page.wait_for_timeout(350)
             page.locator("#templateShowcase").screenshot(path=str(ARTIFACTS / f"qa-template-{template_name}.png"))
             if template_name == "glass":
-                page.locator("#glassEffects").scroll_into_view_if_needed()
-                page.wait_for_timeout(250)
-                page.locator("#glassEffects").screenshot(path=str(ARTIFACTS / "qa-glass-effects.png"))
+                for slug in ("glass-material-lab", "glass-focus-timer", "glass-refraction-card", "glass-toast-stack"):
+                    portal.open_item(slug)
+                    page.wait_for_timeout(250)
+                    page.locator("#library").screenshot(path=str(ARTIFACTS / f"qa-catalog-{slug}.png"))
         page.locator("#themeToggle").click()
         page.evaluate("window.scrollTo(0,0)")
         page.wait_for_timeout(350)
@@ -1440,13 +1588,20 @@ def main() -> None:
                     page.locator("#templateShowcase").scroll_into_view_if_needed()
                     page.wait_for_timeout(250)
                     assert page.locator('#templateShowcase [data-template-page="glass"]').is_visible()
-                    assert page.locator("#glassEffects .glass-effects__grid").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length === 1")
-                    assert page.locator("#glassEffects").evaluate("el => { const outer=el.getBoundingClientRect(); return [...el.querySelectorAll('.glass-effect-card')].every(card => { const r=card.getBoundingClientRect(); return r.left>=outer.left-1 && r.right<=outer.right+1; }); }")
-                    mobile_buttons = page.locator('#templateShowcase [data-template-page="glass"] button:visible, #glassEffects button:visible')
+                    mobile_buttons = page.locator('#templateShowcase [data-template-page="glass"] button:visible')
                     assert mobile_buttons.evaluate_all("els => els.every(el => { const r=el.getBoundingClientRect(); return r.width>=43.5 && r.height>=43.5; })"), "390px 玻璃平台存在小于 44px 的触控目标"
                     page.locator("#templateShowcase").screenshot(path=str(ARTIFACTS / "qa-glass-mobile.png"))
-                    page.locator("#glassEffects").scroll_into_view_if_needed()
-                    page.locator("#glassEffects").screenshot(path=str(ARTIFACTS / "qa-glass-mobile-effects.png"))
+                    for slug in ("glass-material-lab", "glass-focus-timer", "glass-refraction-card", "glass-toast-stack"):
+                        portal.open_item(slug)
+                        card = page.locator("#catalogPreview > .glass-effect-card")
+                        assert card.count() == 1 and card.is_visible(), slug
+                        assert card.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), f"{slug} 在 390px 横向溢出"
+                        assert card.evaluate("el => { const outer=document.querySelector('#catalogPreview').getBoundingClientRect(),r=el.getBoundingClientRect(); return r.left>=outer.left-1 && r.right<=outer.right+1; }"), slug
+                        targets = card.locator('button:visible, input[type=range]:visible, [role=button]:visible')
+                        assert targets.evaluate_all("els => els.every(el => { const r=el.getBoundingClientRect(); return r.width>=43.5 && r.height>=43.5; })"), f"{slug} 存在小于 44px 的触控目标"
+                        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), slug
+                        page.locator("#library").screenshot(path=str(ARTIFACTS / f"qa-mobile-{slug}.png"))
+                    assert page.locator("#glassEffects").is_hidden()
             page.set_viewport_size({"width": 1440, "height": 1000})
         run("1024 / 768 / 390 / 375px 无页面横向溢出、首屏单行与玻璃移动触控", responsive_test)
 
@@ -1502,8 +1657,6 @@ def main() -> None:
             })"""), "减少动态偏好下首屏字符未直接稳定显示"
             assert page.locator(".dg-island__pulse i").evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".dg-lens__circle").evaluate("el => getComputedStyle(el,'::before').animationName") == "none"
-            assert page.locator(".music-toggle__wave i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
-            assert page.locator(".music-toggle").evaluate("el => getComputedStyle(el).transitionDuration") == "0s"
             assert page.locator(".micro-pulse > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".micro-wave > i").first.evaluate("el => getComputedStyle(el).animationName") == "none"
             assert page.locator(".micro-progress__value").evaluate("el => getComputedStyle(el).animationName") == "none"
@@ -1526,13 +1679,18 @@ def main() -> None:
                 stage = open_kinetic(slug)
                 assert stage.locator("*").evaluate_all("els => els.every(el => getComputedStyle(el).animationName === 'none')"), f"{slug} 未关闭 CSS 动画"
                 assert page.locator("#catalogPreview .kinetic-component").evaluate("el => el.getAnimations().length === 0"), f"{slug} 仍执行预览进入动画"
-            page.locator('[data-template-tab="glass"]').click()
-            assert page.locator('#templateShowcase [data-template-page="glass"]').evaluate("el => el.getAnimations().length === 0")
+            page.locator('[data-template-tab="afterglow"]').click()
+            assert page.locator('#templateShowcase [data-template-page="afterglow"]').evaluate("el => el.getAnimations().length === 0")
+            assert page.locator("#afterglowStage").evaluate("el => el.motion === false && el.hasAttribute('data-still') && getComputedStyle(el).getPropertyValue('--ag-drift').trim() === 'paused'")
+            assert page.locator("#afterglowMotion").get_attribute("aria-pressed") == "false"
+            portal.open_item("glass-toast-stack")
             page.locator("#glassToastPush").click()
-            assert page.locator("#glassEffects").is_visible()
+            assert page.locator("#glassEffects").is_hidden()
             assert page.locator("#glassToastStage .glass-toast-item").first.evaluate("el => getComputedStyle(el).animationName") == "none"
+            portal.open_item("glass-refraction-card")
             assert page.locator("#glassTiltCard").evaluate("el => getComputedStyle(el).transform") == "none"
             assert page.locator("#glassTiltCard .glass-tilt-card__inner").evaluate("el => getComputedStyle(el).transitionDuration") == "0s"
+            portal.open_item("glass-material-lab")
             assert page.locator(".glass-material-stage").evaluate("el => getComputedStyle(el, '::before').animationName") == "none"
             page.emulate_media(forced_colors="active")
             page.wait_for_timeout(80)
@@ -1542,11 +1700,8 @@ def main() -> None:
         run("reduced-motion 与 forced-colors 降级（含 30 个新增组件、作品切换、首屏与液态透镜）", reduced_motion_test)
 
         run("无未捕获 JavaScript 异常", lambda: not page_errors or (_ for _ in ()).throw(AssertionError("; ".join(page_errors[:3]))))
-        # 外部字体/CDN 网络错误与哔哩哔哩自身命名空间日志单独列出，不掩盖门户代码异常。
-        relevant_console = [
-            x for x in console_errors
-            if "Failed to load resource" not in x and not x.startswith("@bilibili/")
-        ]
+        # 外部字体网络错误单独列出，不掩盖门户代码异常。
+        relevant_console = [x for x in console_errors if "Failed to load resource" not in x]
         run("无应用控制台错误", lambda: not relevant_console or (_ for _ in ()).throw(AssertionError("; ".join(relevant_console[:3]))))
         if console_errors:
             record("外部资源控制台信息", True, f"{len(console_errors)} 条第三方或资源加载信息已隔离")

@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import tarfile
 from typing import Callable
+import zipfile
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -29,11 +31,6 @@ def main() -> None:
         )
         page = context.new_page()
         page.route("https://fonts.googleapis.com/**", lambda route: route.fulfill(status=200, content_type="text/css", body=""))
-        page.route("https://player.bilibili.com/player.html**", lambda route: route.fulfill(
-            status=200,
-            content_type="text/html; charset=utf-8",
-            body="<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'><title>知我</title></head><body>知我 - 国风堂/哦漏<video controls aria-label='知我播放器'></video></body></html>",
-        ))
         page.goto(BASE_URL, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(700)
         page.add_script_tag(path=str(ROOT / "node_modules/axe-core/axe.min.js"))
@@ -68,7 +65,7 @@ def main() -> None:
         # 01—10 品牌与官方内容
         group = "品牌与内容"
         check(group, "页面标题明确地瓜机器人", "地瓜机器人" in page.title())
-        check(group, "元描述包含 107 个真实交互条目与 AI 接入", "107 个真实交互条目" in js("document.querySelector('meta[name=description]').content") and "AI" in js("document.querySelector('meta[name=description]').content"))
+        check(group, "元描述包含 115 个真实交互条目与 AI 接入", "115 个真实交互条目" in js("document.querySelector('meta[name=description]').content") and "AI" in js("document.querySelector('meta[name=description]').content"))
         check(group, "左上角官方 Logo 加载成功", js("document.querySelector('.topbar .brand__official-logo').complete && document.querySelector('.topbar .brand__official-logo').naturalWidth > 0"))
         def transparent_logo_assets() -> bool:
             for name in ("d-robotics-official-transparent.png", "d-robotics-official-transparent-white.png", "d-robotics-mark-transparent.png", "d-robotics-mark-transparent-white.png"):
@@ -91,9 +88,9 @@ def main() -> None:
         check(group, "主导航第一项是快速开始", page.locator(".topbar__nav a").first.get_attribute("href") == "#start")
         check(group, "快速开始位于设计基础之前", js("document.querySelector('#start').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING"))
         check(group, "完整作品位于组件库之前且旧巡览控件已移除", js("document.querySelector('#templates').compareDocumentPosition(document.querySelector('#library')) === Node.DOCUMENT_POSITION_FOLLOWING") and page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags").count() == 0)
-        check(group, "组件库位于设计基础与详细指南之前", js("document.querySelector('#library').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING && document.querySelector('#library').compareDocumentPosition(document.querySelector('#guide')) === Node.DOCUMENT_POSITION_FOLLOWING"))
+        check(group, "组件库位于设计基础之前且页内详细指南已移除", js("document.querySelector('#library').compareDocumentPosition(document.querySelector('#palette')) === Node.DOCUMENT_POSITION_FOLLOWING && document.querySelector('#library').compareDocumentPosition(document.querySelector('#tokens')) === Node.DOCUMENT_POSITION_FOLLOWING") and page.locator("#guide").count() == 0)
         check(group, "全页只有一个 h1", page.locator("h1").count() == 1)
-        check(group, "六个主要使用章节均有可见 h2", js("['#startTitle','#templates .section__title','#catalogTitle','#palette .section__title','#tokens .section__title','#guide .section__title'].every(selector => { const el=document.querySelector(selector); return el && !!(el.offsetWidth || el.offsetHeight); })"))
+        check(group, "五个主要使用章节均有可见 h2", js("['#startTitle','#templates .section__title','#catalogTitle','#palette .section__title','#tokens .section__title'].every(selector => { const el=document.querySelector(selector); return el && !!(el.offsetWidth || el.offsetHeight); })"))
         check(group, "所有页内锚点都有目标", js("[...document.querySelectorAll('a[href^=\"#\"]')].every(a => a.getAttribute('href') === '#' || document.querySelector(a.getAttribute('href')))"))
         check(group, "所有 DOM id 唯一", js("(() => {const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return new Set(ids).size===ids.length})()"))
         check(group, "快速开始标题直接说明三步接入", "三步" in text("#startTitle"))
@@ -103,18 +100,20 @@ def main() -> None:
         # 21—30 人工接入路径
         group = "人工接入"
         check(group, "快速安装命令完整", text("#codeQuickNpm").strip() == "npm install digua-ui antd react react-dom")
-        check(group, "详细指南安装命令一致", "npm install digua-ui antd react react-dom" in text("#codeNpm"))
+        def github_guide_link() -> bool:
+            guide = page.locator('.topbar__nav a[href="https://github.com/D-Robotics/digua-ui"]')
+            return (guide.count() == 1 and guide.get_attribute("target") == "_blank"
+                    and "noreferrer" in (guide.get_attribute("rel") or "")
+                    and page.locator('a[href="#guide"]').count() == 0)
+        check(group, "顶部指南直接打开 GitHub 且无失效页内锚点", github_guide_link)
         check(group, "快速主题示例包含 Provider", "DiguaProvider" in text("#codeQuickTsx"))
-        check(group, "详细示例包含正式样式入口", "digua-ui/styles.css" in text("#codeTsx"))
+        check(group, "快速示例包含正式样式入口", "digua-ui/styles.css" in text("#codeQuickTsx"))
         check(group, "验证命令包含类型与构建", "typecheck" in text("#codeQuickVerify") and "build" in text("#codeQuickVerify"))
         check(group, "快速区标明 React 版本", "React 18/19" in text(".quick-launch__steps"))
         check(group, "快速区标明 antd 版本", "antd 5.10+/6" in text(".quick-launch__steps"))
-        download_command = text("#codeDownload")
-        canonical_download = "https://digua-ai.d-robotics.cc/p/6prg4uhznd/raw" in download_command
-        local_download = bool(os.environ.get("DIGUA_TEST_URL")) and BASE_URL.split("?")[0] in download_command
-        check(group, "完整工程入口与当前单文件下载地址正确", page.locator("#downloadPackage").is_visible() and (canonical_download or local_download))
+        check(group, "旧详细指南复制与 ZIP 下载入口全部移除", page.locator("#codeNpm, #codeTsx, #codeCss, #codeDownload, #downloadPackage, #packageStatus, #diguaPackage").count() == 0)
         check(group, "GitHub 正式仓库入口不少于两处", page.locator('a[href="https://github.com/D-Robotics/digua-ui"]').count() >= 2)
-        check(group, "npm 正式包入口不少于两处", page.locator('a[href="https://www.npmjs.com/package/digua-ui"]').count() >= 2)
+        check(group, "npm 正式包入口唯一且指向正式发布页", page.locator('a[href="https://www.npmjs.com/package/digua-ui"]').count() == 1)
 
         # 31—40 AI 原生接入
         group = "AI 接入"
@@ -134,7 +133,7 @@ def main() -> None:
 
         # 41—50 组件目录、搜索与复制
         group = "组件与搜索"
-        check(group, "组件目录包含八组、107 个条目与 30 个原创新交互", page.locator(".catalog__group").count() == 8 and page.locator(".catalog__item").count() == 107 and text("#catalogCount") == "107 个目录条目" and js("window.DiguaKinetics.items.length === 30"))
+        check(group, "组件目录包含八组、115 个条目与 30 个原创新交互", page.locator(".catalog__group").count() == 8 and page.locator(".catalog__item").count() == 115 and text("#catalogCount") == "115 个目录条目" and js("window.DiguaKinetics.items.length === 30"))
         def liquid_catalog_default() -> bool:
             default_ok = page.locator("#catalogPreview > .component-block").count() == 1 and page.locator("#catalogPreview #loadingDemo").is_visible() and page.locator('.catalog__item[aria-current="true"]').get_attribute("data-slug") == "button"
             liquid = js("""() => {
@@ -165,7 +164,7 @@ def main() -> None:
         def directory_keyboard() -> bool:
             search = page.locator("#catalogSearch")
             search.fill("表格")
-            filtered = page.locator(".catalog__item:visible").count() == 2 and text("#catalogCount") == "2 / 107 个条目"
+            filtered = page.locator(".catalog__item:visible").count() == 2 and text("#catalogCount") == "2 / 115 个条目"
             search.fill("zzz-not-found")
             empty = page.locator(".catalog__item:visible").count() == 0 and page.locator(".catalog__empty").is_visible()
             search.fill("")
@@ -178,16 +177,27 @@ def main() -> None:
             return filtered and empty and first and last and text("#catalogPosition").startswith("01 /")
         check(group, "目录搜索、空态、首尾键与分页顺序一致", directory_keyboard)
         def detail_panels() -> bool:
-            page.evaluate("window.DiguaCatalog.select('data-grid',{scroll:false,share:false,focusDetail:false})")
+            page.evaluate("window.DiguaCatalog.select('ripple-pad',{scroll:false,share:false,focusDetail:false})")
             page.locator("#catalogCodeTab").click()
-            code_ok = page.locator("#catalogCode").is_visible() and 'id="demoGrid"' in text("#catalogCodeText")
+            code = text("#catalogCodeText")
+            code_ok = (page.locator("#catalogCode").is_visible() and len(code.splitlines()) >= 10
+                       and "\n  <" in code and 'class="kinetic-ripple-pad"' in code
+                       and page.locator("#catalogCodeText").evaluate("el => el.tagName === 'CODE' && el.parentElement.tagName === 'PRE'"))
+            highlighted = (page.locator("#catalogCodeText .catalog-code__tag").count() >= 4
+                           and page.locator("#catalogCodeText .catalog-code__attr").count() >= 2
+                           and page.locator("#catalogCodeText .catalog-code__value").count() >= 2)
+            pre_ok = page.locator("#catalogCode pre").evaluate("el => getComputedStyle(el).whiteSpace === 'pre' && el.scrollWidth >= el.clientWidth")
+            page.locator("#catalogCopy").click()
+            page.wait_for_function("document.querySelector('#catalogCopy').textContent === '已复制'")
+            copied = js("navigator.clipboard.readText()")
+            clean_copy = copied == code and "catalog-code__tag" not in copied
             page.locator("#catalogCodeTab").press("ArrowRight")
-            api_ok = page.locator("#catalogApi").is_visible() and "DataGrid" in text("#catalogApiTitle")
+            api_ok = page.locator("#catalogApi").is_visible() and "Ripple Pad" in text("#catalogApiTitle")
             page.locator("#catalogPreviewTab").click()
-            return code_ok and api_ok and page.locator("#catalogPreview #demoGrid").is_visible()
-        check(group, "预览、代码与说明面板支持键盘切换", detail_panels)
+            return code_ok and highlighted and pre_ok and clean_copy and api_ok and page.locator("#catalogPreview .kinetic-ripple-pad").is_visible()
+        check(group, "Ripple Pad 多行缩进、高亮、干净复制与键盘面板切换", detail_panels)
         page.locator("#componentSearchButton").click()
-        check(group, "全局搜索覆盖 107 个目录条目与五套模板", page.locator("#componentPalette").is_visible() and "112 个可检索示例" in text("#commandResultCount"))
+        check(group, "全局搜索覆盖 115 个目录条目与六套模板", page.locator("#componentPalette").is_visible() and "121 个可检索示例" in text("#commandResultCount"))
         page.locator("#componentSearchInput").fill("DataGrid")
         check(group, "DataGrid 有真实检索结果", page.locator("#componentResults .command-result").count() > 0)
         page.locator("#componentSearchInput").press("Enter")
@@ -210,13 +220,13 @@ def main() -> None:
 
         # 51—60 完整作品与业务模板交互
         group = "完整作品"
-        check(group, "五套模板进入同一作品区，旧巡览控件与总览不再占位", page.locator("[data-template-tab]").count() == 5 and page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags").count() == 0 and page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0)
+        check(group, "六套模板进入同一作品区，旧巡览控件与总览不再占位", page.locator("[data-template-tab]").count() == 6 and page.locator("#demoTourPlay, #demoTourNext, #demoTourPrevious, #demoTourTags").count() == 0 and page.locator("#templateOverview").is_hidden() and page.locator("[data-template-card]:visible").count() == 0)
         def showcase_controls() -> bool:
             page.locator('[data-template-tab="portal"]').click()
             caption = text("#templateCaption").startswith("01 / DISCOVER")
             page.locator('[data-template-tab="portal"]').focus()
             page.keyboard.press("End")
-            ended = page.locator('#templateShowcase [data-template-page="glass"]').is_visible() and js("document.activeElement.dataset.templateTab === 'glass'")
+            ended = page.locator('#templateShowcase [data-template-page="afterglow"]').is_visible() and js("document.activeElement.dataset.templateTab === 'afterglow'")
             page.keyboard.press("Home")
             home = page.locator('#templateShowcase [data-template-page="portal"]').is_visible()
             page.keyboard.press("ArrowRight")
@@ -253,7 +263,9 @@ def main() -> None:
         def glass_modules() -> bool:
             page.locator('[data-template-tab="glass"]').click()
             glass = page.locator('#templateShowcase [data-template-page="glass"]')
-            ready = glass.is_visible() and glass.locator("[data-glass-nav]").count() == 11 and page.locator("#glassEffects").is_visible()
+            ready = (glass.is_visible() and glass.locator("[data-glass-nav]").count() == 11
+                     and page.locator("#glassEffects").is_hidden()
+                     and glass.locator(".glass-effect-card").count() == 0)
             glass.locator('[data-glass-nav="recipients"]').click()
             page.locator("#glassSearch").fill("林一")
             one = page.locator("#glassModuleRows [data-glass-module-row]:visible").count() == 1 and text("#glassPageTitle") == "收款人"
@@ -278,7 +290,6 @@ def main() -> None:
                     page.wait_for_function("theme => document.documentElement.getAttribute('data-theme') === theme", arg=theme)
                 return js("""theme => {
                     const glass = document.querySelector('#templateShowcase [data-template-page="glass"]');
-                    const effects = document.querySelector('#glassEffects');
                     const resolve = value => {
                         const probe = document.createElement('span');
                         probe.style.color = value;
@@ -292,7 +303,6 @@ def main() -> None:
                     return {
                         theme,
                         scheme: getComputedStyle(glass).colorScheme,
-                        effectsScheme: getComputedStyle(effects).colorScheme,
                         background: getComputedStyle(glass).backgroundColor,
                         expectedBackground: resolve('var(--dg-color-bg)'),
                         text: getComputedStyle(glass.querySelector('.glass-heading h3')).color,
@@ -309,7 +319,7 @@ def main() -> None:
                 dark = theme_snapshot("dark")
                 semantic = all(
                     item["theme"] == scheme
-                    and item["scheme"] == item["effectsScheme"] == scheme
+                    and item["scheme"] == scheme
                     and item["background"] == item["expectedBackground"]
                     and item["text"] == item["expectedText"]
                     and item["accent"] == item["expectedPrimary"]
@@ -325,14 +335,16 @@ def main() -> None:
         page.locator('[data-viewport-set="mobile"]').click()
         def mobile_templates_fit() -> bool:
             assert page.locator("#templateShowcase").get_attribute("data-viewport") == "mobile"
-            for name in ("portal", "console", "profile", "platform", "glass"):
+            for name in ("portal", "console", "profile", "platform", "glass", "afterglow"):
                 page.locator(f'[data-template-tab="{name}"]').click()
                 metrics = page.locator("#templateCanvas").evaluate("el => ({client:el.clientWidth,scroll:el.scrollWidth})")
                 assert metrics["scroll"] <= metrics["client"] + 1, f"{name}: {metrics}"
-            effects = page.locator("#glassEffects").evaluate("el => ({client:el.clientWidth,scroll:el.scrollWidth})")
-            assert page.locator("#glassEffects").is_visible() and effects["scroll"] <= effects["client"] + 1, effects
+            assert page.locator("#glassEffects").is_hidden()
+            assert page.locator('#templateShowcase [data-template-page="glass"] .glass-effect-card').count() == 0
+            assert page.locator("#afterglowComponents").is_hidden()
+            assert page.locator("#afterglowStage").evaluate("el => el.palette === 'digua'")
             return True
-        check(group, "五套模板窄屏与玻璃特效区均无横向溢出", mobile_templates_fit)
+        check(group, "六套模板窄屏无横向溢出且玻璃组件不依附作品区", mobile_templates_fit)
         def fullscreen_cycle() -> bool:
             page.locator("#templateFullscreen").click()
             opened = page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
@@ -341,23 +353,37 @@ def main() -> None:
             return opened and not page.locator("#templateShowcase").evaluate("el => el.classList.contains('is-fullscreen')")
         check(group, "模板全屏与 Escape 退出正常", fullscreen_cycle)
         def glass_effect_controls() -> bool:
-            page.locator('[data-template-tab="glass"]').click()
+            slugs = ("glass-material-lab", "glass-focus-timer", "glass-refraction-card", "glass-toast-stack")
+            location = js("""slugs => slugs.every(slug => {
+                const item = document.querySelector(`.catalog__item[data-slug="${slug}"]`);
+                return item && item.closest('.catalog__group').dataset.group === 'spatial';
+            })""", list(slugs)) and page.locator("#glassEffects").is_hidden()
+            page.evaluate("window.DiguaCatalog.select('glass-material-lab',{scroll:false,share:false,focusDetail:false})")
+            material_parent = page.locator("#catalogPreview > #glassMaterialLab").is_visible()
             page.locator("#glassBlurRange").evaluate("el => { el.value='30'; el.dispatchEvent(new Event('input',{bubbles:true})); }")
             material = text("#glassBlurValue") == "30 px" and page.locator("#glassMaterialSample").evaluate("el => el.style.getPropertyValue('--glass-lab-blur')") == "30px"
             page.locator('[data-glass-tone="smoke"]').click()
             tone = page.locator("#glassMaterialLab").get_attribute("data-tone") == "smoke"
+            page.evaluate("window.DiguaCatalog.select('glass-focus-timer',{scroll:false,share:false,focusDetail:false})")
+            timer_parent = page.locator("#catalogPreview > #glassFocusTimer").is_visible()
             page.locator("#glassTimerToggle").click()
             timer = page.locator("#glassTimerToggle").get_attribute("aria-pressed") == "true"
             page.locator("#glassTimerReset").click()
+            page.evaluate("window.DiguaCatalog.select('glass-refraction-card',{scroll:false,share:false,focusDetail:false})")
+            tilt_parent = page.locator("#catalogPreview > #glassRefractionCard").is_visible()
             page.locator("#glassTiltCard").focus()
             page.keyboard.press("Enter")
             tilt = page.locator("#glassTiltCard").get_attribute("aria-pressed") == "true"
+            page.evaluate("window.DiguaCatalog.select('glass-toast-stack',{scroll:false,share:false,focusDetail:false})")
+            toast_parent = page.locator("#catalogPreview > #glassToastStack").is_visible()
             for _ in range(4):
                 page.locator("#glassToastPush").click()
             toasts = page.locator("#glassToastStage .glass-toast-item").count() == 3
             page.locator("#glassToastStage .glass-toast-item button").first.click()
-            return material and tone and timer and tilt and toasts and page.locator("#glassToastStage .glass-toast-item").count() == 2
-        check(group, "材质、计时、折光与通知四组玻璃特效真实可操作", glass_effect_controls)
+            return (location and material_parent and timer_parent and tilt_parent and toast_parent
+                    and material and tone and timer and tilt and toasts
+                    and page.locator("#glassToastStage .glass-toast-item").count() == 2)
+        check(group, "四组玻璃组件从空间目录打开且材质、计时、折光与通知可操作", glass_effect_controls)
 
         # 61—70 桌面布局
         group = "桌面布局"
@@ -404,7 +430,19 @@ def main() -> None:
         check(group, "390px 目录收起、关闭与液态透镜重定位", mobile_catalog_controls)
         check(group, "390px 三步接入改为单列", js("getComputedStyle(document.querySelector('.quick-launch__steps')).gridTemplateColumns.split(' ').length === 1"))
         check(group, "移动端首屏仅含可见单行文字且保留充足留白", js("(() => {const hero=document.querySelector('.hero'),title=document.querySelector('#heroTitle'),r=title.getBoundingClientRect();return hero.children.length===1&&parseFloat(getComputedStyle(title).fontSize)>=18&&r.left>=0&&r.right<=innerWidth+1&&hero.getBoundingClientRect().height>r.height*4})()"))
-        check(group, "移动端 AI 预设与音乐开关易于触控", page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40") and page.locator("#musicToggle").evaluate("el => { const r=el.getBoundingClientRect(); return r.width>=44 && r.height>=44 && getComputedStyle(document.querySelector('.music-toggle__copy')).display==='none'; }"))
+        def mobile_ai_and_glass_targets() -> bool:
+            page.evaluate("window.DiguaCatalog.select('glass-toast-stack',{scroll:false,share:false,focusDetail:false})")
+            ai_ok = page.locator("[data-ai-preset]").first.evaluate("el => el.getBoundingClientRect().height >= 40")
+            glass_ok = page.locator("#catalogPreview > #glassToastStack").evaluate("""el => {
+                const outer = el.getBoundingClientRect();
+                return outer.left >= 0 && outer.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 1 &&
+                    [...el.querySelectorAll('button')].every(button => {
+                        const r = button.getBoundingClientRect();
+                        return r.width >= 43.5 && r.height >= 43.5;
+                    });
+            }""")
+            return ai_ok and glass_ok
+        check(group, "移动端 AI 预设与目录玻璃组件操作易于触控", mobile_ai_and_glass_targets)
         check(group, "移动端代码与指令不撑破页面", js("[...document.querySelectorAll('#start pre,#start code')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
         check(group, "移动端页尾改为单列", js("getComputedStyle(document.querySelector('.footer')).gridTemplateColumns.split(' ').length === 1"))
 
@@ -415,37 +453,35 @@ def main() -> None:
         page.evaluate("window.scrollTo(0,0)")
         def catalog_accessibility() -> bool:
             axe_clean(".hero")
+            page.locator('[data-template-tab="afterglow"]').click()
+            page.wait_for_function("document.querySelector('#afterglowStage').pool")
             axe_clean("#templates")
             slugs = js("[...document.querySelectorAll('.catalog__item')].map(el => el.dataset.slug)")
             for slug in slugs:
                 page.evaluate("slug => window.DiguaCatalog.select(slug,{scroll:false,share:false,focusDetail:false})", slug)
                 axe_clean("#library")
             return True
-        check(group, "首屏、完整作品与全部 107 个目录条目无严重或关键 axe 违规", catalog_accessibility)
+        check(group, "首屏、浮光完整作品与全部 115 个目录条目无严重或关键 axe 违规", catalog_accessibility)
         check(group, "快速开始与 AI 区无严重或关键 axe 违规", lambda: axe_clean("#start"))
         page.locator("#templateShowcase").scroll_into_view_if_needed()
         for name in ("portal", "console", "profile", "platform", "glass"):
             page.locator(f'[data-template-tab="{name}"]').click()
-            check(group, f"{name} 模板无严重或关键 axe 违规", lambda name=name: axe_clean(f'#templateShowcase [data-template-page="{name}"]') and (name != "glass" or axe_clean("#glassEffects")))
+            check(group, f"{name} 模板无严重或关键 axe 违规", lambda name=name: axe_clean(f'#templateShowcase [data-template-page="{name}"]'))
         def search_escape_focus() -> bool:
             page.locator("#componentSearchButton").click()
             page.keyboard.press("Escape")
             focus_restored = not page.locator("#componentPalette").is_visible() and js("document.activeElement.id === 'componentSearchButton'")
             tabs_valid = js("[...document.querySelectorAll('[data-template-tab]')].every(t=>t.getAttribute('role')==='tab'&&t.hasAttribute('aria-selected'))")
-            page.locator("#musicToggle").click()
-            page.wait_for_function("document.querySelector('#musicDock').dataset.state === 'ready'")
-            music_visible = (page.locator("#musicPanel").is_visible()
-                             and page.locator("#musicPanel").get_attribute("role") == "dialog"
-                             and page.locator("#musicToggle").get_attribute("aria-expanded") == "true"
-                             and axe_clean("#musicDock"))
-            page.keyboard.press("Escape")
-            music_valid = (music_visible and page.locator("#musicPanel").is_hidden()
-                           and page.locator("#musicToggle").get_attribute("aria-expanded") == "false"
-                           and page.locator("#musicFrame").get_attribute("src") is None
-                           and js("document.activeElement.id === 'musicToggle'")
-                           and "BV1T5MXzAEkr" in page.locator(".music-panel__source").get_attribute("href"))
-            return focus_restored and tabs_valid and music_valid
-        check(group, "搜索 Escape 恢复焦点、模板语义与音乐控制可访问性", search_escape_focus)
+            removed = (page.locator("#musicDock, #musicToggle, #musicPanel, #musicFrame, #guide, audio, video, iframe").count() == 0
+                       and "知我" not in page.locator("body").inner_text()
+                       and "BV1T5MXzAEkr" not in page.content()
+                       and js("typeof window.DiguaMusic === 'undefined'")
+                       and page.locator("#afterglowPlayer, #afterglowPlayerUnit").evaluate_all("els => els.every(el => !el.running)"))
+            guide = page.locator('.topbar__nav a[href="https://github.com/D-Robotics/digua-ui"]')
+            guide.focus()
+            guide_keyboard = js("document.activeElement === document.querySelector('.topbar__nav a[href=\"https://github.com/D-Robotics/digua-ui\"]')")
+            return focus_restored and tabs_valid and removed and guide_keyboard
+        check(group, "搜索 Escape 恢复焦点、模板语义、GitHub 键盘焦点、旧媒体移除与浮光未自动播放", search_escape_focus)
         def reduced_motion_hero() -> bool:
             page.evaluate("window.scrollTo(0,0)")
             page.wait_for_timeout(250)
@@ -467,13 +503,43 @@ def main() -> None:
             no_planet = page.locator(".hero canvas, .terra-globe").count() == 0 and js("typeof window.DiguaTerra === 'undefined'")
             glass_static = js("getComputedStyle(document.querySelector('.glass-toast-item')).animationName === 'none' && getComputedStyle(document.querySelector('#glassTiltCard')).transform === 'none' && getComputedStyle(document.querySelector('#glassTiltCard .glass-tilt-card__inner')).transitionDuration === '0s'")
             liquid_static = js("[...document.querySelectorAll('.dg-liquid-selection')].length === 2 && [...document.querySelectorAll('.dg-liquid-selection')].every(el => getComputedStyle(el).transitionDuration === '0s' && getComputedStyle(el).animationName === 'none' && getComputedStyle(el).getPropertyValue('--dg-liquid-scale-x').trim() === '1' && getComputedStyle(el).getPropertyValue('--dg-liquid-scale-y').trim() === '1')")
-            music_static = js("getComputedStyle(document.querySelector('.music-toggle__wave i')).animationName === 'none' && getComputedStyle(document.querySelector('.music-toggle')).transitionDuration === '0s'")
-            return animations_off and hero_static and no_planet and content_visible and ambient_static and glass_static and liquid_static and music_static
-        check(group, "减少动态下首屏、全站、玻璃特效、液态透镜与音乐控制降级", reduced_motion_hero)
+            media_removed = page.locator("audio, video, iframe, #musicDock, .music-toggle").count() == 0
+            afterglow_static = js("""(() => {
+                const stage = document.querySelector('#afterglowStage');
+                return stage.motion === false && stage.hasAttribute('data-still') &&
+                    getComputedStyle(stage).getPropertyValue('--ag-drift').trim() === 'paused' &&
+                    document.querySelector('#afterglowMotion').getAttribute('aria-pressed') === 'false';
+            })()""")
+            return animations_off and hero_static and no_planet and content_visible and ambient_static and glass_static and liquid_static and media_removed and afterglow_static
+        check(group, "减少动态下首屏、全站、玻璃、浮光与液态透镜降级且无旧媒体运行时", reduced_motion_hero)
 
         # 91—100 发布物、数据口径与合规
         group = "发布与合规"
-        check(group, "完整工程 ZIP 已内嵌且非占位符", js("document.querySelector('#diguaPackage').textContent.length > 1000 && !document.querySelector('#diguaPackage').textContent.includes('__DIGUA_PACKAGE_BASE64__')"))
+        def release_archives() -> bool:
+            version = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+            archive = ROOT / "dist" / f"digua-ui-v{version}.zip"
+            npm_archive = ROOT / "dist" / f"digua-ui-{version}.tgz"
+            assert archive.is_file() and archive.stat().st_size > 1000, archive
+            assert npm_archive.is_file() and npm_archive.stat().st_size > 1000, npm_archive
+            with zipfile.ZipFile(archive) as bundle:
+                assert bundle.testzip() is None
+                names = bundle.namelist()
+                required = {
+                    "digua-ui/scripts/afterglow.js",
+                    "digua-ui/scripts/afterglow-gallery.js",
+                    "digua-ui/styles/afterglow.css",
+                    "digua-ui/AFTERGLOW-LICENSE.txt",
+                }
+                assert required.issubset(names), required.difference(names)
+                license_text = bundle.read("digua-ui/AFTERGLOW-LICENSE.txt").decode("utf-8")
+                assert "Copyright (c) 2026 夏夏的AI灵感" in license_text and "MIT License" in license_text
+            with tarfile.open(npm_archive, mode="r:gz") as bundle:
+                npm_license = bundle.extractfile("package/AFTERGLOW-LICENSE.txt")
+                assert npm_license and "Copyright (c) 2026 夏夏的AI灵感" in npm_license.read().decode("utf-8")
+            return (page.locator("#diguaPackage, #downloadPackage").count() == 0
+                    and "__DIGUA_PACKAGE_BASE64__" not in page.content()
+                    and js("window.Afterglow && window.Afterglow.palettes.includes('digua') && window.Afterglow.colorMap.digua.accent === '#FF5125'"))
+        check(group, "发行 ZIP 与 npm tarball 包含浮光运行时和 MIT 许可且单文件不内嵌 ZIP", release_archives)
         check(group, "单文件内所有官方 Logo 均已内嵌", js("[...document.querySelectorAll('.official-mark,.official-logo,.brand__official-logo')].every(img=>img.src.startsWith('data:image/'))"))
         check(group, "发布页无未内嵌的本地资源链接", js("document.querySelectorAll('img[src^=\"./assets\"],script[src^=\"./scripts\"],link[href^=\"./styles\"],link[href^=\"./tokens\"]').length === 0"))
         check(group, "首屏不含图形、地理数据或虚构可用率", page.locator(".hero canvas, .hero img, .hero svg").count() == 0 and "99.98% AVAILABILITY" not in text(".hero"))
@@ -500,27 +566,45 @@ def main() -> None:
             return topbar_light_hidden and topbar_white_visible and title_visible and hero_surface and color_changed and white_ink
         check(group, "深色主题切换白色透明字标且单行标题保持清晰可见", dark_logo_variants)
         check(group, "声明禁止未经授权修改与再分发", "不得修改、再分发" in text(".footer__legal"))
-        check(group, "明确 MIT 不覆盖品牌资产与第三方音乐", "品牌资产保留全部权利" in text(".footer__legal") and "不托管音频" in text(".footer__legal"))
+        def legal_with_afterglow() -> bool:
+            legal = text(".footer__legal")
+            return ("品牌资产保留全部权利" in legal
+                    and "浮光功能适配自 Afterglow" in legal
+                    and "夏夏的AI灵感" in legal and "AFTERGLOW-LICENSE.txt" in legal
+                    and all(term not in legal for term in ("《知我》", "哔哩哔哩", "BV1T5MXzAEkr", "不托管音频")))
+        check(group, "明确 MIT 不覆盖品牌资产、旧音乐声明已移除且 Afterglow 权属完整", legal_with_afterglow)
         def machine_files() -> bool:
             manifest = json.loads((ROOT / "ai-manifest.json").read_text(encoding="utf-8"))
             llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
-            return (manifest["schemaVersion"] == "1.0" and manifest["portalExamples"] == 107
-                    and manifest["searchableExamples"] == 112 and manifest["kineticComponents"] == 30
+            return (manifest["schemaVersion"] == "1.0" and manifest["portalExamples"] == 115
+                    and manifest["searchableExamples"] == 121 and manifest["kineticComponents"] == 30
                     and manifest["catalogGroups"] == 8 and manifest["interfaceElements"] == 12
-                    and manifest["microStatusTiles"] == 6 and len(manifest["businessTemplates"]) == 5
+                    and manifest["microStatusTiles"] == 6 and len(manifest["businessTemplates"]) == 6
+                    and manifest["businessTemplates"][-1] == "浮光联动展台"
                     and manifest["glassPlatformModules"] == 11 and manifest["glassEffectWidgets"] == 4
-                    and manifest["showcase"]["automaticTour"] is False and manifest["showcase"]["templateTabs"] == 5
+                    and manifest["glassEffectWidgetLocation"] == "spatial catalog group"
+                    and manifest["showcase"]["automaticTour"] is False and manifest["showcase"]["templateTabs"] == 6
                     and manifest["liquidSelection"]["sharedLenses"] == 2
                     and manifest["liquidSelection"]["runtimeDependencies"] == []
-                    and manifest["backgroundMusic"]["videoId"] == "BV1T5MXzAEkr"
-                    and manifest["backgroundMusic"]["autoPlay"] is False
-                    and manifest["backgroundMusic"]["playAfterExplicitActivation"] is True
-                    and manifest["backgroundMusic"]["audioHostedByPortal"] is False
-                    and manifest["verification"]["browserChecks"] == 50
-                    and manifest["verification"]["deterministicBrowserChecks"] == 49
-                    and manifest["verification"]["liveMediaChecks"] == 1
-                    and "DiguaProvider" in llms and "107 个目录条目" in llms and "112 个可检索示例" in llms
-                    and "液态玻璃" in llms and "不连接任何金融服务" in llms and "不托管音频" in llms and "品牌与知识产权" in llms)
+                    and manifest["codeExamples"]["syntaxHighlighting"] is True
+                    and manifest["codeExamples"]["copyUsesPlainSource"] is True
+                    and manifest["integrationGuide"]["inPageSection"] is False
+                    and manifest["integrationGuide"]["destination"] == "https://github.com/D-Robotics/digua-ui"
+                    and "backgroundMusic" not in manifest
+                    and manifest["afterglow"]["palette"] == "digua"
+                    and manifest["afterglow"]["accent"] == "#FF5125"
+                    and len(manifest["afterglow"]["catalogComponents"]) == 4
+                    and manifest["afterglow"]["stableNpmApiAdded"] is False
+                    and manifest["afterglow"]["licenseFile"] == "AFTERGLOW-LICENSE.txt"
+                    and manifest["intellectualProperty"]["thirdPartyNotices"] == ["AFTERGLOW-LICENSE.txt"]
+                    and manifest["verification"]["browserChecks"] == 53
+                    and manifest["verification"]["deterministicBrowserChecks"] == 53
+                    and manifest["verification"]["fullPageReviewChecks"] == 100
+                    and "liveMediaChecks" not in manifest["verification"]
+                    and "DiguaProvider" in llms and "115 个目录条目" in llms and "121 个可检索示例" in llms
+                    and "液态玻璃" in llms and "不连接任何金融服务" in llms
+                    and "不请求外部音频文件" in llms and "不恢复旧《知我》" in llms
+                    and "Afterglow" in llms and "品牌与知识产权" in llms)
         check(group, "AI 清单与上下文文件真实有效", machine_files)
         def versions_match() -> bool:
             package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))

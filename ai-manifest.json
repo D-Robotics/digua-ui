@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "name": "digua-ui",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "title": "Digua UI · 地瓜机器人的界面作品集",
   "description": "面向机器智能门户、RDK 开发者工具、算力控制台、模型产品平台和玻璃资产平台的企业级 React 组件库。",
   "packageManager": "npm",
@@ -39,12 +39,15 @@
     "reduced-motion support",
     "reduced-transparency support",
     "full-width single-line kinetic typography",
-    "107 interactive portal catalog entries",
+    "115 interactive portal catalog entries",
     "30 original kinetic micro-interactions",
-    "manual five-template showcase with keyboard navigation",
-    "interactive glassmorphism platform and instruments",
+    "manual six-template showcase with keyboard navigation",
+    "interactive glassmorphism platform and four catalog-based glass widgets",
+    "Digua-orange Afterglow gallery with linked player, motifs, world clock and PNG wallpaper export",
+    "four catalog-based Afterglow components with local synthesized audio and WebGL soft fallback",
     "shared liquid-glass selection with SVG refraction and accessible fallbacks",
-    "opt-in background music with Bilibili public embed, playback after explicit activation and stop-on-close"
+    "formatted multiline HTML examples with syntax highlighting and clean copy",
+    "direct GitHub integration guide without an in-page guide section or legacy global music runtime"
   ],
   "portalHero": {
     "type": "kinetic-typography",
@@ -53,13 +56,13 @@
     "externalRuntimeDependencies": false,
     "interactions": ["staggered character entrance", "subtle rebound", "reduced-motion static fallback"]
   },
-  "portalExamples": 107,
-  "searchableExamples": 112,
+  "portalExamples": 115,
+  "searchableExamples": 121,
   "kineticComponents": 30,
   "catalogGroups": 8,
   "showcase": {
     "automaticTour": false,
-    "templateTabs": 5,
+    "templateTabs": 6,
     "keyboard": ["ArrowLeft", "ArrowRight", "Home", "End"],
     "controls": ["template tabs", "desktop/mobile viewport", "fullscreen"],
     "removedControls": ["autoplay", "previous/next tour", "component backlinks"]
@@ -71,10 +74,22 @@
     "算力控制台",
     "开发者个人中心",
     "模型产品平台",
-    "玻璃资产平台"
+    "玻璃资产平台",
+    "浮光联动展台"
   ],
   "glassPlatformModules": 11,
   "glassEffectWidgets": 4,
+  "glassEffectWidgetLocation": "spatial catalog group",
+  "codeExamples": {
+    "format": "two-space indented multiline HTML",
+    "syntaxHighlighting": true,
+    "copyUsesPlainSource": true,
+    "semanticElement": "pre > code"
+  },
+  "integrationGuide": {
+    "inPageSection": false,
+    "destination": "https://github.com/D-Robotics/digua-ui"
+  },
   "liquidSelection": {
     "sharedLenses": 2,
     "targets": ["component catalog current item", "showcase template tabs"],
@@ -82,22 +97,6 @@
     "motion": "460ms shared geometry transition with 150ms directional deformation",
     "accessibility": ["aria-hidden decorative lens", "pointer-events none", "reduced-motion", "reduced-transparency", "forced-colors"],
     "runtimeDependencies": []
-  },
-  "backgroundMusic": {
-    "title": "知我",
-    "artists": ["国风堂", "哦漏"],
-    "provider": "哔哩哔哩公开嵌入视频",
-    "videoId": "BV1T5MXzAEkr",
-    "uploader": "禅贝斯-东旭",
-    "loadStrategy": "only after explicit user activation",
-    "autoPlay": false,
-    "playAfterExplicitActivation": true,
-    "closeBehavior": "remove iframe src to stop playback",
-    "fallback": "https://www.bilibili.com/video/BV1T5MXzAEkr/",
-    "audioHostedByPortal": false,
-    "coveredByCodeMitLicense": false,
-    "externalEmbed": true,
-    "hostRuntimeDependencies": []
   },
   "glassDemoTheme": {
     "mode": "light/dark semantic themes",
@@ -107,18 +106,30 @@
     "experimentalTones": ["地瓜橙", "香槟", "烟灰"]
   },
   "glassDemoDataOnly": true,
+  "afterglow": {
+    "showcase": "浮光联动展台",
+    "catalogComponents": ["afterglow-player", "afterglow-motifs", "afterglow-clock", "afterglow-export"],
+    "catalogGroup": "spatial",
+    "palette": "digua",
+    "accent": "#FF5125",
+    "secondaryAccent": "#FE7D03",
+    "linkedState": ["player and motif selection", "brightness", "world clock timezone", "wallpaper motif and aspect ratio"],
+    "audio": "user-initiated local synthesis; no external audio requests",
+    "wallpaper": {
+      "format": "PNG",
+      "filenamePrefix": "Digua-Afterglow-",
+      "dimensions": {"1:1": [2400, 2400], "3:4": [2160, 2880], "16:9": [3840, 2160], "4:3": [2880, 2160]}
+    },
+    "fallbacks": ["offscreen pause", "document visibility pause", "reduced motion", "WebGL soft rendering"],
+    "licenseFile": "AFTERGLOW-LICENSE.txt",
+    "originalCopyright": "Copyright (c) 2026 夏夏的AI灵感",
+    "source": "https://github.com/xiaxia-motion/xiaxia-motion-library",
+    "stableNpmApiAdded": false
+  },
   "verification": {
     "componentAndAxeTests": 33,
-    "browserChecks": 50,
-    "deterministicBrowserChecks": 49,
-    "liveMediaChecks": 1,
-    "liveMediaAssertions": [
-      "currentTime greater than 2 seconds and still increasing",
-      "not paused and not muted",
-      "readyState at least 3 with duration and currentSrc",
-      "real media stream request observed",
-      "iframe src removed on close"
-    ],
+    "browserChecks": 53,
+    "deterministicBrowserChecks": 53,
     "fullPageReviewChecks": 100,
     "compatibilityDependencyCombinations": 4,
     "compatibilityNodeVersions": [18, 20, 22]
@@ -145,6 +156,7 @@
     "brandAssetsIncludedInCodeLicense": false,
     "rightsHolder": "深圳地瓜机器人有限公司或相关权利方",
     "logoSource": "https://d-robotics.cc/_nuxt/img/logo.3ec8443.jpg",
-    "restriction": "未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。"
+    "restriction": "未经权利方许可，不得修改、再分发、用于第三方品牌或暗示官方背书。",
+    "thirdPartyNotices": ["AFTERGLOW-LICENSE.txt"]
   }
 }

@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: digua-ui
+  namespace: hanks
+  labels:
+    app: digua-ui
+    app.kubernetes.io/name: digua-ui
+    app.kubernetes.io/version: 1.9.0
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: digua-ui
+  template:
+    metadata:
+      annotations:
+        digua-ui/content-sha256: 00cc4cc84101c9bf66dc6d8553239892ba39096097c7f59a60dda1ef1874f193
+      labels:
+        app: digua-ui
+        app.kubernetes.io/name: digua-ui
+        app.kubernetes.io/version: 1.9.0
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          # Shared nginx runtime already verified in this namespace.
+          image: ccr-29eug8s3-pub.cnc.bj.baidubce.com/hanks/hanks-personal:20261219-full-amd64
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - |
+              gzip -dc /opt/digua-ui/index.html.gz > /usr/share/nginx/html/index.html
+              exec nginx -g 'daemon off;'
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: content
+              mountPath: /opt/digua-ui
+              readOnly: true
+            - name: web-root
+              mountPath: /usr/share/nginx/html
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+              readOnly: true
+      volumes:
+        - name: content
+          configMap:
+            name: digua-ui-content
+        - name: web-root
+          emptyDir: {}
+        - name: nginx-config
+          configMap:
+            name: digua-ui-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: digua-ui
+  namespace: hanks
+  labels:
+    app: digua-ui
+    app.kubernetes.io/name: digua-ui
+spec:
+  type: ClusterIP
+  selector:
+    app: digua-ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: digua-ui
+  namespace: hanks
+  labels:
+    app: digua-ui
+    app.kubernetes.io/name: digua-ui
+spec:
+  hostnames:
+    - digua-ui.d-robotics.cc
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: edge-gateway
+      namespace: gateway-system
+      sectionName: http
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: digua-ui
+          port: 80
+          weight: 1

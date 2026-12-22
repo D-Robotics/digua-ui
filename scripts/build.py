@@ -10,12 +10,13 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-VERSION = "1.8.1"
+VERSION = "1.9.0"
 SOURCE_FILES = [
     "index.html",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
+    "AFTERGLOW-LICENSE.txt",
     "CONTRIBUTING.md",
     "CODE_OF_CONDUCT.md",
     "SECURITY.md",
@@ -47,12 +48,13 @@ SOURCE_FILES = [
     "styles/premium.css",
     "styles/catalog.css",
     "styles/kinetic.css",
-    "styles/music.css",
+    "styles/afterglow.css",
     "scripts/main.js",
+    "scripts/afterglow.js",
     "scripts/premium.js",
+    "scripts/afterglow-gallery.js",
     "scripts/kinetic.js",
     "scripts/catalog.js",
-    "scripts/music.js",
     "scripts/build.py",
     "scripts/test_e2e.py",
     "scripts/review_portal.py",
@@ -106,9 +108,21 @@ def build() -> None:
         + "\n</script>",
     )
     html = html.replace(
+        '<script src="./scripts/afterglow.js"></script>',
+        "<script>\n"
+        + (ROOT / "scripts/afterglow.js").read_text(encoding="utf-8")
+        + "\n</script>",
+    )
+    html = html.replace(
         '<script src="./scripts/premium.js"></script>',
         "<script>\n"
         + (ROOT / "scripts/premium.js").read_text(encoding="utf-8")
+        + "\n</script>",
+    )
+    html = html.replace(
+        '<script src="./scripts/afterglow-gallery.js"></script>',
+        "<script>\n"
+        + (ROOT / "scripts/afterglow-gallery.js").read_text(encoding="utf-8")
         + "\n</script>",
     )
     html = html.replace(
@@ -123,12 +137,6 @@ def build() -> None:
         + (ROOT / "scripts/catalog.js").read_text(encoding="utf-8")
         + "\n</script>",
     )
-    html = html.replace(
-        '<script src="./scripts/music.js"></script>',
-        "<script>\n"
-        + (ROOT / "scripts/music.js").read_text(encoding="utf-8")
-        + "\n</script>",
-    )
     # 官方品牌位图随单文件内嵌；权属与使用边界见页尾声明。
     for relative, mime in (
         ("assets/d-robotics-official-transparent.png", "image/png"),
@@ -138,11 +146,6 @@ def build() -> None:
     ):
         asset_data = base64.b64encode((ROOT / relative).read_bytes()).decode("ascii")
         html = html.replace(f'src="./{relative}"', f'src="data:{mime};base64,{asset_data}"')
-    encoded = base64.b64encode(archive.read_bytes()).decode("ascii")
-    html = html.replace(
-        '<script type="application/octet-stream" id="diguaPackage">__DIGUA_PACKAGE_BASE64__</script>',
-        f'<script type="application/octet-stream" id="diguaPackage">{encoded}</script>',
-    )
     output = DIST / "digua-ui.html"
     output.write_text(html, encoding="utf-8")
     print(f"Built {output} ({output.stat().st_size:,} bytes)")

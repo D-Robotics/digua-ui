@@ -247,6 +247,14 @@
   width: 100%;
   margin-top: 0;
 }
+.catalog__preview > .glass-effect-card {
+  grid-column: auto;
+  grid-row: auto;
+  align-self: stretch;
+  width: 100%;
+  min-height: 325px;
+  margin: 0;
+}
 .catalog__code, .catalog__api {
   min-height: 325px;
   padding: 22px;
@@ -260,9 +268,16 @@
   margin: 0;
   overflow: auto;
   font: 12px/1.8 var(--dg-font-mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  tab-size: 2;
+  white-space: pre;
+  overflow-wrap: normal;
+  scrollbar-width: thin;
 }
+.catalog__code code { display: block; min-width: max-content; }
+.catalog-code__tag { color: var(--dg-color-primary-active); font-weight: 650; }
+.catalog-code__attr { color: var(--dg-color-text-strong); }
+.catalog-code__value, .catalog-code__comment { color: var(--dg-color-muted); }
+[data-theme="dark"] .catalog-code__tag { color: var(--dg-orange-5); }
 .catalog__api strong { font-size: 15px; }
 .catalog__api p { margin-top: 12px; color: var(--dg-color-muted); font-size: 12px; line-height: 1.8; }
 .catalog__pager {
